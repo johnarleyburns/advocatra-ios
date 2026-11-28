@@ -71,4 +71,16 @@ import Testing
         try storeA.saveManifest(created.manifest)
         #expect(try storeB.loadManifest() == nil)
     }
+
+    @Test func deviceIdIsStableAcrossCalls() throws {
+        let store = makeStore()
+        let first = try store.deviceId()
+        let second = try store.deviceId()
+        #expect(first == second)
+        #expect(!first.isEmpty)
+    }
+
+    @Test func deviceIdDiffersBetweenStores() throws {
+        #expect(try makeStore().deviceId() != makeStore().deviceId())
+    }
 }

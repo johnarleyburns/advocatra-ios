@@ -44,9 +44,12 @@ final class VaultFlowViewModel {
     var totpCode = ""
     var cloudSyncResultMessage: String?
 
+    var isCloudSyncEnabled: Bool { cloud != nil }
+
     private let localStore: LocalVaultStore
     private var localManifest: VaultManifest?
     private var masterKeyMaterial: Data?
+    private var cloud: AdvocatraCloudClient?
 
     init(localStore: LocalVaultStore = .default) {
         self.localStore = localStore
@@ -174,9 +177,73 @@ final class VaultFlowViewModel {
             )
             let json = String(decoding: try JSONEncoder().encode(manifestToUpload), as: UTF8.self)
             try await client.putManifest(json: json)
-            cloudSyncResultMessage = "Cloud sync enabled. Your vault key is backed up — full data sync is coming soon."
+            // The manifest's vaultId just changed (local UUID -> the server's
+            // tenantId) -- every future encrypt/decrypt on this device must use
+            // the same vaultId the cloud manifest now carries, or AAD checks
+            // would fail against anything another client of this tenant wrote.
+            self.localManifest = manifestToUpload
+            try? localStore.saveManifest(manifestToUpload)
+            cloud = client
+            cloudSyncResultMessage = "Cloud sync enabled. Your vault key is backed up — tap Sync Now to push your data."
         } catch {
             errorMessage = "Could not enable cloud sync: \(error)"
+        }
+    }
+
+    /// Pushes the local snapshot (or a fresh empty one, if none exists yet -- there's
+    /// no case-management UI to create real data yet) to the cloud, honoring the
+    /// single-editing-lease and reject-stale-revision rules per TECHNICAL-DESIGN.md
+    /// §7. Requires enableCloudSync() to have run first. A conflict (another device
+    /// editing, or this device being behind) is reported, never silently resolved.
+    func syncNow() async {
+        guard let cloud, let localManifest, let masterKeyMaterial else {
+            cloudSyncResultMessage = "Enable cloud sync first."
+            return
+        }
+        errorMessage = nil
+        cloudSyncResultMessage = nil
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let deviceId = try localStore.deviceId()
+            _ = try await cloud.acquireLease(deviceId: deviceId)
+
+            let plaintext: Data =
+                if let existingSnapshot = try localStore.loadSnapshot() {
+                    try VaultSnapshot.decryptRecordsRaw(
+                        envelope: existingSnapshot,
+                        masterKeyMaterial: masterKeyMaterial,
+                        vaultId: localManifest.vaultId
+                    )
+                } else {
+                    Data(emptyVaultRecordsJson.utf8)
+                }
+            let envelope = try VaultSnapshot.encryptRecords(
+                json: plaintext,
+                masterKeyMaterial: masterKeyMaterial,
+                vaultId: localManifest.vaultId
+            )
+            let newRevision = try await cloud.uploadSnapshot(
+                deviceId: deviceId,
+                baseRevision: localManifest.lastSyncedRevision ?? 0,
+                snapshot: envelope
+            )
+
+            try localStore.saveSnapshot(envelope)
+            let syncedManifest = VaultManifest(
+                vaultId: localManifest.vaultId,
+                appVersion: localManifest.appVersion,
+                createdAt: localManifest.createdAt,
+                keyEnvelope: localManifest.keyEnvelope,
+                lastSyncedRevision: newRevision
+            )
+            self.localManifest = syncedManifest
+            try localStore.saveManifest(syncedManifest)
+            cloudSyncResultMessage = "Synced (revision \(newRevision))."
+        } catch let error as VaultSyncConflictError {
+            cloudSyncResultMessage = "Sync conflict: \(error.message). Pull the newer revision first."
+        } catch {
+            errorMessage = "Could not sync: \(error)"
         }
     }
 }
