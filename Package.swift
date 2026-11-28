@@ -34,6 +34,7 @@ products.append(.library(name: "AdvocatraVault", targets: ["AdvocatraVault"]))
 targets.append(
     .target(
         name: "AdvocatraVault",
+        dependencies: ["AdvocatraCore"],
         path: "AdvocatraVault",
         swiftSettings: [.swiftLanguageMode(.v6)]
     )
@@ -41,7 +42,7 @@ targets.append(
 targets.append(
     .testTarget(
         name: "AdvocatraVaultTests",
-        dependencies: ["AdvocatraVault"],
+        dependencies: ["AdvocatraVault", "AdvocatraCore"],
         path: "AdvocatraVaultTests",
         swiftSettings: [.swiftLanguageMode(.v6)]
     )

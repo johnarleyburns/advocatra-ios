@@ -4,7 +4,6 @@ import SwiftUI
 
 struct VaultConnectedView: View {
     @Bindable var model: VaultFlowViewModel
-    let summary: VaultRecordsSummary
     @State private var showingCloudSync = false
 
     var body: some View {
@@ -19,13 +18,30 @@ struct VaultConnectedView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
-                summaryRow("Taxpayers", summary.taxpayerCount)
-                summaryRow("Matters", summary.matterCount)
-                summaryRow("Documents", summary.documentCount)
-                summaryRow("Correspondence", summary.correspondenceCount)
-                summaryRow("Tasks", summary.taskCount)
-                summaryRow("Activity", summary.activityCount)
+            VStack(spacing: 0) {
+                navigationRow("Taxpayers", model.records.taxpayers.count) {
+                    CaseObjectPlaceholderView(title: "Taxpayers")
+                }
+                Divider()
+                navigationRow("Matters", model.records.matters.count) {
+                    CaseObjectPlaceholderView(title: "Matters")
+                }
+                Divider()
+                navigationRow("Documents", model.records.documents.count) {
+                    CaseObjectPlaceholderView(title: "Documents")
+                }
+                Divider()
+                navigationRow("Correspondence", model.records.correspondence.count) {
+                    CaseObjectPlaceholderView(title: "Correspondence")
+                }
+                Divider()
+                navigationRow("Tasks", model.records.tasks.count) {
+                    CaseObjectPlaceholderView(title: "Tasks")
+                }
+                Divider()
+                navigationRow("Activity", model.records.activity.count) {
+                    CaseObjectPlaceholderView(title: "Activity")
+                }
             }
             .padding(.top, 8)
             if let message = model.cloudSyncResultMessage {
@@ -59,14 +75,44 @@ struct VaultConnectedView: View {
     }
 
     @ViewBuilder
-    private func summaryRow(_ label: String, _ count: Int) -> some View {
-        GridRow {
-            Text(label).foregroundStyle(.secondary)
-            Text("\(count)").fontWeight(.semibold).gridColumnAlignment(.trailing)
+    private func navigationRow<Destination: View>(
+        _ label: String,
+        _ count: Int,
+        @ViewBuilder destination: () -> Destination
+    ) -> some View {
+        NavigationLink {
+            destination()
+        } label: {
+            HStack {
+                Text(label).foregroundStyle(.primary)
+                Spacer()
+                Text("\(count)").foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 6)
         }
     }
 }
 
+/// A placeholder for each object type's real list/detail/form screens,
+/// which ship as separate, later PRs (one per object type, in dependency
+/// order -- see the plan this PR is step 1 of). Deliberately a single
+/// reusable view rather than six near-empty files that will all be
+/// replaced soon anyway.
+struct CaseObjectPlaceholderView: View {
+    let title: String
+
+    var body: some View {
+        ContentUnavailableView(
+            "\(title) coming soon",
+            systemImage: "hammer",
+            description: Text("Full \(title.lowercased()) screens ship in a separate, upcoming PR.")
+        )
+        .navigationTitle(title)
+    }
+}
+
 #Preview {
-    VaultConnectedView(model: VaultFlowViewModel(), summary: .empty)
+    NavigationStack {
+        VaultConnectedView(model: VaultFlowViewModel())
+    }
 }
