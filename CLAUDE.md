@@ -194,12 +194,17 @@ ID/Touch ID/passcode automatically via `VaultKeychain`'s
 `.userPresence` access control — untestable in CI, needs manual
 verification on a real device), falling back to manual passphrase/
 recovery-code entry. `AdvocatraCloudClient` (login, `GET`/`PUT
-/vault/manifest`, `GET /vault/snapshot`) is wired to a separate,
-explicit, optional "Enable Cloud Sync" action on the connected screen —
-it seeds the cloud's manifest from the local one if the account doesn't
-already have a vault, and reports (doesn't resolve) a conflict otherwise.
-Still read-only beyond that: no snapshot upload/lease yet, and "cloud
-sync" today only backs up the vault *key*, not case data.
+/vault/manifest`, `GET`/`POST /vault/snapshot`, `POST /vault/lease`) is
+wired to two separate, explicit, optional actions on the connected
+screen: "Enable Cloud Sync" (seeds the cloud's manifest from the local
+one if the account doesn't already have a vault, reports — never
+resolves — a conflict otherwise) and, once that's done, "Sync Now"
+(acquires the single-editing lease, encrypts and uploads the local
+snapshot — or the canonical empty-records shape, since there's no
+case-management UI to create real data yet — and persists the new
+revision locally). A sync conflict (`VaultSyncConflictError`, a 409
+from either route) is reported, never silently retried or merged, per
+`TECHNICAL-DESIGN.md` §7.
 
 All eight TestFlight secrets are now set, per an explicit owner request for
 each piece added this round:
@@ -222,9 +227,12 @@ cert's). This is the one exception to hard limit #2's default — every
 certificate/profile action here was a specific, explicit owner request,
 not an agent judgment call.
 
-Not yet done: uploading a snapshot from iOS (lease acquisition, `POST
-/vault/snapshot`), real case-management UI beyond the "connected" summary
-screen, and attachment/document content. `VaultKeychain`'s actual
-Keychain read/write needs manual verification on a real device — a
-headless CI runner has no way to satisfy a `.userPresence` biometric
-prompt, so it isn't exercised by `AdvocatraVaultTests`.
+Not yet done: real case-management UI beyond the "connected" summary
+screen (so a real sync has nothing but the empty-records shape to push),
+and attachment/document content. `VaultKeychain`'s actual Keychain
+read/write, and `syncNow()`'s real lease/upload round trip, need manual
+verification on a real device — a headless CI runner can't satisfy a
+`.userPresence` biometric prompt or stand in for a real tenant, so
+neither is exercised by `AdvocatraVaultTests` (which covers the crypto
+primitives — `encryptRecords`/`decryptRecordsRaw`, `deviceId()`
+persistence — against fakes/temp directories, same as before).

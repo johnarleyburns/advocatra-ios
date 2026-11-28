@@ -41,7 +41,14 @@ struct VaultConnectedView: View {
         .navigationTitle("Advocatra")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Enable Cloud Sync") { showingCloudSync = true }
+                if model.isCloudSyncEnabled {
+                    Button("Sync Now") {
+                        Task { await model.syncNow() }
+                    }
+                    .disabled(model.isLoading)
+                } else {
+                    Button("Enable Cloud Sync") { showingCloudSync = true }
+                }
             }
         }
         .sheet(isPresented: $showingCloudSync) {

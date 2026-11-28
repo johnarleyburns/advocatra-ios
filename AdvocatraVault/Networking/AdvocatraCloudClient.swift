@@ -22,6 +22,22 @@ public struct SessionInfo: Sendable, Equatable {
     public let tenantId: String
 }
 
+/// Mirrors packages/sync/src/lease.ts's EditingLease.
+public struct EditingLease: Codable, Sendable, Equatable {
+    public let vaultId: String
+    public let deviceId: String
+    public let acquiredAt: String
+    public let expiresAt: String
+}
+
+/// A 409 from /vault/lease or /vault/snapshot: another device holds the lease, or
+/// this upload was based on a stale revision. Never silently retried or merged —
+/// per TECHNICAL-DESIGN.md §7, the app must tell the user to pull the newer
+/// revision first.
+public struct VaultSyncConflictError: Error, Sendable {
+    public let message: String
+}
+
 /// Just the one call VaultAccess-driven unlock needs — lets tests pass a fake instead of a real client.
 public protocol ManifestSource: Sendable {
     func fetchManifest() async throws -> String?
@@ -115,6 +131,53 @@ public final class AdvocatraCloudClient: ManifestSource, SnapshotSource, Sendabl
         }
         let decoded = try JSONDecoder().decode(Body.self, from: data)
         return SnapshotDownload(revision: decoded.revision, snapshot: decoded.snapshot)
+    }
+
+    public func acquireLease(deviceId: String) async throws -> EditingLease {
+        var request = URLRequest(url: try baseURL().appending(path: "/vault/lease"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "content-type")
+        request.httpBody = try JSONEncoder().encode(["deviceId": deviceId])
+
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else {
+            throw CloudAuthError(message: "no response from POST /vault/lease")
+        }
+        if http.statusCode == 409 {
+            throw VaultSyncConflictError(message: Self.errorMessage(from: data, fallback: "lease conflict"))
+        }
+        guard (200...299).contains(http.statusCode) else {
+            throw CloudAuthError(message: "POST /vault/lease failed: \(http.statusCode)")
+        }
+        struct Body: Decodable { let lease: EditingLease }
+        return try JSONDecoder().decode(Body.self, from: data).lease
+    }
+
+    /// Returns the new revision on success. Throws VaultSyncConflictError on a 409
+    /// (lease held elsewhere, or baseRevision is stale) -- never retries or merges.
+    public func uploadSnapshot(deviceId: String, baseRevision: Int, snapshot: EncryptedEnvelope) async throws -> Int {
+        struct UploadBody: Encodable {
+            let deviceId: String
+            let baseRevision: Int
+            let snapshot: EncryptedEnvelope
+        }
+        var request = URLRequest(url: try baseURL().appending(path: "/vault/snapshot"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "content-type")
+        request.httpBody = try JSONEncoder().encode(UploadBody(deviceId: deviceId, baseRevision: baseRevision, snapshot: snapshot))
+
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else {
+            throw CloudAuthError(message: "no response from POST /vault/snapshot")
+        }
+        if http.statusCode == 409 {
+            throw VaultSyncConflictError(message: Self.errorMessage(from: data, fallback: "upload conflict"))
+        }
+        guard (200...299).contains(http.statusCode) else {
+            throw CloudAuthError(message: Self.errorMessage(from: data, fallback: "POST /vault/snapshot failed"))
+        }
+        struct Body: Decodable { let revision: Int }
+        return try JSONDecoder().decode(Body.self, from: data).revision
     }
 
     private static func errorMessage(from data: Data, fallback: String) -> String {

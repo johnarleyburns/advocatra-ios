@@ -30,6 +30,7 @@ public struct LocalVaultStore: Sendable {
 
     private var manifestURL: URL { directory.appendingPathComponent("manifest.json") }
     private var snapshotURL: URL { directory.appendingPathComponent("snapshot.json") }
+    private var deviceIdURL: URL { directory.appendingPathComponent("device-id.txt") }
 
     public func loadManifest() throws -> VaultManifest? {
         guard let data = try readIfExists(manifestURL) else { return nil }
@@ -47,6 +48,18 @@ public struct LocalVaultStore: Sendable {
 
     public func saveSnapshot(_ envelope: EncryptedEnvelope) throws {
         try JSONEncoder().encode(envelope).write(to: snapshotURL, options: .atomic)
+    }
+
+    /// A random id generated once per local vault and reused across syncs, so the
+    /// server's single-editing-lease can tell "this device renewing its own lease"
+    /// from "a different device." Not a secret; not the vault id.
+    public func deviceId() throws -> String {
+        if let data = try readIfExists(deviceIdURL), let existing = String(data: data, encoding: .utf8) {
+            return existing
+        }
+        let generated = UUID().uuidString
+        try Data(generated.utf8).write(to: deviceIdURL, options: .atomic)
+        return generated
     }
 
     private func readIfExists(_ url: URL) throws -> Data? {
