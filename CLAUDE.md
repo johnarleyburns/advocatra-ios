@@ -53,10 +53,14 @@ Advocatra/App/             @main App struct, minimal DI
 Advocatra/Features/Vault/  create-or-unlock the local vault -> connected;
                           no sign-in, no network, in that default path.
                           Cloud sync is a separate, optional action from
-                          the connected screen. Read-only (no
-                          upload/lease yet). Real case-management UI
-                          beyond this is separate,
-                          not-yet-started work
+                          the connected screen. The connected screen's six
+                          summary rows are now real navigation
+                          (NavigationLink) into each object type, backed
+                          by VaultFlowViewModel's typed, in-memory
+                          VaultRecords and its mutate() entry point -- the
+                          real List/Form/Detail screens behind each link
+                          are separate, not-yet-started PRs (one per
+                          object type)
 Advocatra/Resources/Info.plist
 Support/allowed-dependencies.txt   remote Swift package allow-list (empty so far)
 scripts/                   CI guard scripts (see Commands)
@@ -199,12 +203,33 @@ wired to two separate, explicit, optional actions on the connected
 screen: "Enable Cloud Sync" (seeds the cloud's manifest from the local
 one if the account doesn't already have a vault, reports — never
 resolves — a conflict otherwise) and, once that's done, "Sync Now"
-(acquires the single-editing lease, encrypts and uploads the local
-snapshot — or the canonical empty-records shape, since there's no
-case-management UI to create real data yet — and persists the new
-revision locally). A sync conflict (`VaultSyncConflictError`, a 409
-from either route) is reported, never silently retried or merged, per
-`TECHNICAL-DESIGN.md` §7.
+(acquires the single-editing lease, encrypts and uploads the in-memory
+`VaultRecords`, and persists the new revision locally). A sync conflict
+(`VaultSyncConflictError`, a 409 from either route) is reported, never
+silently retried or merged, per `TECHNICAL-DESIGN.md` §7.
+
+Typed case records now exist: `VaultRecords` (`AdvocatraVault/VaultRecords.swift`)
+aggregates real `AdvocatraCore` types (`Taxpayer`/`Matter`/`CaseTask`/
+`Correspondence`/`ActivityLogEntry`/`CaseDocument` + a `billing`
+sub-object), field-for-field matching `emptyVaultRecordsJson` — this is
+the first thing in `AdvocatraVault` to depend on `AdvocatraCore` (added
+to `Package.swift`). `VaultSnapshot` gained typed `decryptRecords`/
+`encryptRecords` alongside the existing raw/summary paths (kept, unused
+by the app layer now, but still real and tested). `VaultFlowViewModel`
+holds the connected vault's `VaultRecords` in memory and exposes
+`mutate(_:)` — the only way case-management UI should change it: applies
+a transform, re-encrypts, and saves locally immediately, no network call
+at all (this is local-first; cloud sync stays exactly the separate,
+manual "Sync Now" action it already was). `VaultConnectedView`'s six
+summary rows are now `NavigationLink`s (counts read from `VaultRecords`
+directly, replacing the separate `VaultRecordsSummary` decode on that
+path — that type/decode stays, still correct, just unused there now) —
+first real push navigation anywhere in this app. Each link's destination
+is a placeholder (`CaseObjectPlaceholderView`) until its own PR lands the
+real List/Form/Detail screens, in dependency order: Taxpayer → Matter →
+Task → Correspondence → Document (metadata only — file content/upload
+stays out of scope, same as the web repo's own upload route) →
+ActivityLogEntry.
 
 All eight TestFlight secrets are now set, per an explicit owner request for
 each piece added this round:
@@ -227,12 +252,18 @@ cert's). This is the one exception to hard limit #2's default — every
 certificate/profile action here was a specific, explicit owner request,
 not an agent judgment call.
 
-Not yet done: real case-management UI beyond the "connected" summary
-screen (so a real sync has nothing but the empty-records shape to push),
-and attachment/document content. `VaultKeychain`'s actual Keychain
-read/write, and `syncNow()`'s real lease/upload round trip, need manual
-verification on a real device — a headless CI runner can't satisfy a
-`.userPresence` biometric prompt or stand in for a real tenant, so
-neither is exercised by `AdvocatraVaultTests` (which covers the crypto
-primitives — `encryptRecords`/`decryptRecordsRaw`, `deviceId()`
+Not yet done: the real List/Form/Detail screens behind each of the six
+`NavigationLink`s above (one PR per object type, in the dependency order
+given above), and attachment/document content (file bytes/upload/viewer
+— metadata-only CRUD when it lands, same scope line every other repo has
+drawn). `VaultKeychain`'s actual Keychain read/write, and `syncNow()`'s
+real lease/upload round trip, need manual verification on a real device
+— a headless CI runner can't satisfy a `.userPresence` biometric prompt
+or stand in for a real tenant, so neither is exercised by
+`AdvocatraVaultTests` (which covers the crypto primitives —
+`encryptRecords`/`decryptRecordsRaw`/`decryptRecords`, `deviceId()`
 persistence — against fakes/temp directories, same as before).
+`VaultFlowViewModel.mutate()` itself has no automated test target either
+(the app layer has none yet, same as the rest of `VaultFlowViewModel`) —
+`VaultRecordsTests.swift` covers the same primitives it composes
+(typed encrypt/decrypt, `LocalVaultStore` round-trip) instead.

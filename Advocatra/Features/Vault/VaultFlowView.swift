@@ -17,8 +17,8 @@ struct VaultFlowView: View {
                     UnlockVaultView(model: model)
                 case let .showRecoveryCode(code):
                     RecoveryCodeView(model: model, recoveryCode: code)
-                case let .connected(summary):
-                    VaultConnectedView(model: model, summary: summary)
+                case .connected:
+                    VaultConnectedView(model: model)
                 }
             }
             .navigationTitle("Advocatra")

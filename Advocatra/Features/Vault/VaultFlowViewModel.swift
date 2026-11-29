@@ -24,7 +24,7 @@ final class VaultFlowViewModel {
         case createVault
         case locked
         case showRecoveryCode(String)
-        case connected(VaultRecordsSummary)
+        case connected
     }
 
     private static let keychainAccount = "local-vault"
@@ -35,6 +35,14 @@ final class VaultFlowViewModel {
     var recoveryCodeInput = ""
     var errorMessage: String?
     var isLoading = false
+
+    /// The vault's decrypted contents, kept in memory from the moment the
+    /// vault is connected. `mutate()` is the only way case-management UI
+    /// should change it — it re-encrypts and persists locally immediately,
+    /// no network call (local-first, per TECHNICAL-DESIGN.md §5). This is
+    /// a different flow from syncNow() below: that's a separate, optional,
+    /// manual push to the cloud of whatever's already on disk.
+    private(set) var records: VaultRecords = .empty
 
     // Cloud sync fields — only used by enableCloudSync(), an optional
     // action separate from the local vault above.
@@ -67,7 +75,7 @@ final class VaultFlowViewModel {
             localManifest = manifest
             if let key = try? VaultKeychain.load(account: Self.keychainAccount) {
                 masterKeyMaterial = key
-                await loadConnectedSummary(vaultId: manifest.vaultId)
+                await loadConnectedRecords(vaultId: manifest.vaultId)
             } else {
                 stage = .locked
             }
@@ -104,7 +112,7 @@ final class VaultFlowViewModel {
 
     func confirmRecoveryCodeSaved() async {
         guard let manifest = localManifest else { return }
-        await loadConnectedSummary(vaultId: manifest.vaultId)
+        await loadConnectedRecords(vaultId: manifest.vaultId)
     }
 
     func unlockVault() async {
@@ -121,18 +129,18 @@ final class VaultFlowViewModel {
                 }
             masterKeyMaterial = material
             try? VaultKeychain.store(masterKeyMaterial: material, account: Self.keychainAccount)
-            await loadConnectedSummary(vaultId: manifest.vaultId)
+            await loadConnectedRecords(vaultId: manifest.vaultId)
         } catch {
             errorMessage = "Incorrect passphrase or recovery code."
         }
     }
 
-    private func loadConnectedSummary(vaultId: String) async {
+    private func loadConnectedRecords(vaultId: String) async {
         guard let masterKeyMaterial else { return }
         do {
-            let summary: VaultRecordsSummary =
+            records =
                 if let snapshot = try localStore.loadSnapshot() {
-                    try VaultSnapshot.decryptRecordsSummary(
+                    try VaultSnapshot.decryptRecords(
                         envelope: snapshot,
                         masterKeyMaterial: masterKeyMaterial,
                         vaultId: vaultId
@@ -140,10 +148,35 @@ final class VaultFlowViewModel {
                 } else {
                     .empty
                 }
-            stage = .connected(summary)
+            stage = .connected
         } catch {
             errorMessage = "Vault unlocked, but couldn't read its contents: \(error)"
         }
+    }
+
+    enum VaultRecordsMutationError: Error {
+        case vaultNotReady
+    }
+
+    /// The only way case-management UI should change the vault's records.
+    /// Re-encrypts and saves locally immediately -- no network call, no
+    /// lease/revision logic (this is local-first; see TECHNICAL-DESIGN.md
+    /// §5). Cloud sync, if enabled, stays exactly what it already is: a
+    /// separate, manual "Sync Now" action that picks up whatever's on disk
+    /// next time it runs.
+    func mutate(_ transform: (VaultRecords) -> VaultRecords) throws -> VaultRecords {
+        guard let masterKeyMaterial, let localManifest else {
+            throw VaultRecordsMutationError.vaultNotReady
+        }
+        let updated = transform(records)
+        let envelope = try VaultSnapshot.encryptRecords(
+            records: updated,
+            masterKeyMaterial: masterKeyMaterial,
+            vaultId: localManifest.vaultId
+        )
+        try localStore.saveSnapshot(envelope)
+        records = updated
+        return updated
     }
 
     /// Optional, explicit, separate from the local vault above: signs into
@@ -190,11 +223,12 @@ final class VaultFlowViewModel {
         }
     }
 
-    /// Pushes the local snapshot (or a fresh empty one, if none exists yet -- there's
-    /// no case-management UI to create real data yet) to the cloud, honoring the
-    /// single-editing-lease and reject-stale-revision rules per TECHNICAL-DESIGN.md
-    /// §7. Requires enableCloudSync() to have run first. A conflict (another device
-    /// editing, or this device being behind) is reported, never silently resolved.
+    /// Pushes the in-memory records (whatever mutate() has built up so far,
+    /// or the empty shape if nothing has been added yet) to the cloud,
+    /// honoring the single-editing-lease and reject-stale-revision rules
+    /// per TECHNICAL-DESIGN.md §7. Requires enableCloudSync() to have run
+    /// first. A conflict (another device editing, or this device being
+    /// behind) is reported, never silently resolved.
     func syncNow() async {
         guard let cloud, let localManifest, let masterKeyMaterial else {
             cloudSyncResultMessage = "Enable cloud sync first."
@@ -208,18 +242,12 @@ final class VaultFlowViewModel {
             let deviceId = try localStore.deviceId()
             _ = try await cloud.acquireLease(deviceId: deviceId)
 
-            let plaintext: Data =
-                if let existingSnapshot = try localStore.loadSnapshot() {
-                    try VaultSnapshot.decryptRecordsRaw(
-                        envelope: existingSnapshot,
-                        masterKeyMaterial: masterKeyMaterial,
-                        vaultId: localManifest.vaultId
-                    )
-                } else {
-                    Data(emptyVaultRecordsJson.utf8)
-                }
+            // records is always the current in-memory truth (loaded at
+            // connect time, kept current by mutate()) -- no need to
+            // re-decrypt the local snapshot or fall back to the empty-shape
+            // constant now that a typed encode exists.
             let envelope = try VaultSnapshot.encryptRecords(
-                json: plaintext,
+                records: records,
                 masterKeyMaterial: masterKeyMaterial,
                 vaultId: localManifest.vaultId
             )
