@@ -65,23 +65,34 @@ import Testing
         #expect(records.roadmapBoard(waitingOn: [.me]).withoutMatter.isEmpty, "a filter is about matters")
     }
 
-    @Test func oneClientSeesTheirWholeWay() throws {
-        let lines = try records().roadmapBoard(taxpayerId: "t2").lines
-        #expect(lines.map(\.kind) == [.preparation, .processing, .exam, .done])
+    @Test func aMattersWayShowsWhatIsBehindAndAhead() throws {
+        let lines = try records().roadmapJourney(matterId: "m2").lines
+        #expect(lines.map(\.kind) == [.preparation, .processing, .done])
         #expect(lines[0].stations.map(\.stop.id) == ["documents", "preparing", "questions", "review", "signature", "ready"])
         #expect(lines[0].stations.map(\.isPassed) == [true, true, true, false, false, false])
         #expect(lines[0].stations[3].entries.map(\.id) == ["m2"])
-        #expect(lines[3].stations.count == 1, "the end of the line is one stop, whatever the matter")
+        #expect(lines.dropFirst().flatMap(\.stations).allSatisfy { $0.entries.isEmpty && !$0.isPassed })
     }
 
-    @Test func aStopIsPassedOnlyWhenEveryMatterIsPastIt() throws {
-        var records = try records()
+    /// A hearing starts in Collection and is held by Appeals, so its way must
+    /// not follow the order of the lines on the map of everyone.
+    @Test func aWayIsInTheOrderItIsTravelled() throws {
+        let lines = try records().roadmapJourney(matterId: "m4").lines
+        #expect(lines.map(\.kind) == [.collection, .appeals, .done])
+        #expect(lines[0].stations.allSatisfy(\.isPassed))
+    }
+
+    @Test(arguments: MatterCategory.allCases)
+    func aWayHasEveryStopOnceAndLinesThatCanBeToldApart(_ category: MatterCategory) throws {
+        var records = VaultRecords.empty
+        records.save(try Taxpayer(id: "t", type: .individual, name: "Ada"))
         records.save(
             try Matter(
-                id: "m5", taxpayerId: "t2", category: .returnPreparation, matterType: "Older", status: .open,
-                openedDate: "2027-01-05", roadmapStop: "preparing"))
-        let line = records.roadmapBoard(taxpayerId: "t2").lines[0]
-        #expect(line.stations.prefix(4).map(\.isPassed) == [true, false, false, false])
+                id: "m", taxpayerId: "t", category: category, matterType: "x", status: .open,
+                openedDate: "2027-01-05", taxCourtDetails: TaxCourtDetails()))
+        let lines = records.roadmapJourney(matterId: "m").lines
+        #expect(lines.flatMap(\.stations).map(\.stop) == Roadmap.stops(for: category))
+        #expect(Set(lines.map(\.id)).count == lines.count)
     }
 
     @Test func progressRunsFromStartToEnd() throws {

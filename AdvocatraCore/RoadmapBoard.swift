@@ -41,14 +41,15 @@ public struct RoadmapStation: Sendable, Equatable, Identifiable {
     public let id: String
     public let stop: RoadmapStop
     public let entries: [RoadmapEntry]
-    /// Every matter shown on this line is past it.
+    /// The matter is past it. Only on the way of one matter.
     public let isPassed: Bool
 }
 
 public struct RoadmapBoardLine: Sendable, Equatable, Identifiable {
     public let kind: RoadmapLine
     public let stations: [RoadmapStation]
-    public var id: String { kind.id }
+    /// A way can come back to a line it has left, so the first stop is part of the id.
+    public var id: String { kind.id + "/" + (stations.first?.id ?? "") }
     public var count: Int { stations.reduce(0) { $0 + $1.entries.count } }
 }
 
@@ -89,36 +90,41 @@ extension VaultRecords {
         let shown = open.filter { waitingOn?.contains(Roadmap.current(of: $0).waitingOn) ?? true }
         return RoadmapBoard(
             lines: RoadmapLine.allCases.map { kind in
-                RoadmapBoardLine(kind: kind, stations: stations(kind, of: shown).filter { !$0.entries.isEmpty })
+                RoadmapBoardLine(kind: kind, stations: stations(kind, of: shown))
             },
             withoutMatter: waitingOn == nil ? clients(matching: "").filter { !busy.contains($0.id) } : [])
     }
 
-    /// One client: the whole way of each open matter, stops ahead included.
-    public func roadmapBoard(taxpayerId: String) -> RoadmapBoard {
-        let open = matters(taxpayerId: taxpayerId).filter { $0.status != .closed }
-        return RoadmapBoard(
-            lines: RoadmapLine.allCases.map { RoadmapBoardLine(kind: $0, stations: stations($0, of: open)) }
-                .filter { !$0.stations.isEmpty },
-            withoutMatter: [])
+    /// One matter's whole way, in the order it is travelled, stops ahead included.
+    public func roadmapJourney(matterId: String) -> RoadmapBoard {
+        guard let matter = matter(matterId) else { return RoadmapBoard(lines: [], withoutMatter: []) }
+        let here = Roadmap.progress(of: matter).index
+        var lines: [RoadmapBoardLine] = []
+        for (index, stop) in Roadmap.stops(for: matter.category).enumerated() {
+            let kind = Roadmap.line(of: stop, in: matter.category)
+            let station = RoadmapStation(
+                id: stop.id, stop: stop, entries: index == here ? entries([matter]) : [], isPassed: index < here)
+            if let last = lines.last, last.kind == kind {
+                lines[lines.count - 1] = RoadmapBoardLine(kind: kind, stations: last.stations + [station])
+            } else {
+                lines.append(RoadmapBoardLine(kind: kind, stations: [station]))
+            }
+        }
+        return RoadmapBoard(lines: lines, withoutMatter: [])
     }
 
+    /// The stops of a line where somebody stands.
     private func stations(_ kind: RoadmapLine, of shown: [Matter]) -> [RoadmapStation] {
-        if kind == .done {
-            guard let any = shown.first, let end = Roadmap.stops(for: any.category).last else { return [] }
-            let there = shown.filter { Roadmap.current(of: $0).waitingOn == .nobody }
-            return [RoadmapStation(id: "done", stop: end, entries: entries(there), isPassed: false)]
-        }
-        return MatterCategory.allCases.flatMap { category -> [RoadmapStation] in
+        MatterCategory.allCases.flatMap { category in
             let theirs = shown.filter { $0.category == category }
-            guard let slowest = theirs.map({ Roadmap.progress(of: $0).index }).min() else { return [] }
-            return Roadmap.stops(for: category).enumerated()
-                .filter { Roadmap.line(of: $0.element, in: category) == kind }
-                .map { index, stop in
+            return Roadmap.stops(for: category)
+                .filter { Roadmap.line(of: $0, in: category) == kind }
+                .map { stop in
                     RoadmapStation(
                         id: "\(category.rawValue)/\(stop.id)", stop: stop,
-                        entries: entries(theirs.filter { Roadmap.current(of: $0) == stop }), isPassed: index < slowest)
+                        entries: entries(theirs.filter { Roadmap.current(of: $0) == stop }), isPassed: false)
                 }
+                .filter { !$0.entries.isEmpty }
         }
     }
 

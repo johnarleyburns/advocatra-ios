@@ -25,17 +25,17 @@ extension RoadmapLine {
 public struct RoadmapMap<Row: View>: View {
     private let board: RoadmapBoard
     private let today: String
-    private let isOneClient: Bool
+    private let isOneMatter: Bool
     private let row: (RoadmapEntry, RoadmapEntryLabel) -> Row
 
     /// `row` wraps each client's label, for example in a link.
     public init(
-        board: RoadmapBoard, today: String, isOneClient: Bool = false,
+        board: RoadmapBoard, today: String, isOneMatter: Bool = false,
         @ViewBuilder row: @escaping (RoadmapEntry, RoadmapEntryLabel) -> Row
     ) {
         self.board = board
         self.today = today
-        self.isOneClient = isOneClient
+        self.isOneMatter = isOneMatter
         self.row = row
     }
 
@@ -68,7 +68,7 @@ public struct RoadmapMap<Row: View>: View {
                         Capsule().fill(line.kind.color).overlay(Capsule().fill(.black.opacity(0.25)))
                     }
                 }
-            if !isOneClient {
+            if !isOneMatter {
                 Text(line.count == 0 ? "Nobody here" : "\(line.count)")
                     .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
             }
@@ -105,7 +105,7 @@ public struct RoadmapMap<Row: View>: View {
                     }
                 }
                 ForEach(station.entries) { entry in
-                    row(entry, RoadmapEntryLabel(entry: entry, today: today, color: color, showsClient: !isOneClient))
+                    row(entry, RoadmapEntryLabel(entry: entry, today: today, color: color, isOneMatter: isOneMatter))
                 }
             }
             .padding(.top, isHere ? 13 : 10)
@@ -120,13 +120,13 @@ public struct RoadmapEntryLabel: View {
     let entry: RoadmapEntry
     let today: String
     let color: Color
-    let showsClient: Bool
+    let isOneMatter: Bool
 
     public var body: some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(showsClient ? entry.clientName : entry.heading).font(.subheadline.weight(.medium))
-                if showsClient { Text(entry.heading).font(.footnote).foregroundStyle(.secondary) }
+                Text(isOneMatter ? "Here now" : entry.clientName).font(.subheadline.weight(.medium))
+                if !isOneMatter { Text(entry.heading).font(.footnote).foregroundStyle(.secondary) }
                 if let due = entry.nextDue {
                     Text(due < today ? "Overdue since \(CaseDay.american(due))" : "Next deadline \(CaseDay.american(due))")
                         .font(.footnote)

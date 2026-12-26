@@ -52,17 +52,23 @@ struct PracticeRoadmapView: View {
     }
 }
 
-/// One client's whole way, with the stops still ahead.
+/// The whole way of each of one client's open matters, with the stops still ahead.
 struct ClientRoadmapView: View {
     let model: VaultFlowViewModel
     let clientId: String
 
     var body: some View {
         ScrollView {
-            RoadmapMap(
-                board: model.records.roadmapBoard(taxpayerId: clientId), today: model.today, isOneClient: true
-            ) { entry, label in
-                NavigationLink(value: MatterRoute(id: entry.id)) { label }.buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 24) {
+                ForEach(model.records.matters(taxpayerId: clientId).filter { $0.status != .closed }) { matter in
+                    Text(matter.heading).font(.title3.bold()).accessibilityAddTraits(.isHeader)
+                    RoadmapMap(
+                        board: model.records.roadmapJourney(matterId: matter.id), today: model.today,
+                        isOneMatter: true
+                    ) { entry, label in
+                        NavigationLink(value: MatterRoute(id: entry.id)) { label }.buttonStyle(.plain)
+                    }
+                }
             }
             .padding()
         }

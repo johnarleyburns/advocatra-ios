@@ -65,9 +65,12 @@ import UniformTypeIdentifiers
         let records = try records()
         try draw(
             VStack(alignment: .leading, spacing: 24) {
-                ForEach(records.matters(taxpayerId: "t0")) { MatterTrack(matter: $0) }
-                RoadmapMap(board: records.roadmapBoard(taxpayerId: "t0"), today: "2027-01-10", isOneClient: true) {
-                    _, label in label
+                ForEach(records.matters(taxpayerId: "t0")) { matter in
+                    Text(matter.heading).font(.title3.bold())
+                    MatterTrack(matter: matter)
+                    RoadmapMap(
+                        board: records.roadmapJourney(matterId: matter.id), today: "2027-01-10", isOneMatter: true
+                    ) { _, label in label }
                 }
             }, "Map one client")
     }
