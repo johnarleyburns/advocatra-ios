@@ -1,13 +1,14 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # Plan: every form a tax practice and its advocacy work need
 
-Proposed 2026-12-26, for plan item 2.3. The revisions, page counts and fields below were read from the
+For plan item 2.3. Decided by the owner on 2026-12-26 (section 7). The revisions, page counts and fields below were read from the
 PDFs on irs.gov that day.
 
-**Goal:** 48 forms built in (2 are done, 46 are new), and a way to fill any other fillable PDF. Together
-the 46 blanks add about 10 MB to the app.
+**Goal:** 48 IRS forms built in (2 are done, 46 are new), the Tax Court forms, a power of attorney for every
+state, DC and territory ([`STATE-FORMS.md`](STATE-FORMS.md)), and a way to fill any other fillable PDF. A guide
+says which of them each client needs ([`FORM-GUIDE.md`](FORM-GUIDE.md)). The 46 IRS blanks add about 10 MB.
 
-**Unchanged:** the app never files, sends or goes online. It uses the official PDFs, prepares them, and the
+**Unchanged:** the app never files, sends or goes online, and **never calculates**: totals are typed in. It uses the official PDFs, prepares them, and the
 owner uploads, faxes or mails them.
 
 ## 1. The engine comes first
@@ -27,6 +28,11 @@ on the field or in the form's embedded template. So:
 - [ ] F5 **Any other PDF.** Import a fillable PDF, such as a state form, and fill it on the same screen.
 - [ ] F6 **Revision watch.** A weekly CI job compares the blanks with irs.gov and fails when one has changed. The
   app shows each form's revision date. A draft on an old revision says so.
+- [ ] F7 **Form guide.** Forms tied to roadmap stops, with questions, reasons and sources, on each matter and on
+  the map of all clients.
+- [ ] F8 **Associates.** Name, credential, states and Tax Court admission for each, so that the right person is on
+  the right form. The app knows one practitioner today.
+- [ ] F9 **IRS, state or court.** A matter says whom it is with, so that the guide offers the right authorization.
 
 Forms 2848 and 8821 keep their own screens.
 
@@ -82,7 +88,7 @@ clients whose return is not in it yet.
 | 13844 | Reduced user fee for a payment plan | Feb 2026 | 2 | 9 |
 
 First a **financial picture** for each client: income, expenses, accounts, property, debts. It is typed
-once and fills 433-F, 433-A, 433-B and the two OIC versions.
+once and copied into 433-F, 433-A, 433-B and the two OIC versions. Nothing is added up: totals are typed too.
 
 ### Set 4: appeals, spouses and liens
 
@@ -113,7 +119,7 @@ once and fills 433-F, 433-A, 433-B and the two OIC versions.
 | 4852 | Substitute for a W-2 or 1099-R | Sep 2020 | 2 | 34 |
 | 1127 | More time to pay, undue hardship | Dec 2024 | 4 | 19 |
 
-### Set 6: Tax Court, only if the owner is admitted there
+### Set 6: Tax Court, for the associates admitted there
 
 Petition (Form 2), taxpayer number statement (4), place of trial (5), entry of appearance (7), substitution
 of counsel (8). The petition kit and entry of appearance on ustaxcourt.gov are fillable too.
@@ -140,7 +146,6 @@ The 8879 needs more care: e-signing it remotely has identity rules of its own. H
   address. Scan the one received.
 - **Seven dynamic PDFs**: 433-H, 12509, 13683, 14457, 14653, 14654 and 14764. The file holds only "please
   wait" until Adobe Reader builds the page, so iOS cannot show them. In place of 433-H, use 433-F with 9465.
-- **State forms**, until the owner names his states. F5 covers those that are fillable.
 
 ## 5. Each form is done when
 
@@ -152,16 +157,17 @@ The 8879 needs more care: e-signing it remotely has identity rules of its own. H
 
 ## 6. Order and dates
 
-1. Until January 5: only the rehearsal and fixes. Work on F1 to F3 may go on in a branch, and is not merged
-   before the client is onboarded.
-2. January: the engine, then set 1.
-3. By the end of February: set 2.
-4. After that: sets 3, 4, 5, 7, and 6 if wanted. A client who needs a form moves its set forward.
+1. Until January 5: only the rehearsal and fixes. Work goes on in branches, and nothing that changes the app is
+   merged before the client is onboarded.
+2. January: the engine (F1 to F4), then the guide (F7 to F9), once the owner has reviewed its rules. The guide is
+   useful at once: it also names forms that are not built in yet, to be filled elsewhere.
+3. Then set 1 and the Texas power of attorney.
+4. By the end of February: set 2.
+5. After that: F5, F6, sets 3 to 7 and the other states. A client who needs a form moves it forward.
 
-## 7. For the owner to decide
+## 7. Decided by the owner on 2026-12-26
 
-1. **May the app add up a form's own totals**, such as "Add lines 5 and 6" on Form 9465? The plan says
-   "nothing calculated". Proposed: yes to sums that the form spells out, no to tax, offer amounts or IRS
-   allowances.
-2. **Is he admitted to the Tax Court?** If not, set 6 goes.
-3. **Which states** does he practice in?
+1. **No calculations.** The app takes entries only, even where a form says "add lines 5 and 6".
+2. **Tax Court forms are in.** He is not admitted there; some associates are.
+3. **All 50 states, DC and the territories.** He is in Texas, so Texas comes first.
+4. **Forms are mapped to the taxpayer roadmap**, so that he sees what each client needs.

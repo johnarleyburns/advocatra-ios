@@ -39,8 +39,9 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
   give a number, never a client or a task. Off until the owner turns them on in Settings.
 - [x] 2.2 Log of calls, letters and meetings for each matter, and an activity report as a PDF. The report
   leaves out the matter's notes and the tax number.
-- [ ] 2.3 All forms for the practice and for advocacy. The proposed plan is in [`FORMS.md`](FORMS.md); it waits
-  for the owner's three answers in its last section.
+- [ ] 2.3 All forms for the practice and for advocacy, federal, state and Tax Court, with a guide that says which
+  forms each client needs. Plan: [`FORMS.md`](FORMS.md), [`FORM-GUIDE.md`](FORM-GUIDE.md),
+  [`STATE-FORMS.md`](STATE-FORMS.md).
 - [ ] 2.4 Billing, next steps: client retainers, the bank's own Zelle QR picture on invoices, a
   statement of account.
 - [ ] 2.5 Automatic backups into a chosen folder, as in Saldima.
