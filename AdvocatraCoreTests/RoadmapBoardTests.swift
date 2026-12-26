@@ -79,7 +79,7 @@ import Testing
     @Test func aWayIsInTheOrderItIsTravelled() throws {
         let lines = try records().roadmapJourney(matterId: "m4").lines
         #expect(lines.map(\.kind) == [.collection, .appeals, .done])
-        #expect(lines[0].stations.allSatisfy(\.isPassed))
+        #expect(lines[0].stations.allSatisfy { $0.isPassed })
     }
 
     @Test(arguments: MatterCategory.allCases)
