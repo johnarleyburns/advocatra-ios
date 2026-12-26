@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// Mirrors packages/vault/src/snapshot.ts's decryptVaultSnapshot/
-// encryptVaultSnapshot: derive the "records" purpose data key from the
-// master key, then decrypt/encrypt the envelope. Three decode shapes
-// exist for different callers: a summary (counts only), the raw bytes,
-// and the full typed VaultRecords.
+// Encrypts and decrypts the records with the key derived for them, bound to
+// this vault's id.
 import Foundation
 
 /// The records schema version bound into the envelope's AAD — must match
@@ -18,15 +15,6 @@ public let emptyVaultRecordsJson =
     """#
 
 public enum VaultSnapshot {
-    public static func decryptRecordsSummary(
-        envelope: EncryptedEnvelope,
-        masterKeyMaterial: Data,
-        vaultId: String
-    ) throws -> VaultRecordsSummary {
-        let plaintext = try decryptRecordsRaw(envelope: envelope, masterKeyMaterial: masterKeyMaterial, vaultId: vaultId)
-        return try JSONDecoder().decode(VaultRecordsSummary.self, from: plaintext)
-    }
-
     /// Full typed decode — mirrors decryptVaultSnapshot including its
     /// VaultRecordsSchema.parse() step.
     public static func decryptRecords(

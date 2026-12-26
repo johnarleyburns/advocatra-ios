@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// Mirrors packages/vault/src/manifest.ts's VaultManifestSchema/
-// KeyEnvelopeSchema field-for-field, so the JSON this produces is
-// interchangeable with the web client's (and any other platform's).
+// The part of a vault that is stored in the clear: format versions and the
+// master key, wrapped. It never holds a name, a number or a file title.
 
 public struct PassphraseKeyEnvelope: Codable, Sendable, Equatable {
     public let kdf: String
@@ -49,8 +48,6 @@ public struct VaultManifest: Codable, Sendable, Equatable {
     public let encryptionAlgorithm: String
     public let createdAt: String
     public let keyEnvelope: KeyEnvelope
-    /// Absent for a vault that has never been synced to the cloud.
-    public let lastSyncedRevision: Int?
 
     public init(
         formatVersion: Int = 1,
@@ -59,8 +56,7 @@ public struct VaultManifest: Codable, Sendable, Equatable {
         schemaVersion: Int = 1,
         encryptionAlgorithm: String = "AES-256-GCM",
         createdAt: String,
-        keyEnvelope: KeyEnvelope,
-        lastSyncedRevision: Int? = nil
+        keyEnvelope: KeyEnvelope
     ) {
         self.formatVersion = formatVersion
         self.vaultId = vaultId
@@ -69,6 +65,5 @@ public struct VaultManifest: Codable, Sendable, Equatable {
         self.encryptionAlgorithm = encryptionAlgorithm
         self.createdAt = createdAt
         self.keyEnvelope = keyEnvelope
-        self.lastSyncedRevision = lastSyncedRevision
     }
 }

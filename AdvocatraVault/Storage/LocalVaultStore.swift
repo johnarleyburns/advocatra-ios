@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// The on-device vault — the authoritative copy, per the advocatra web
-// repo's TECHNICAL-DESIGN.md §5 storage-model table ("Vault lives:
-// on-device, authoritative; optionally also synced to the cloud"). Plain
-// JSON on disk: the manifest's keyEnvelope is already wrapped key
-// material (safe at rest without the passphrase), and the snapshot is
-// already an AES-GCM envelope (ciphertext), so neither needs a second
-// layer of encryption here. Excluded from iCloud backup for the same
-// device-only posture as VaultKeychain's stored master key.
+// The vault: the only copy of the practice's records, apart from backups.
+// Plain JSON on disk: the manifest holds the key only in wrapped form, and
+// the snapshot is an AES-GCM envelope, so neither needs a second layer.
+// Excluded from iCloud backup; the app makes its own encrypted backups.
 import Foundation
 
 public struct LocalVaultStore: Sendable {
@@ -30,7 +26,6 @@ public struct LocalVaultStore: Sendable {
 
     private var manifestURL: URL { directory.appendingPathComponent("manifest.json") }
     private var snapshotURL: URL { directory.appendingPathComponent("snapshot.json") }
-    private var deviceIdURL: URL { directory.appendingPathComponent("device-id.txt") }
 
     public func loadManifest() throws -> VaultManifest? {
         guard let data = try readIfExists(manifestURL) else { return nil }
@@ -48,18 +43,6 @@ public struct LocalVaultStore: Sendable {
 
     public func saveSnapshot(_ envelope: EncryptedEnvelope) throws {
         try JSONEncoder().encode(envelope).write(to: snapshotURL, options: .atomic)
-    }
-
-    /// A random id generated once per local vault and reused across syncs, so the
-    /// server's single-editing-lease can tell "this device renewing its own lease"
-    /// from "a different device." Not a secret; not the vault id.
-    public func deviceId() throws -> String {
-        if let data = try readIfExists(deviceIdURL), let existing = String(data: data, encoding: .utf8) {
-            return existing
-        }
-        let generated = UUID().uuidString
-        try Data(generated.utf8).write(to: deviceIdURL, options: .atomic)
-        return generated
     }
 
     private func readIfExists(_ url: URL) throws -> Data? {

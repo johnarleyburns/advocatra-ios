@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// The full decrypted contents of a vault's "records" snapshot, typed —
-// mirrors packages/vault/src/records.ts's VaultRecordsSchema field for
-// field, and emptyVaultRecordsJson's shape in VaultSnapshot.swift exactly.
-// This is the first thing in AdvocatraVault to depend on AdvocatraCore:
-// before this, nothing on this platform decoded a snapshot into real
-// case-model objects (Taxpayer/Matter/CaseTask/...), only opaque Data or
-// array-length counts (VaultRecordsSummary).
+// Everything a vault holds, once decrypted. A list that an older build did not
+// write decodes as empty, so old vaults always open.
 import AdvocatraCore
 
 public struct VaultBilling: Codable, Sendable, Equatable {
