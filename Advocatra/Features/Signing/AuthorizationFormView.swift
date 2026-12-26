@@ -127,7 +127,8 @@ struct AuthorizationFormView: View {
             var signed = form
             signed.clientMark = clientMark
             signed.practitionerMark = practitionerMark
-            return FormRenderer.pdf(signed)
+            return Bundle.main.url(forResource: kind.blankName, withExtension: "pdf")
+                .flatMap { FormRenderer.pdf(signed, blank: $0) }
         }
     }
 }

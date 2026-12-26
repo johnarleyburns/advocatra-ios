@@ -46,7 +46,9 @@ targets.append(
         name: "AdvocatraForms",
         dependencies: ["AdvocatraCore"],
         path: "AdvocatraForms",
-        resources: [.copy("Resources/f2848.pdf"), .copy("Resources/f8821.pdf")],
+        // Not package resources: those become a target of their own, which the release build's
+        // provisioning profile cannot sign. The app carries the PDFs (project.yml).
+        exclude: ["Resources"],
         swiftSettings: [.swiftLanguageMode(.v6)]
     )
 )
