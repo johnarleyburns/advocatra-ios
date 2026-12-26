@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: app-store
+
+# Screenshots of the demo practice, whenever what they show may have changed,
+# and the App Store listing, only when the owner starts it.
+on:
+  pull_request:
+    paths:
+      - AdvocatraCore/Demo/**
+      - Advocatra/Demo/**
+      - scripts/generate-app-store-screenshots.sh
+      - .github/workflows/app-store-screenshots.yml
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        default: screenshots
+        options: [screenshots, inspect, apply]
+      run_id:
+        description: Run whose screenshots to publish (apply only)
+        required: false
+      confirm:
+        description: Type UPDATE to change the listing (apply only)
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  screenshots:
+    name: Screenshots (${{ matrix.mode }})
+    if: github.event_name == 'pull_request' || inputs.action == 'screenshots'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [iphone, iphone-large, ipad]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Capture
+        env:
+          MODE: ${{ matrix.mode }}
+        run: bash scripts/generate-app-store-screenshots.sh --mode "$MODE" --output "$RUNNER_TEMP/screenshots"
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.mode }}
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: error
+
+  listing:
+    name: App Store listing (${{ inputs.action }})
+    if: github.event_name == 'workflow_dispatch' && inputs.action != 'screenshots'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ios-release
+    env:
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Inspect
+        if: inputs.action == 'inspect'
+        run: ruby scripts/app_store_listing.rb inspect
+      - name: Get the screenshots
+        if: inputs.action == 'apply'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/runs" "$RUNNER_TEMP/screenshots"
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'screenshots-*' --dir "$RUNNER_TEMP/runs"
+          cp "$RUNNER_TEMP"/runs/*/*.png "$RUNNER_TEMP/screenshots"/
+      - name: Apply
+        if: inputs.action == 'apply'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: ruby scripts/app_store_listing.rb apply --screenshots "$RUNNER_TEMP/screenshots" --confirm "$CONFIRM"

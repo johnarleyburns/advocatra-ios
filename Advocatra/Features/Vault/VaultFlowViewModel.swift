@@ -178,6 +178,21 @@ final class VaultFlowViewModel {
         await unlockWithDevice()
     }
 
+    #if DEBUG
+    /// Fills a new vault in a throwaway folder with the demo practice.
+    func openDemo() throws {
+        let created = try VaultAccess.createVault(
+            vaultId: "demo", appVersion: "demo", createdAt: timestamp, passphrase: "demo practice")
+        try localStore.saveManifest(created.manifest)
+        try localStore.setLastBackup(DemoPractice.today)
+        manifest = created.manifest
+        open(created.manifest, with: created.masterKeyMaterial)
+        let demo = try DemoPractice.records()
+        save { $0 = demo }
+        try Demo.addPapers(to: self)
+    }
+    #endif
+
     // MARK: Changing
 
     /// The only way a screen changes the records. The change is on disk before
@@ -291,7 +306,12 @@ final class VaultFlowViewModel {
         return false
     }
 
-    var today: String { CaseDay.string(from: Date(), calendar: .current) }
+    var today: String {
+        #if DEBUG
+        if Demo.isOn { return DemoPractice.today }
+        #endif
+        return CaseDay.string(from: Date(), calendar: .current)
+    }
     var timestamp: String { ISO8601DateFormatter().string(from: Date()) }
     func newId() -> String { UUID().uuidString }
 }

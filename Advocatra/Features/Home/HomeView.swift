@@ -9,9 +9,10 @@ struct HomeView: View {
     @State private var search = ""
     @State private var addingClient = false
     @State private var showingSettings = false
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 if search.isEmpty {
                     if let reminder = model.backupReminder {
@@ -57,6 +58,9 @@ struct HomeView: View {
             .searchable(text: $search, prompt: "Clients and matters")
             .navigationDestination(for: ClientRoute.self) { ClientView(model: model, clientId: $0.id) }
             .navigationDestination(for: MatterRoute.self) { MatterView(model: model, matterId: $0.id) }
+            #if DEBUG
+            .demoScreen(model: model, path: $path)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Lock", systemImage: "lock") { model.lock() }

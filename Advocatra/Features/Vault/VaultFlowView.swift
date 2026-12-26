@@ -2,7 +2,11 @@
 import SwiftUI
 
 struct VaultFlowView: View {
+    #if DEBUG
+    @State private var model = VaultFlowViewModel(localStore: Demo.isOn ? Demo.store : .default)
+    #else
     @State private var model = VaultFlowViewModel()
+    #endif
     @State private var shield = PrivacyShield()
     @Environment(\.scenePhase) private var scenePhase
 
@@ -21,7 +25,15 @@ struct VaultFlowView: View {
                 HomeView(model: model)
             }
         }
-        .task { await model.bootstrap() }
+        .task {
+            #if DEBUG
+            if Demo.isOn {
+                do { try model.openDemo() } catch { fatalError("Demo: \(error)") }
+                return
+            }
+            #endif
+            await model.bootstrap()
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:
