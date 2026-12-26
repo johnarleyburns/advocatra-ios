@@ -106,7 +106,12 @@ struct ClientForm: View {
                     emails: [email.trimmed].filter { !$0.isEmpty } + (client?.emails.dropFirst() ?? []),
                     representationAuthorization: client?.representationAuthorization, notes: notes.trimmed.nilIfEmpty))
         }
-        if saved { dismiss() } else { problem = model.saveError }
+        if saved {
+            dismiss()
+        } else {
+            problem = model.saveError
+            model.saveError = nil
+        }
     }
 }
 

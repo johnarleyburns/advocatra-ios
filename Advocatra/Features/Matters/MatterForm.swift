@@ -79,6 +79,11 @@ struct MatterForm: View {
                     assignedPractitioner: matter?.assignedPractitioner, notes: notes.trimmed.nilIfEmpty,
                     taxCourtDetails: court, roadmapStop: matter?.roadmapStop))
         }
-        if saved { dismiss() } else { problem = model.saveError }
+        if saved {
+            dismiss()
+        } else {
+            problem = model.saveError
+            model.saveError = nil
+        }
     }
 }

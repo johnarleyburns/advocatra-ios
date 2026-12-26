@@ -2,6 +2,7 @@
 //
 // Encrypts and decrypts the records with the key derived for them, bound to
 // this vault's id.
+import AdvocatraCore
 import Foundation
 
 /// The records schema version bound into the envelope's AAD — must match
