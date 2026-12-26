@@ -39,7 +39,8 @@ esac
 udid="$(DEVICES="$devices" python3 - <<'PY'
 import json, os, subprocess
 found = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
-key = lambda runtime: [int(n) for n in runtime.split("iOS-")[-1].split("-")]
+# Some runtimes carry a device name, so only the numbers count.
+key = lambda runtime: [int(n) for n in runtime.split("iOS-")[-1].split("-") if n.isdigit()]
 runtimes = sorted((r for r in found if "iOS-" in r), key=key, reverse=True)
 for name in os.environ["DEVICES"].splitlines():
     for runtime in runtimes:
