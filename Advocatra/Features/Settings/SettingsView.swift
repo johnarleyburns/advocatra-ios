@@ -19,6 +19,7 @@ struct SettingsView: View {
                     NavigationLink("Services and Fees") { ServicesView(model: model) }
                     NavigationLink("Export for Saldima") { LedgerExportView(model: model) }
                 }
+                RemindersSection(model: model)
                 Section {
                     Button {
                         Task { await makeBackup() }
