@@ -27,7 +27,8 @@ nothing calculated. A Form 1040 with computed tax is not in this plan.
 - [x] 1.5 Forms 2848 and 8821 on the official IRS PDFs, signed on the phone or printed for ink.
 - [x] 1.6 Service catalog, fee agreements (fixed, hourly, pro bono), time, invoices, payments, and a
   payments file for Saldima. See "Billing and Saldima" below.
-- [ ] 1.7 Rehearsal by the owner on his phone with an invented client: onboard, back up, delete the
+- [x] 1.7 The taxpayer roadmap as a map: all clients at once, and each client's whole way.
+- [ ] 1.8 Rehearsal by the owner on his phone with an invented client: onboard, back up, delete the
   app, restore, compare. **No real client data before this has passed.**
 
 Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
@@ -54,9 +55,8 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 
 ## Billing and Saldima
 
-- **Advocatra owns clients, hours and invoices. Saldima owns the books.** An invoice is not income on the
-  cash basis, so only money received crosses over. (Check with the owner: is the practice on the cash
-  basis?)
+- **Advocatra owns clients, hours and invoices. Saldima owns the books.** The practice is on the cash
+  basis (owner, 2026-12-25), so an invoice is not income and only money received crosses over.
 - Zelle, checks and transfers already reach Saldima through the bank refresh. Exporting them too would
   count income twice, so the file holds cash only unless he chooses otherwise.
 - The file is a CSV with `Date, Description, Amount, Category, Reference`. Saldima's importer reads it

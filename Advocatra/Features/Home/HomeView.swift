@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 
 /// What is due next, and every client with where their matters stand.
@@ -22,6 +23,13 @@ struct HomeView: View {
                             }
                         } footer: {
                             Text("This phone holds the only copy until you save a backup.")
+                        }
+                    }
+                    if !model.records.matters.isEmpty {
+                        Section("Roadmap") {
+                            NavigationLink { PracticeRoadmapView(model: model) } label: {
+                                RoadmapOverview(board: model.records.roadmapBoard())
+                            }
                         }
                     }
                     deadlines

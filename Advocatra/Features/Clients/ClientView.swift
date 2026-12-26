@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 
 struct ClientView: View {
@@ -108,7 +109,17 @@ struct ClientView: View {
     private var matters: some View {
         Section("Matters") {
             ForEach(model.records.matters(taxpayerId: clientId)) { matter in
-                NavigationLink(value: MatterRoute(id: matter.id)) { StandingLabel(matter: matter) }
+                NavigationLink(value: MatterRoute(id: matter.id)) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        StandingLabel(matter: matter)
+                        if matter.status != .closed { MatterTrack(matter: matter) }
+                    }
+                }
+            }
+            if model.records.matters(taxpayerId: clientId).contains(where: { $0.status != .closed }) {
+                NavigationLink { ClientRoadmapView(model: model, clientId: clientId) } label: {
+                    Label("Whole Roadmap", systemImage: "map")
+                }
             }
             Button("New Matter", systemImage: "plus") { addingMatter = true }
         }
