@@ -17,19 +17,8 @@ import Testing
         #expect(decrypted == json)
     }
 
-    @Test func emptyVaultRecordsJsonDecodesToAnAllZeroSummary() throws {
-        let summary = try JSONDecoder().decode(VaultRecordsSummary.self, from: Data(emptyVaultRecordsJson.utf8))
-        #expect(summary == VaultRecordsSummary.empty)
-    }
-
-    @Test func editingLeaseRoundTripsThroughJson() throws {
-        let lease = EditingLease(
-            vaultId: "vault-1",
-            deviceId: "device-1",
-            acquiredAt: "2027-01-01T00:00:00Z",
-            expiresAt: "2027-01-01T00:05:00Z"
-        )
-        let data = try JSONEncoder().encode(lease)
-        #expect(try JSONDecoder().decode(EditingLease.self, from: data) == lease)
+    @Test func emptyVaultRecordsJsonDecodesToNoRecords() throws {
+        let records = try JSONDecoder().decode(VaultRecords.self, from: Data(emptyVaultRecordsJson.utf8))
+        #expect(records == .empty)
     }
 }

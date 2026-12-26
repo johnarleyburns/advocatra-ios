@@ -1,26 +1,27 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # Advocatra for iPhone
 
-The native iOS track of [Advocatra](https://github.com/johnarleyburns/advocatra),
-an open-source IRS representation case management tool. See that repo's
-[`docs/architecture/TECHNICAL-DESIGN.md`](docs/architecture/TECHNICAL-DESIGN.md)
-(mirrored here) for the full design.
+Client and case files for a solo tax practice, kept on your iPhone. For enrolled agents, CPAs and tax
+attorneys who prepare returns, represent taxpayers before the IRS, or both.
+
+- Everything is encrypted on the phone. No account, no server, no analytics.
+- It never files or sends anything. You prepare forms here, then file or mail them yourself.
 
 ## Status
 
-`AdvocatraCore` is a pure-Swift, hand-ported mirror of the web repo's
-canonical case/billing schema, with Swift Testing suites proving the key
-invariants (Tax Court requiring `TaxCourtDetails`, the fee-schedule
-guarantee window, pricing-type-required-fields). CI/CD mirrors
-`saldima-ios`: Linux portable-logic tests, an unsigned Apple compile job,
-and an owner-merge-gated TestFlight upload (currently no-ops — some
-signing secrets aren't configured yet). The app target is a placeholder
-shell, not real case-management UI. There is no sync client or on-device
-storage layer yet.
+Not released. The order of work is in [`docs/PLAN.md`](docs/PLAN.md).
 
-## Local development
+- Rules for people and agents: [`CLAUDE.md`](CLAUDE.md)
+- How it is built: [`docs/architecture/TECHNICAL-DESIGN.md`](docs/architecture/TECHNICAL-DESIGN.md)
+- Contributions: [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CLA.md`](CLA.md)
+
+## Development
 
 ```sh
-xcodegen generate   # regenerate Advocatra.xcodeproj from project.yml
-swift test
+swift test -Xswiftc -warnings-as-errors   # AdvocatraCore on Linux; all packages on a Mac
+xcodegen generate                         # the app needs Xcode 27 and XcodeGen
 ```
+
+## Licence
+
+AGPL-3.0-only. See [`LICENSE`](LICENSE).

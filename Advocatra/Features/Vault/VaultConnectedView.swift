@@ -3,8 +3,7 @@ import AdvocatraVault
 import SwiftUI
 
 struct VaultConnectedView: View {
-    @Bindable var model: VaultFlowViewModel
-    @State private var showingCloudSync = false
+    let model: VaultFlowViewModel
 
     var body: some View {
         VStack(spacing: 12) {
@@ -13,7 +12,7 @@ struct VaultConnectedView: View {
                 .foregroundStyle(.green)
             Text("Vault connected")
                 .font(.title2.bold())
-            Text("Stored and decrypted entirely on this device. Nothing leaves your phone unless you turn on cloud sync.")
+            Text("Stored and decrypted entirely on this device. Nothing leaves your phone unless you share it.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -44,34 +43,9 @@ struct VaultConnectedView: View {
                 }
             }
             .padding(.top, 8)
-            if let message = model.cloudSyncResultMessage {
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 8)
-            }
         }
         .padding()
         .navigationTitle("Advocatra")
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                if model.isCloudSyncEnabled {
-                    Button("Sync Now") {
-                        Task { await model.syncNow() }
-                    }
-                    .disabled(model.isLoading)
-                } else {
-                    Button("Enable Cloud Sync") { showingCloudSync = true }
-                }
-            }
-        }
-        .sheet(isPresented: $showingCloudSync) {
-            NavigationStack {
-                SignInView(model: model)
-            }
-        }
     }
 
     @ViewBuilder

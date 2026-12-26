@@ -48,6 +48,8 @@ jobs:
         run: bash scripts/check-spdx.sh
       - name: Clock/ID seam guard
         run: bash scripts/check-seams.sh
+      - name: Offline guard
+        run: bash scripts/check-offline.sh
       - name: Dependency licence guard
         run: bash scripts/check-licenses.sh
       - name: Install XcodeGen

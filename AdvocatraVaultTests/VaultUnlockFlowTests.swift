@@ -1,68 +1,49 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// End-to-end against fakes (ManifestSource/SnapshotSource), never a real
-// network call — mirrors advocatra-mcp's vault-session.test.ts /
-// unlock.test.ts style. Proves createVault -> manifest JSON -> unlock ->
-// fetch -> decrypt works as one real sequence, not just each step in
-// isolation.
+// Create, save, unlock and read as one sequence, the way a relaunch does it.
+import AdvocatraCore
 import Foundation
 import Testing
 
 @testable import AdvocatraVault
 
-private struct FakeManifestSource: ManifestSource {
-    let manifestJson: String?
-    func fetchManifest() async throws -> String? { manifestJson }
-}
-
-private struct FakeSnapshotSource: SnapshotSource {
-    let download: SnapshotDownload
-    func fetchSnapshot() async throws -> SnapshotDownload { download }
-}
-
 @Suite struct VaultUnlockFlowTests {
-    @Test func fullSequenceCreateEncodeUnlockFetchDecrypt() async throws {
+    @Test func aSavedVaultOpensAgainWithThePassphraseAndWithTheRecoveryCode() throws {
+        let store = LocalVaultStore(
+            directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         let created = try VaultAccess.createVault(
             vaultId: "vault-1",
             appVersion: "0.1.0",
             createdAt: "2027-01-01T00:00:00Z",
             passphrase: "correct horse battery staple"
         )
-        let manifestJson = String(decoding: try JSONEncoder().encode(created.manifest), as: UTF8.self)
+        let records = VaultRecords(taxpayers: [try Taxpayer(id: "t1", type: .individual, name: "Ada Example")])
+        try store.saveManifest(created.manifest)
+        try store.saveSnapshot(
+            VaultSnapshot.encryptRecords(
+                records: records, masterKeyMaterial: created.masterKeyMaterial, vaultId: "vault-1"))
 
-        // A different client (e.g. after re-login) only has the manifest JSON off the wire.
-        let fetchedManifest = try JSONDecoder().decode(VaultManifest.self, from: Data(manifestJson.utf8))
-        let unlocked = try VaultAccess.unlockWithPassphrase(
-            manifest: fetchedManifest,
-            passphrase: "correct horse battery staple"
-        )
-        #expect(unlocked == created.masterKeyMaterial)
-
-        let records = #"{"taxpayers":[{"id":"t1"}],"matters":[],"documents":[]}"#
-        let key = DataKey.derive(masterKeyMaterial: unlocked, purpose: .records)
-        let envelope = try Envelope.encrypt(
-            plaintext: Data(records.utf8),
-            key: key,
-            aad: EnvelopeAad(vaultId: "vault-1", purpose: .records, schemaVersion: recordsSchemaVersion)
-        )
-        let snapshotSource = FakeSnapshotSource(download: SnapshotDownload(revision: 1, snapshot: envelope))
-        let download = try await snapshotSource.fetchSnapshot()
-        let summary = try VaultSnapshot.decryptRecordsSummary(
-            envelope: download.snapshot!,
-            masterKeyMaterial: unlocked,
-            vaultId: "vault-1"
-        )
-        #expect(summary.taxpayerCount == 1)
+        let manifest = try #require(try store.loadManifest())
+        let snapshot = try #require(try store.loadSnapshot())
+        let keys = [
+            try VaultAccess.unlockWithPassphrase(manifest: manifest, passphrase: "correct horse battery staple"),
+            try VaultAccess.unlockWithRecoveryCode(manifest: manifest, recoveryCode: created.recoveryCode),
+        ]
+        for key in keys {
+            let opened = try VaultSnapshot.decryptRecords(
+                envelope: snapshot, masterKeyMaterial: key, vaultId: manifest.vaultId)
+            #expect(opened == records)
+        }
     }
 
-    @Test func noManifestMeansNoVaultYet() async throws {
-        let source = FakeManifestSource(manifestJson: nil)
-        #expect(try await source.fetchManifest() == nil)
-    }
-
-    @Test func emptySnapshotSummaryIsAllZeros() throws {
-        let summary = VaultRecordsSummary.empty
-        #expect(summary.taxpayerCount == 0)
-        #expect(summary.matterCount == 0)
+    /// Manifests written while the app still had cloud sync carry one more field.
+    @Test func aManifestFromTheCloudSyncBuildsStillOpens() throws {
+        let created = try VaultAccess.createVault(
+            vaultId: "vault-1", appVersion: "0.1.0", createdAt: "2027-01-01T00:00:00Z", passphrase: "old build")
+        var json = String(decoding: try JSONEncoder().encode(created.manifest), as: UTF8.self)
+        json.removeLast()
+        json += #","lastSyncedRevision":3}"#
+        let old = try JSONDecoder().decode(VaultManifest.self, from: Data(json.utf8))
+        #expect(old == created.manifest)
     }
 }
