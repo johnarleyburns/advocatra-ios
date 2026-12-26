@@ -69,7 +69,12 @@ struct RemindersSection: View {
                 "At 9 in the morning, 7 days before, the day before and on the day. A reminder says how many are due, "
                     + "never which client.")
         }
-        .task(id: scenePhase) { blocked = await Reminders.areBlocked() }
+        .task(id: scenePhase) {
+            // Back from iOS Settings, where they may have been turned on.
+            let was = blocked
+            blocked = await Reminders.areBlocked()
+            if was, !blocked, isOn.wrappedValue { await model.allowReminders() }
+        }
     }
 
     private var isOn: Binding<Bool> {
@@ -77,7 +82,7 @@ struct RemindersSection: View {
             get: { model.records.practice.remindersOn == true },
             set: { on in
                 guard model.save({ $0.practice.remindersOn = on }), on else { return }
-                Task { blocked = !(await Reminders.ask()) }
+                Task { blocked = !(await model.allowReminders()) }
             })
     }
 }
