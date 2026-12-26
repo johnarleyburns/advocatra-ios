@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-/// Mirrors `packages/billing/src/payment.ts`.
 public enum PaymentMethod: String, Codable, Sendable {
     case check
     case ach

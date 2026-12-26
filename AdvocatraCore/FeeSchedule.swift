@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import Foundation
 
-/// Mirrors `packages/billing/src/fee-schedule.ts`.
 public let minimumGuaranteeDays = 30
 
 public enum LineItemPricingType: String, Codable, Sendable {

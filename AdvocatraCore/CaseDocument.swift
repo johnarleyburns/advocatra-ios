@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-/// Mirrors `packages/case/src/document.ts`. Named `CaseDocument`, not
+/// Named `CaseDocument`, not
 /// `Document`, to avoid any ambiguity with platform document types.
 public enum CaseDocumentType: String, Codable, Sendable {
     case notice
@@ -12,10 +12,11 @@ public enum CaseDocumentType: String, Codable, Sendable {
     case other
 }
 
-public struct CaseDocument: Codable, Sendable, Equatable {
+public struct CaseDocument: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var taxpayerId: String
-    public var matterId: String
+    /// Nil for what belongs to the client as a whole, such as an ID.
+    public var matterId: String?
     public var type: CaseDocumentType
     public var taxYear: Int?
     public var description: String
@@ -26,7 +27,7 @@ public struct CaseDocument: Codable, Sendable, Equatable {
     public init(
         id: String,
         taxpayerId: String,
-        matterId: String,
+        matterId: String? = nil,
         type: CaseDocumentType,
         taxYear: Int? = nil,
         description: String,

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-/// Mirrors `packages/billing/src/time-entry.ts`.
 public struct TimeEntry: Codable, Sendable, Equatable {
     public var id: String
     public var engagementId: String

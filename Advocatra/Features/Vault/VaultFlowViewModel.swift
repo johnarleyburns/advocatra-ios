@@ -6,6 +6,7 @@
 // Real Keychain, Face ID and filesystem calls mean this is checked by the
 // owner on his phone. Decisions that matter belong in AdvocatraCore or
 // AdvocatraVault, where they are tested.
+import AdvocatraCore
 import AdvocatraVault
 import Foundation
 import Observation
@@ -21,137 +22,189 @@ final class VaultFlowViewModel {
         case connected
     }
 
-    private static let keychainAccount = "local-vault"
+    static let minimumPassphraseLength = 12
+    /// Long enough to look something up in another app without losing a
+    /// half-filled form, short enough for a phone left on a desk.
+    static let lockAfterSeconds: TimeInterval = 120
+    nonisolated private static let keychainAccount = "local-vault"
 
-    var stage: Stage = .bootstrapping
+    private(set) var stage: Stage = .bootstrapping
     var passphrase = ""
     var passphraseConfirmation = ""
     var recoveryCodeInput = ""
     var errorMessage: String?
-    var isLoading = false
+    var saveError: String?
+    private(set) var isLoading = false
 
-    /// The vault's decrypted contents, kept in memory from the moment the
-    /// vault is connected. `mutate()` is the only way case-management UI
-    /// should change it — it re-encrypts and saves immediately.
+    /// The vault's decrypted contents, in memory only while it is unlocked.
     private(set) var records: VaultRecords = .empty
 
     private let localStore: LocalVaultStore
-    private var localManifest: VaultManifest?
+    private var manifest: VaultManifest?
     private var masterKeyMaterial: Data?
+    private var leftAt: Date?
 
     init(localStore: LocalVaultStore = .default) {
         self.localStore = localStore
     }
 
-    /// Checks for an on-device vault and, if one exists, tries to unlock it
-    /// via the Keychain-stored key (prompting Face ID/Touch ID/passcode) before
-    /// falling back to manual passphrase/recovery-code entry. No network call.
+    // MARK: Opening
+
     func bootstrap() async {
+        guard stage == .bootstrapping else { return }
         do {
-            guard let manifest = try localStore.loadManifest() else {
+            guard let found = try localStore.loadManifest() else {
                 stage = .createVault
                 return
             }
-            localManifest = manifest
-            if let key = try? VaultKeychain.load(account: Self.keychainAccount) {
-                masterKeyMaterial = key
-                await loadConnectedRecords(vaultId: manifest.vaultId)
-            } else {
-                stage = .locked
-            }
+            manifest = found
+            stage = .locked
+            await unlockWithDevice()
         } catch {
-            errorMessage = "Could not read the local vault: \(error)"
+            errorMessage = "The vault on this phone could not be read."
             stage = .locked
         }
     }
 
+    /// Face ID, Touch ID or the device passcode. Quietly leaves the passphrase
+    /// screen when that is cancelled or there is no key in the Keychain.
+    func unlockWithDevice() async {
+        guard stage == .locked, !isLoading, let manifest else { return }
+        isLoading = true
+        defer { isLoading = false }
+        // The Keychain call waits for the person, so it must not hold the main thread.
+        let key = await Task.detached { try? VaultKeychain.load(account: Self.keychainAccount) }.value
+        guard let key else { return }
+        open(manifest, with: key)
+    }
+
     func createVault() async {
-        guard !passphrase.isEmpty, passphrase == passphraseConfirmation else {
-            errorMessage = "Passphrases do not match."
+        guard passphrase.count >= Self.minimumPassphraseLength else {
+            errorMessage = "Use at least \(Self.minimumPassphraseLength) characters. Four or five random words work well."
+            return
+        }
+        guard passphrase == passphraseConfirmation else {
+            errorMessage = "The two passphrases are not the same."
             return
         }
         errorMessage = nil
         isLoading = true
         defer { isLoading = false }
+        let secret = passphrase
+        let id = UUID().uuidString
+        let now = ISO8601DateFormatter().string(from: Date())
         do {
-            let result = try VaultAccess.createVault(
-                vaultId: UUID().uuidString,
-                appVersion: "0.1.0",
-                createdAt: ISO8601DateFormatter().string(from: Date()),
-                passphrase: passphrase
-            )
+            let result = try await Task.detached {
+                try VaultAccess.createVault(vaultId: id, appVersion: "0.1.0", createdAt: now, passphrase: secret)
+            }.value
             try localStore.saveManifest(result.manifest)
-            localManifest = result.manifest
+            manifest = result.manifest
             masterKeyMaterial = result.masterKeyMaterial
             try? VaultKeychain.store(masterKeyMaterial: result.masterKeyMaterial, account: Self.keychainAccount)
+            forgetSecrets()
             stage = .showRecoveryCode(result.recoveryCode)
         } catch {
-            errorMessage = "Could not create the vault: \(error)"
+            errorMessage = "The vault could not be created."
         }
     }
 
-    func confirmRecoveryCodeSaved() async {
-        guard let manifest = localManifest else { return }
-        await loadConnectedRecords(vaultId: manifest.vaultId)
+    func confirmRecoveryCodeSaved() {
+        guard let manifest, let masterKeyMaterial else { return }
+        open(manifest, with: masterKeyMaterial)
     }
 
     func unlockVault() async {
-        guard let manifest = localManifest else { return }
+        guard let manifest, !isLoading else { return }
         errorMessage = nil
         isLoading = true
         defer { isLoading = false }
+        let (secret, code) = (passphrase, recoveryCodeInput)
         do {
-            let material: Data =
-                if !recoveryCodeInput.isEmpty {
-                    try VaultAccess.unlockWithRecoveryCode(manifest: manifest, recoveryCode: recoveryCodeInput)
-                } else {
-                    try VaultAccess.unlockWithPassphrase(manifest: manifest, passphrase: passphrase)
-                }
-            masterKeyMaterial = material
-            try? VaultKeychain.store(masterKeyMaterial: material, account: Self.keychainAccount)
-            await loadConnectedRecords(vaultId: manifest.vaultId)
+            let key = try await Task.detached {
+                code.isEmpty
+                    ? try VaultAccess.unlockWithPassphrase(manifest: manifest, passphrase: secret)
+                    : try VaultAccess.unlockWithRecoveryCode(manifest: manifest, recoveryCode: code)
+            }.value
+            try? VaultKeychain.store(masterKeyMaterial: key, account: Self.keychainAccount)
+            open(manifest, with: key)
         } catch {
-            errorMessage = "Incorrect passphrase or recovery code."
+            errorMessage = code.isEmpty ? "That is not the passphrase." : "That is not the recovery code."
         }
     }
 
-    private func loadConnectedRecords(vaultId: String) async {
-        guard let masterKeyMaterial else { return }
+    private func open(_ manifest: VaultManifest, with key: Data) {
         do {
             records =
                 if let snapshot = try localStore.loadSnapshot() {
                     try VaultSnapshot.decryptRecords(
-                        envelope: snapshot,
-                        masterKeyMaterial: masterKeyMaterial,
-                        vaultId: vaultId
-                    )
+                        envelope: snapshot, masterKeyMaterial: key, vaultId: manifest.vaultId)
                 } else {
                     .empty
                 }
+            masterKeyMaterial = key
+            errorMessage = nil
+            forgetSecrets()
             stage = .connected
         } catch {
-            errorMessage = "Vault unlocked, but couldn't read its contents: \(error)"
+            // Never carry on with empty records here: the next save would replace the real ones.
+            masterKeyMaterial = nil
+            errorMessage = "The vault opened, but its records could not be read. Nothing was changed."
+            stage = .locked
         }
     }
 
-    enum VaultRecordsMutationError: Error {
-        case vaultNotReady
+    private func forgetSecrets() {
+        passphrase = ""
+        passphraseConfirmation = ""
+        recoveryCodeInput = ""
     }
 
-    /// The only way case-management UI should change the vault's records.
-    /// Re-encrypts and saves before the change shows on screen.
-    func mutate(_ transform: (VaultRecords) -> VaultRecords) throws -> VaultRecords {
-        guard let masterKeyMaterial, let localManifest else {
-            throw VaultRecordsMutationError.vaultNotReady
-        }
-        let updated = transform(records)
-        let envelope = try VaultSnapshot.encryptRecords(
-            records: updated,
-            masterKeyMaterial: masterKeyMaterial,
-            vaultId: localManifest.vaultId
-        )
-        try localStore.saveSnapshot(envelope)
-        records = updated
-        return updated
+    // MARK: Locking
+
+    func lock() {
+        guard stage == .connected else { return }
+        masterKeyMaterial = nil
+        records = .empty
+        stage = .locked
     }
+
+    func leftTheScreen() { leftAt = Date() }
+
+    func cameBack() async {
+        guard let leftAt else { return }
+        self.leftAt = nil
+        if Date().timeIntervalSince(leftAt) > Self.lockAfterSeconds { lock() }
+        await unlockWithDevice()
+    }
+
+    // MARK: Changing
+
+    /// The only way a screen changes the records. The change is on disk before
+    /// it shows; if it cannot be saved, nothing changes and the person is told.
+    @discardableResult
+    func save(_ change: (inout VaultRecords) throws -> Void) -> Bool {
+        guard let masterKeyMaterial, let manifest else {
+            saveError = "The vault is locked."
+            return false
+        }
+        do {
+            var updated = records
+            try change(&updated)
+            guard updated != records else { return true }
+            let envelope = try VaultSnapshot.encryptRecords(
+                records: updated, masterKeyMaterial: masterKeyMaterial, vaultId: manifest.vaultId)
+            try localStore.saveSnapshot(envelope)
+            records = updated
+            return true
+        } catch let error as CaseValidationError {
+            saveError = error.description
+        } catch {
+            saveError = "The change could not be saved. Nothing was changed."
+        }
+        return false
+    }
+
+    var today: String { CaseDay.string(from: Date(), calendar: .current) }
+    var timestamp: String { ISO8601DateFormatter().string(from: Date()) }
+    func newId() -> String { UUID().uuidString }
 }

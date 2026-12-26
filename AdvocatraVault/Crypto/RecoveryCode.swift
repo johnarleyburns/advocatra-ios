@@ -28,6 +28,21 @@ public enum RecoveryCode {
         return groups.joined(separator: "-")
     }
 
+    /// The code as it was shown, however it was typed: any case, with or without
+    /// dashes and spaces, and with the look-alikes O, I and L put right.
+    static func canonical(_ typed: String) -> String {
+        let symbols = typed.uppercased().compactMap { character -> Character? in
+            switch character {
+            case "O": "0"
+            case "I", "L": "1"
+            default: alphabet.contains(character) ? character : nil
+            }
+        }
+        return stride(from: 0, to: symbols.count, by: groupSize)
+            .map { String(symbols[$0..<min($0 + groupSize, symbols.count)]) }
+            .joined(separator: "-")
+    }
+
     private static func encodeBase32(_ bytes: [UInt8]) -> String {
         var bits = 0
         var value = 0

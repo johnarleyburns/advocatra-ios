@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-/// Mirrors `packages/billing/src/invoice.ts`.
 public enum InvoiceStatus: String, Codable, Sendable {
     case draft
     case sent

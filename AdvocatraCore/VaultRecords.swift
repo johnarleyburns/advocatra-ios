@@ -2,7 +2,6 @@
 //
 // Everything a vault holds, once decrypted. A list that an older build did not
 // write decodes as empty, so old vaults always open.
-import AdvocatraCore
 
 public struct VaultBilling: Codable, Sendable, Equatable {
     public var feeSchedules: [FeeSchedule]

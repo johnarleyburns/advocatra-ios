@@ -109,7 +109,7 @@ public enum VaultAccess {
     }
 
     private static func deriveRecoveryKek(recoveryCode: String) -> SymmetricKey {
-        let normalized = recoveryCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let normalized = RecoveryCode.canonical(recoveryCode)
         let inputKey = SymmetricKey(data: Data(normalized.utf8))
         return HKDF<SHA256>.deriveKey(
             inputKeyMaterial: inputKey,
