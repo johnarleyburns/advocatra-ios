@@ -66,15 +66,17 @@ import Testing
 
     @Test(arguments: AuthorizationKind.allCases)
     func theFilledFormHasNoFieldsLeft(_ kind: AuthorizationKind) throws {
-        let document = try #require(PDFDocument(data: try #require(FormRenderer.pdf(form(kind)))))
+        let data = try #require(FormRenderer.pdf(form(kind)))
+        let document = try #require(PDFDocument(data: data))
         #expect((0..<document.pageCount).allSatisfy { document.page(at: $0)?.annotations.isEmpty == true })
     }
 
     /// If the IRS form is replaced, the entries must be placed again.
     @Test func theBlankFormsAreTheRevisionTheBoxesWereMeasuredOn() throws {
-        for (kind, revision) in [(AuthorizationKind.form2848, "(Rev. January 2021)"), (.form8821, "(Rev. January 2021)")] {
-            let blank = try #require(FormRenderer.blank(kind))
-            #expect(PDFDocument(cgPDF: blank).page(at: 0)?.string?.contains(revision) == true)
+        for kind in AuthorizationKind.allCases {
+            let url = try #require(FormRenderer.url(kind))
+            let blank = try #require(PDFDocument(url: url))
+            #expect(blank.page(at: 0)?.string?.contains("(Rev. January 2021)") == true)
         }
     }
 

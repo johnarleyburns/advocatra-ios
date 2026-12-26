@@ -11,7 +11,7 @@ public enum FormRenderer {
     /// The official pages with the entries drawn on them. The result is flat:
     /// nothing in it can be edited as a field after signing.
     public static func pdf(_ form: AuthorizationForm) -> Data? {
-        guard let blank = blank(form.kind) else { return nil }
+        guard let blank = url(form.kind).flatMap({ CGPDFDocument($0 as CFURL) }) else { return nil }
         let entries = form.entries()
         return PDFWriter.make(title: form.kind.rawValue) { writer in
             for number in 1...blank.numberOfPages {
@@ -31,8 +31,7 @@ public enum FormRenderer {
         }
     }
 
-    static func blank(_ kind: AuthorizationKind) -> CGPDFDocument? {
-        let name = kind == .form2848 ? "f2848" : "f8821"
-        return Bundle.module.url(forResource: name, withExtension: "pdf").flatMap { CGPDFDocument($0 as CFURL) }
+    static func url(_ kind: AuthorizationKind) -> URL? {
+        Bundle.module.url(forResource: kind == .form2848 ? "f2848" : "f8821", withExtension: "pdf")
     }
 }

@@ -23,6 +23,7 @@ struct SignAndFileView: View {
     @State private var pdf: Data?
     @State private var signer: Signer?
     @State private var filed = false
+    @State private var problem: String?
 
     private enum Signer: String, Identifiable {
         case client, practitioner
@@ -35,6 +36,7 @@ struct SignAndFileView: View {
         VStack(spacing: 0) {
             if let pdf { PDFPreview(data: pdf) } else { ProgressView().frame(maxHeight: .infinity) }
             VStack(spacing: 12) {
+                if let problem { Text(problem).foregroundStyle(.red) }
                 if let note { Text(note).font(.footnote).foregroundStyle(.secondary) }
                 if filed {
                     Label("Signed and filed", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
@@ -93,5 +95,8 @@ struct SignAndFileView: View {
         filed = model.addDocument(
             pdf: pdf, title: "\(title), signed \(CaseDay.american(model.today))", type: type, clientId: clientId,
             matterId: matterId, taxYear: nil)
+        // The front page's alert cannot show over this sheet.
+        problem = model.saveError
+        model.saveError = nil
     }
 }
