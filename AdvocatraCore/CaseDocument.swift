@@ -2,7 +2,12 @@
 
 /// Named `CaseDocument`, not
 /// `Document`, to avoid any ambiguity with platform document types.
-public enum CaseDocumentType: String, Codable, Sendable {
+public enum CaseDocumentType: String, Codable, Sendable, CaseIterable {
+    case identification
+    case engagementLetter = "engagement-letter"
+    case authorization
+    case incomeRecord = "income-record"
+    case taxReturn = "tax-return"
     case notice
     case correspondence
     case pleading
@@ -10,6 +15,25 @@ public enum CaseDocumentType: String, Codable, Sendable {
     case order
     case financial
     case other
+}
+
+extension CaseDocumentType {
+    public var title: String {
+        switch self {
+        case .identification: "Identification"
+        case .engagementLetter: "Engagement letter"
+        case .authorization: "Form 2848 or 8821"
+        case .incomeRecord: "W-2, 1099 or other income record"
+        case .taxReturn: "Tax return"
+        case .notice: "IRS notice or letter"
+        case .correspondence: "Correspondence"
+        case .pleading: "Pleading"
+        case .discovery: "Discovery"
+        case .order: "Order"
+        case .financial: "Financial record"
+        case .other: "Other"
+        }
+    }
 }
 
 public struct CaseDocument: Codable, Sendable, Equatable, Identifiable {
