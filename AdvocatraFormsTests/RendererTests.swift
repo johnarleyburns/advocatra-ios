@@ -129,4 +129,44 @@ import Testing
             #expect((1...lines).allSatisfy { all.contains("Line \($0)") }, "\(lines) lines")
         }
     }
+
+    @Test(arguments: [1, 60])
+    func theInvoiceShowsEveryLineTheBalanceAndHowToPay(_ lines: Int) throws {
+        var practice = practice
+        practice.zelle = "exampletax"
+        practice.paymentNote = "Cash and checks payable to Example Tax are welcome too."
+        let invoice = try Invoice(
+            id: "i", taxpayerId: "t", engagementIds: ["e"], invoiceNumber: 1001, issueDate: "2027-01-05",
+            dueDate: "2027-02-04",
+            lineItems: (1...lines).map {
+                InvoiceLineItem(
+                    description: "01/05/2027  Item\($0) read the revenue agent's report and drafted the first response",
+                    quantity: 1.25, rateCents: 30_000, amountCents: 37_500, sourceTimeEntryIds: ["\($0)"])
+            }, status: .sent)
+        let data = try #require(
+            InvoiceRenderer.pdf(
+                invoice: invoice,
+                payments: [Payment(id: "p", invoiceId: "i", date: "2027-01-06", amountCents: 10_000, method: .zelle)],
+                client: form(.form2848).client, practice: practice))
+        try keep(data, "Invoice \(lines)")
+        let document = try #require(PDFDocument(data: data))
+        let text = (document.string ?? "").filter { !$0.isWhitespace }
+        for line in 1...lines { #expect(text.contains("Item\(line)read")) }
+        for part in [
+            Cents.text(37_500 * lines - 10_000), "Zelle: exampletax", "1.25 hours at $300.00", "Example Holdings LLC",
+            "Due: 02/04/2027", "Cash and checks",
+        ] {
+            #expect(text.contains(part.filter { !$0.isWhitespace }), "\(part)")
+        }
+        #expect(!text.contains("00-1234567"), "an invoice never shows a taxpayer number")
+        #expect(document.pageCount == (lines == 1 ? 1 : document.pageCount))
+    }
+
+    @Test func hoursReadNaturally() {
+        #expect(InvoiceRenderer.hours(1) == "1 hour")
+        #expect(InvoiceRenderer.hours(0.25) == "0.25 hours")
+        #expect(InvoiceRenderer.hours(1.5) == "1.5 hours")
+        #expect(InvoiceRenderer.hours(2.05) == "2.05 hours")
+        #expect(InvoiceRenderer.hours(10) == "10 hours")
+    }
 }

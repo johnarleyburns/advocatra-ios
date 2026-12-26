@@ -4,7 +4,9 @@
 // write decodes as empty, so old vaults always open.
 
 public struct VaultBilling: Codable, Sendable, Equatable {
-    public var feeSchedules: [FeeSchedule]
+    public var services: [Service]
+    /// The last day on which the fees were published. Nil when they never were.
+    public var feesLastPublished: String?
     public var engagements: [Engagement]
     public var timeEntries: [TimeEntry]
     public var retainers: [Retainer]
@@ -14,14 +16,16 @@ public struct VaultBilling: Codable, Sendable, Equatable {
     public static let empty = VaultBilling()
 
     public init(
-        feeSchedules: [FeeSchedule] = [],
+        services: [Service] = [],
+        feesLastPublished: String? = nil,
         engagements: [Engagement] = [],
         timeEntries: [TimeEntry] = [],
         retainers: [Retainer] = [],
         invoices: [Invoice] = [],
         payments: [Payment] = []
     ) {
-        self.feeSchedules = feeSchedules
+        self.services = services
+        self.feesLastPublished = feesLastPublished
         self.engagements = engagements
         self.timeEntries = timeEntries
         self.retainers = retainers
@@ -30,12 +34,13 @@ public struct VaultBilling: Codable, Sendable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case feeSchedules, engagements, timeEntries, retainers, invoices, payments
+        case services, feesLastPublished, engagements, timeEntries, retainers, invoices, payments
     }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        feeSchedules = try container.decodeIfPresent([FeeSchedule].self, forKey: .feeSchedules) ?? []
+        services = try container.decodeIfPresent([Service].self, forKey: .services) ?? []
+        feesLastPublished = try container.decodeIfPresent(String.self, forKey: .feesLastPublished)
         engagements = try container.decodeIfPresent([Engagement].self, forKey: .engagements) ?? []
         timeEntries = try container.decodeIfPresent([TimeEntry].self, forKey: .timeEntries) ?? []
         retainers = try container.decodeIfPresent([Retainer].self, forKey: .retainers) ?? []

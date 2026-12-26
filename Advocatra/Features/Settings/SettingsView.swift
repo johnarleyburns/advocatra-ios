@@ -16,6 +16,8 @@ struct SettingsView: View {
                 Section("Practice") {
                     NavigationLink("Your Details") { PracticeForm(model: model) }
                     NavigationLink("Engagement Letter Text") { LetterTemplateForm(model: model) }
+                    NavigationLink("Services and Fees") { ServicesView(model: model) }
+                    NavigationLink("Export for Saldima") { LedgerExportView(model: model) }
                 }
                 Section {
                     Button {
@@ -78,7 +80,7 @@ struct SettingsView: View {
 }
 
 struct BackupFile: FileDocument {
-    static let readableContentTypes: [UTType] = [.data]
+    static let readableContentTypes: [UTType] = [.data, .commaSeparatedText]
     let data: Data
 
     init(data: Data) { self.data = data }

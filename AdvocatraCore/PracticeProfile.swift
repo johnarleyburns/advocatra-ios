@@ -32,6 +32,11 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
     public var licenseNumber: String
     /// The owner's own engagement letter. Nil means the starter text.
     public var letterTemplate: String?
+    /// Where clients send Zelle payments: a tag, email address or phone number.
+    /// Optional like everything added after the first build, so old vaults open.
+    public var zelle: String?
+    /// Anything else an invoice should say about paying.
+    public var paymentNote: String?
 
     public static let empty = PracticeProfile(
         name: "", firmName: "", address: "", phone: "", fax: "", email: "", cafNumber: "", ptin: "",
@@ -40,7 +45,7 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
     public init(
         name: String, firmName: String, address: String, phone: String, fax: String, email: String,
         cafNumber: String, ptin: String, designation: Designation, jurisdiction: String, licenseNumber: String,
-        letterTemplate: String? = nil
+        letterTemplate: String? = nil, zelle: String? = nil, paymentNote: String? = nil
     ) {
         self.name = name
         self.firmName = firmName
@@ -54,5 +59,7 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
         self.jurisdiction = jurisdiction
         self.licenseNumber = licenseNumber
         self.letterTemplate = letterTemplate
+        self.zelle = zelle
+        self.paymentNote = paymentNote
     }
 }

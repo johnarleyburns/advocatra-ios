@@ -1,14 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-public enum PaymentMethod: String, Codable, Sendable {
+public enum PaymentMethod: String, Codable, Sendable, CaseIterable {
+    case zelle
     case check
     case ach
     case card
     case cash
     case retainerDraw = "retainer-draw"
+    case other
+
+    public var title: String {
+        switch self {
+        case .zelle: "Zelle"
+        case .check: "Check"
+        case .ach: "Bank transfer"
+        case .card: "Card"
+        case .cash: "Cash"
+        case .retainerDraw: "Retainer"
+        case .other: "Other"
+        }
+    }
 }
 
-public struct Payment: Codable, Sendable, Equatable {
+public struct Payment: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var invoiceId: String
     public var date: String

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-public struct TimeEntry: Codable, Sendable, Equatable {
+public struct TimeEntry: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var engagementId: String
     public var date: String

@@ -24,6 +24,16 @@ struct PracticeForm: View {
                     .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
             }
             Section {
+                TextField("Zelle tag, email or phone", text: optional($practice.zelle))
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField("Such as Checks payable to...", text: optional($practice.paymentNote), axis: .vertical)
+                    .lineLimit(1...4)
+            } header: {
+                Text("How clients pay you")
+            } footer: {
+                Text("Printed on every invoice. Use the Zelle tag or address of your business account.")
+            }
+            Section {
                 Picker("Credential", selection: $practice.designation) {
                     ForEach(Designation.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
@@ -50,6 +60,10 @@ struct PracticeForm: View {
                 Button("Save") { if model.save({ $0.practice = practice }) { dismiss() } }
             }
         }
+    }
+
+    private func optional(_ value: Binding<String?>) -> Binding<String> {
+        Binding(get: { value.wrappedValue ?? "" }, set: { value.wrappedValue = $0.isEmpty ? nil : $0 })
     }
 }
 
