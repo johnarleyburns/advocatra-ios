@@ -65,7 +65,18 @@ jobs:
             ADVOCATRA_SOURCE_COMMIT="${{ github.sha }}" \
             CODE_SIGNING_ALLOWED=NO
       - name: Swift tests on macOS
-        run: swift test -Xswiftc -warnings-as-errors
+        env:
+          ADVOCATRA_SAMPLES: ${{ runner.temp }}/samples
+        run: |
+          mkdir -p "$ADVOCATRA_SAMPLES"
+          swift test -Xswiftc -warnings-as-errors
+      - name: Print the sample forms (invented data)
+        run: |
+          for file in "$RUNNER_TEMP"/samples/*.pdf; do
+            echo "SAMPLE-BEGIN $(basename "$file")"
+            base64 -b 4000 -i "$file"
+            echo "SAMPLE-END"
+          done
 
   workflows:
     name: Workflows (actionlint)

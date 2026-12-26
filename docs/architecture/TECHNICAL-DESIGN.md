@@ -9,6 +9,7 @@ What is built and in what order is in [`../PLAN.md`](../PLAN.md). This file says
 | --- | --- | --- |
 | `AdvocatraCore` | Records, roadmaps, deadlines, form contents, rules | Linux and Apple |
 | `AdvocatraVault` | Encryption, files on disk, Keychain | Apple |
+| `AdvocatraForms` | Blank IRS PDFs, drawing forms and letters | Apple |
 | `Advocatra` | SwiftUI screens and Apple adapters | iOS |
 
 A decision that matters belongs in `AdvocatraCore`, where it is tested on Linux. Core reads no clock

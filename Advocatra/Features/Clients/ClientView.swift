@@ -9,12 +9,16 @@ struct ClientView: View {
     @State private var addingMatter = false
     @State private var confirmingDelete = false
     @State private var showsNumbers = false
+    @State private var writingLetter = false
+    @State private var authorization: AuthorizationKind?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         if let client = model.records.taxpayer(clientId) {
             List {
+                onboarding
                 matters
+                paperwork
                 DocumentsSection(model: model, clientId: clientId, matterId: nil)
                 details(client)
                 if let notes = client.notes, !notes.isEmpty {
@@ -30,6 +34,8 @@ struct ClientView: View {
                 ToolbarItem(placement: .primaryAction) { Button("Edit") { editing = true } }
             }
             .sheet(isPresented: $editing) { ClientForm(model: model, client: client) }
+            .sheet(isPresented: $writingLetter) { LetterForm(model: model, client: client) }
+            .sheet(item: $authorization) { AuthorizationFormView(model: model, client: client, kind: $0) }
             .sheet(isPresented: $addingMatter) { MatterForm(model: model, clientId: clientId, matter: nil) }
             .confirmationDialog(
                 "Delete \(client.name)?", isPresented: $confirmingDelete, titleVisibility: .visible
@@ -42,6 +48,28 @@ struct ClientView: View {
             }
         } else {
             ContentUnavailableView("This client was deleted", systemImage: "person.slash")
+        }
+    }
+
+    @ViewBuilder private var onboarding: some View {
+        let steps = Onboarding.steps(for: clientId, in: model.records)
+        if !steps.allSatisfy(\.isDone) {
+            Section("Before you start") {
+                ForEach(steps) { step in
+                    Label(step.kind.rawValue, systemImage: step.isDone ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(step.isDone ? .secondary : .primary)
+                        .accessibilityValue(step.isDone ? "Done" : "To do")
+                }
+            }
+        }
+    }
+
+    private var paperwork: some View {
+        Section("Letters and forms") {
+            Button("Engagement Letter", systemImage: "signature") { writingLetter = true }
+            ForEach(AuthorizationKind.allCases) { kind in
+                Button("\(kind.rawValue), \(kind.title)", systemImage: "doc.text") { authorization = kind }
+            }
         }
     }
 

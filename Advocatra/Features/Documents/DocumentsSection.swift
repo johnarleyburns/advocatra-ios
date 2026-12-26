@@ -10,6 +10,7 @@ struct DocumentsSection: View {
     let clientId: String
     let matterId: String?
     @State private var scanning = false
+    @State private var scanned: [UIImage]?
     @State private var importing = false
     @State private var picking = false
     @State private var picked: [PhotosPickerItem] = []
@@ -40,9 +41,13 @@ struct DocumentsSection: View {
             }
             // On the row, not the section: a section hands its modifiers to every row in it.
             .fullScreenCover(isPresented: $scanning) {
+                // Two sheets cannot change places at once, so the next one waits for the camera to go.
+                if let images = scanned { receive(PDFMaker.pdf(from: images), name: "") }
+                scanned = nil
+            } content: {
                 DocumentScanner { images in
+                    scanned = images
                     scanning = false
-                    if let images { receive(PDFMaker.pdf(from: images), name: "") }
                 }
                 .ignoresSafeArea()
             }

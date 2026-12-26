@@ -2,16 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import PackageDescription
 
-// Linux deliberately resolves only the pure package and its tests, same as
-// Saldima's own Package.swift. Apple builds add the SwiftUI app through the
-// generated Xcode project (project.yml / xcodegen), not through this manifest.
-//
-// AdvocatraVault (crypto/networking/Keychain for the real vault) needs
-// CryptoKit and Security, neither of which exist on Linux -- it's wrapped
-// in `#if canImport(Darwin)` below so `swift test` on the Linux CI job
-// simply doesn't see it, the same way the rest of this package stays
-// portable. The Apple CI job's own `swift test` run is where it actually
-// builds and runs, on a real Darwin host.
+// Linux deliberately resolves only the pure package and its tests. Encryption needs CryptoKit and
+// Security, and the forms need Core Graphics, so those targets exist only on Apple systems, where the
+// macOS CI job builds and tests them. The app itself comes from project.yml, not from here.
 var products: [Product] = [
     .library(name: "AdvocatraCore", targets: ["AdvocatraCore"])
 ]
@@ -44,6 +37,24 @@ targets.append(
         name: "AdvocatraVaultTests",
         dependencies: ["AdvocatraVault", "AdvocatraCore"],
         path: "AdvocatraVaultTests",
+        swiftSettings: [.swiftLanguageMode(.v6)]
+    )
+)
+products.append(.library(name: "AdvocatraForms", targets: ["AdvocatraForms"]))
+targets.append(
+    .target(
+        name: "AdvocatraForms",
+        dependencies: ["AdvocatraCore"],
+        path: "AdvocatraForms",
+        resources: [.copy("Resources/f2848.pdf"), .copy("Resources/f8821.pdf")],
+        swiftSettings: [.swiftLanguageMode(.v6)]
+    )
+)
+targets.append(
+    .testTarget(
+        name: "AdvocatraFormsTests",
+        dependencies: ["AdvocatraForms", "AdvocatraCore"],
+        path: "AdvocatraFormsTests",
         swiftSettings: [.swiftLanguageMode(.v6)]
     )
 )

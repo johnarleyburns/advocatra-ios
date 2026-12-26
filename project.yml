@@ -34,6 +34,8 @@ targets:
         product: AdvocatraCore
       - package: Advocatra
         product: AdvocatraVault
+      - package: Advocatra
+        product: AdvocatraForms
     info:
       path: Advocatra/Resources/Info.plist
       properties:

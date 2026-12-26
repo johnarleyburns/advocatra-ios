@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import AdvocatraCore
+import SwiftUI
+
+struct PracticeForm: View {
+    let model: VaultFlowViewModel
+    @State private var practice: PracticeProfile
+    @Environment(\.dismiss) private var dismiss
+
+    init(model: VaultFlowViewModel) {
+        self.model = model
+        _practice = State(initialValue: model.records.practice)
+    }
+
+    var body: some View {
+        Form {
+            Section("You") {
+                TextField("Your name, as the IRS knows it", text: $practice.name)
+                TextField("Firm name, if you use one", text: $practice.firmName)
+                TextField("Street\nCity, state and ZIP", text: $practice.address, axis: .vertical).lineLimit(2...4)
+                TextField("Phone", text: $practice.phone).keyboardType(.phonePad)
+                TextField("Fax", text: $practice.fax).keyboardType(.phonePad)
+                TextField("Email", text: $practice.email)
+                    .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+            }
+            Section {
+                Picker("Credential", selection: $practice.designation) {
+                    ForEach(Designation.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                if practice.designation != .enrolledAgent {
+                    TextField("State, such as TX", text: $practice.jurisdiction)
+                        .textInputAutocapitalization(.characters)
+                }
+                TextField(
+                    practice.designation == .enrolledAgent ? "Enrollment card number" : "License or bar number",
+                    text: $practice.licenseNumber)
+                TextField("CAF number", text: $practice.cafNumber)
+                TextField("PTIN", text: $practice.ptin).textInputAutocapitalization(.characters)
+            } header: {
+                Text("For Forms 2848 and 8821")
+            } footer: {
+                Text("Without a CAF number the form says None, and the IRS then assigns one.")
+            }
+            .autocorrectionDisabled()
+        }
+        .navigationTitle("Your Practice")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") { if model.save({ $0.practice = practice }) { dismiss() } }
+            }
+        }
+    }
+}
+
+struct LetterTemplateForm: View {
+    let model: VaultFlowViewModel
+    @State private var text: String
+    @State private var confirmingReset = false
+    @Environment(\.dismiss) private var dismiss
+
+    init(model: VaultFlowViewModel) {
+        self.model = model
+        _text = State(initialValue: model.records.practice.letterTemplate ?? EngagementLetter.starterTemplate)
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                TextEditor(text: $text).frame(minHeight: 420)
+            } footer: {
+                Text(
+                    "Advocatra fills in \(EngagementLetter.placeholders.joined(separator: ", ")). A line that starts "
+                        + "with # is a heading. The starter text has not been reviewed by a lawyer.")
+            }
+            Button("Go Back to the Starter Text", role: .destructive) { confirmingReset = true }
+        }
+        .navigationTitle("Engagement Letter")
+        .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog("Replace your text?", isPresented: $confirmingReset, titleVisibility: .visible) {
+            Button("Replace", role: .destructive) { text = EngagementLetter.starterTemplate }
+        }
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") {
+                    let own = text == EngagementLetter.starterTemplate ? nil : text
+                    if model.save({ $0.practice.letterTemplate = own }) { dismiss() }
+                }
+                .disabled(text.trimmed.isEmpty)
+            }
+        }
+    }
+}
