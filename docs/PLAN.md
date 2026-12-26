@@ -11,7 +11,8 @@ Decided by the owner on 2026-12-25:
   app tracks each client and where each matter stands on the taxpayer roadmap, and prepares forms that
   the owner then e-files elsewhere, uploads or mails himself.
 - Needed on January 5: a signed engagement letter, scanned documents, and Form 2848 or 8821.
-- Invoices, time and payments can wait. Their types and tests stay in `AdvocatraCore`.
+- Some clients are **pro bono**, others pay **by the hour** or a **fixed fee** for a set of services from a
+  catalog. He prefers cash, Zelle and the like to cards.
 
 "Prepares forms" is read as: practice and representation forms, one official IRS PDF at a time, with
 nothing calculated. A Form 1040 with computed tax is not in this plan.
@@ -24,7 +25,9 @@ nothing calculated. A Form 1040 with computed tax is not in this plan.
   everything in it, and restore on a new phone.
 - [x] 1.4 Engagement letter from the owner's template, signed on the phone.
 - [x] 1.5 Forms 2848 and 8821 on the official IRS PDFs, signed on the phone or printed for ink.
-- [ ] 1.6 Rehearsal by the owner on his phone with an invented client: onboard, back up, delete the
+- [x] 1.6 Service catalog, fee agreements (fixed, hourly, pro bono), time, invoices, payments, and a
+  payments file for Saldima. See "Billing and Saldima" below.
+- [ ] 1.7 Rehearsal by the owner on his phone with an invented client: onboard, back up, delete the
   app, restore, compare. **No real client data before this has passed.**
 
 Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
@@ -35,7 +38,8 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 - [ ] 2.2 Correspondence and call log for each matter, with an exportable activity report.
 - [ ] 2.3 More forms, in the order the practice needs them. Candidates: 4868, 9465, 433-F, 12153, 911,
   843, 656 with 433-A (OIC).
-- [ ] 2.4 Engagements, time, invoices and payments.
+- [ ] 2.4 Billing, next steps: client retainers, the bank's own Zelle QR picture on invoices, a
+  statement of account.
 - [ ] 2.5 Automatic backups into a chosen folder, as in Saldima.
 - [ ] 2.6 App Store release.
 
@@ -48,7 +52,26 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 - Tax professionals need a written information security plan (IRS Publications 4557 and 5708). This
   phone and its backups belong in it.
 
+## Billing and Saldima
+
+- **Advocatra owns clients, hours and invoices. Saldima owns the books.** An invoice is not income on the
+  cash basis, so only money received crosses over. (Check with the owner: is the practice on the cash
+  basis?)
+- Zelle, checks and transfers already reach Saldima through the bank refresh. Exporting them too would
+  count income twice, so the file holds cash only unless he chooses otherwise.
+- The file is a CSV with `Date, Description, Amount, Category, Reference`. Saldima's importer reads it
+  today (tested against its code on 2026-12-25). `Reference` is a lasting id for each payment.
+- It names the client and the invoice number, never the work.
+
+Standards looked at, and why not now: GnuCash's own invoice CSV (22 columns) needs customers and accounts
+to exist already and is an accrual import. LEDES 1998B is what corporate clients ask law firms for. UBL,
+used by the US exchange network DBNAlliance, is for companies that receive invoices by machine.
+
+Next, in Saldima: skip a payment whose `ADV-` reference is in the book already, so that a file can be
+imported twice without harm, and match a Zelle deposit to its open invoice. That is the point at which it
+becomes a sync, and it still needs no server.
+
 ## Open questions
 
-- Which rule sets the 30-day fee guarantee? "IRS Publication 23" could not be verified. It matters when
-  2.4 starts.
+- None now. The 30-day fee rule is Circular 230, 31 CFR 10.30(b)(2): no more than the published rate for at
+  least 30 calendar days after the *last* date of publication. The old "IRS Publication 23" was wrong.

@@ -54,7 +54,8 @@ Do not run a simulator unless the owner asks.
 ## Data and privacy
 
 - Money is `Int` cents, never `Double`, `Float` or `Decimal`.
-- `minimumGuaranteeDays` is 30; `FeeSchedule.init` refuses less without an `overrideReason`.
+- A published fee may not rise for 30 days after it was last published (31 CFR 10.30(b)(2), `PublishedFees`).
+- Work is billed once. An invoice is voided, never edited or deleted, and its number is not used again.
 - Names, SSNs, EINs and file titles never appear in a log, an error message or a file name on disk.
 - Old vaults and old backups must open for ever. Never change a fixture to make a test pass.
 - Never commit real client data, keys, tokens or certificates. Fixtures are invented.

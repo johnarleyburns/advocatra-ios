@@ -4,6 +4,7 @@ public enum EngagementPricingType: String, Codable, Sendable {
     case flat
     case hourly
     case retainer
+    case proBono = "pro-bono"
 }
 
 public enum EngagementStatus: String, Codable, Sendable {
@@ -14,20 +15,20 @@ public enum EngagementStatus: String, Codable, Sendable {
     case cancelled
 }
 
-public struct Engagement: Codable, Sendable, Equatable {
+/// What was agreed with a client about one piece of work, and what it costs.
+public struct Engagement: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var taxpayerId: String
     public var matterId: String?
     public var taxYear: Int?
     public var description: String
+    /// What is included, copied from the catalog, so a later change there cannot change what was agreed.
+    public var services: [String]
     public var pricingType: EngagementPricingType
     /// Integer cents. Required when `pricingType == .flat`.
     public var committedAmountCents: Int?
     /// Integer cents per hour. Required when `pricingType == .hourly`.
     public var hourlyRateCentsPerHour: Int?
-    public var quotedFromFeeScheduleId: String?
-    public var quotedFromLineItemId: String?
-    public var customQuoteReason: String?
     public var status: EngagementStatus
     public var createdAt: String
     public var acceptedAt: String?
@@ -38,12 +39,10 @@ public struct Engagement: Codable, Sendable, Equatable {
         matterId: String? = nil,
         taxYear: Int? = nil,
         description: String,
+        services: [String] = [],
         pricingType: EngagementPricingType,
         committedAmountCents: Int? = nil,
         hourlyRateCentsPerHour: Int? = nil,
-        quotedFromFeeScheduleId: String? = nil,
-        quotedFromLineItemId: String? = nil,
-        customQuoteReason: String? = nil,
         status: EngagementStatus,
         createdAt: String,
         acceptedAt: String? = nil
@@ -64,14 +63,25 @@ public struct Engagement: Codable, Sendable, Equatable {
         self.matterId = matterId
         self.taxYear = taxYear
         self.description = description
+        self.services = services
         self.pricingType = pricingType
         self.committedAmountCents = committedAmountCents
         self.hourlyRateCentsPerHour = hourlyRateCentsPerHour
-        self.quotedFromFeeScheduleId = quotedFromFeeScheduleId
-        self.quotedFromLineItemId = quotedFromLineItemId
-        self.customQuoteReason = customQuoteReason
         self.status = status
         self.createdAt = createdAt
         self.acceptedAt = acceptedAt
+    }
+}
+
+extension Engagement {
+    /// How the engagement letter puts it.
+    public var feeText: String {
+        let included = services.isEmpty ? description : services.joined(separator: ", ")
+        switch pricingType {
+        case .flat: return "A fixed fee of \(Cents.text(committedAmountCents ?? 0)) for: \(included)."
+        case .hourly: return "\(Cents.text(hourlyRateCentsPerHour ?? 0)) per hour, for: \(included)."
+        case .proBono: return "I do this work pro bono. You owe no fee."
+        case .retainer: return ""
+        }
     }
 }

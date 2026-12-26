@@ -34,7 +34,7 @@ public struct InvoiceLineItem: Codable, Sendable, Equatable {
     }
 }
 
-public struct Invoice: Codable, Sendable, Equatable {
+public struct Invoice: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var taxpayerId: String
     public var engagementIds: [String]

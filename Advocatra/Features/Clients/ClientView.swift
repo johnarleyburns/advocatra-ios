@@ -10,6 +10,7 @@ struct ClientView: View {
     @State private var confirmingDelete = false
     @State private var showsNumbers = false
     @State private var writingLetter = false
+    @State private var addingAgreement = false
     @State private var authorization: AuthorizationKind?
     @Environment(\.dismiss) private var dismiss
 
@@ -18,6 +19,7 @@ struct ClientView: View {
             List {
                 onboarding
                 matters
+                billing
                 paperwork
                 DocumentsSection(model: model, clientId: clientId, matterId: nil)
                 details(client)
@@ -34,6 +36,9 @@ struct ClientView: View {
                 ToolbarItem(placement: .primaryAction) { Button("Edit") { editing = true } }
             }
             .sheet(isPresented: $editing) { ClientForm(model: model, client: client) }
+            .sheet(isPresented: $addingAgreement) {
+                AgreementForm(model: model, clientId: clientId, agreement: nil)
+            }
             .sheet(isPresented: $writingLetter) { LetterForm(model: model, client: client) }
             .sheet(item: $authorization) { AuthorizationFormView(model: model, client: client, kind: $0) }
             .sheet(isPresented: $addingMatter) { MatterForm(model: model, clientId: clientId, matter: nil) }
@@ -61,6 +66,33 @@ struct ClientView: View {
                         .accessibilityValue(step.isDone ? "Done" : "To do")
                 }
             }
+        }
+    }
+
+    private var billing: some View {
+        Section("Fees") {
+            let owed = model.records.outstandingCents(taxpayerId: clientId)
+            if owed > 0 { LabeledContent("Owes you", value: Cents.text(owed)) }
+            ForEach(model.records.engagements(taxpayerId: clientId)) { agreement in
+                NavigationLink {
+                    AgreementView(model: model, agreementId: agreement.id)
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(agreement.description)
+                        Text(Self.terms(agreement)).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Button("New Fee Agreement", systemImage: "plus") { addingAgreement = true }
+        }
+    }
+
+    private static func terms(_ agreement: Engagement) -> String {
+        switch agreement.pricingType {
+        case .flat: "Fixed, \(Cents.text(agreement.committedAmountCents ?? 0))"
+        case .hourly: "\(Cents.text(agreement.hourlyRateCentsPerHour ?? 0)) per hour"
+        case .proBono: "Pro bono"
+        case .retainer: "Retainer"
         }
     }
 

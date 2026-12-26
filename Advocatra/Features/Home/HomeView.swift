@@ -25,6 +25,12 @@ struct HomeView: View {
                         }
                     }
                     deadlines
+                    let owed = model.records.outstandingCents()
+                    if owed > 0 {
+                        NavigationLink { UnpaidView(model: model) } label: {
+                            LabeledContent("Unpaid invoices", value: Cents.text(owed))
+                        }
+                    }
                 }
                 clients
             }

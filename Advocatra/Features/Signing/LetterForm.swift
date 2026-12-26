@@ -96,6 +96,9 @@ struct LetterForm: View {
     private func suggest() {
         guard let matter = matterId.flatMap({ model.records.matter($0) }) else { return }
         years = TaxYears.text(matter.taxYears)
+        if fee.isEmpty, let agreed = model.records.engagements(taxpayerId: client.id).first(where: { $0.matterId == matter.id }) {
+            fee = agreed.feeText
+        }
         if services.isEmpty {
             services =
                 matter.category == .returnPreparation
