@@ -37,7 +37,8 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 
 - [x] 2.1 Reminders for deadlines at 9 in the morning: 7 days before, the day before and on the day. They
   give a number, never a client or a task. Off until the owner turns them on in Settings.
-- [ ] 2.2 Correspondence and call log for each matter, with an exportable activity report.
+- [x] 2.2 Log of calls, letters and meetings for each matter, and an activity report as a PDF. The report
+  leaves out the matter's notes and the tax number.
 - [ ] 2.3 More forms, in the order the practice needs them. Candidates: 4868, 9465, 433-F, 12153, 911,
   843, 656 with 433-A (OIC).
 - [ ] 2.4 Billing, next steps: client retainers, the bank's own Zelle QR picture on invoices, a
