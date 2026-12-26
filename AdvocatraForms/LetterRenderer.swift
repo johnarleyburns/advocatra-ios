@@ -18,17 +18,54 @@ public struct LetterSigner: Sendable, Equatable {
 }
 
 public enum LetterRenderer {
-    private static let margin: CGFloat = 72
+    private static let side: CGFloat = 72
+    private static let margin: CGFloat = 60
     private static let bodyWidth: CGFloat = 468
-    private static let blockHeight: CGFloat = 110
+    private static let blockHeight: CGFloat = 104
+    private static var body: CGRect { CGRect(x: side, y: margin, width: bodyWidth, height: 792 - 2 * margin) }
 
-    /// The letter on as many pages as it needs, with the signatures kept together after it.
+    /// The letter on as many pages as it needs. The signatures always share a page
+    /// with the end of the text, so that a signed page says what was signed.
     public static func pdf(text: String, signers: [LetterSigner]) -> Data? {
-        let framesetter = CTFramesetterCreateWithAttributedString(styled(text))
-        let body = CGRect(x: margin, y: margin, width: bodyWidth, height: 792 - 2 * margin)
+        guard var frames = frames(text), let last = frames.last else { return nil }
+        if bottom(of: last, in: body) - blockHeight < margin {
+            let (start, end) = closing(of: text)
+            guard let first = self.frames(start), let second = self.frames(end) else { return nil }
+            frames = first + second
+        }
+        guard let end = frames.last.map({ bottom(of: $0, in: body) }), end - blockHeight >= margin else { return nil }
+
+        return PDFWriter.make(title: "Engagement letter") { writer in
+            for (index, frame) in frames.enumerated() {
+                writer.context.beginPDFPage(nil)
+                writer.context.textMatrix = .identity
+                CTFrameDraw(frame, writer.context)
+                if index == frames.count - 1 { sign(signers, below: end, writer) }
+                writer.text("Page \(index + 1) of \(frames.count)", x: side, y: 36, size: 8)
+                writer.context.endPDFPage()
+            }
+        }
+    }
+
+    /// The text before its last section or paragraph, and that part.
+    static func closing(of text: String) -> (String, String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cut =
+            trimmed.range(of: "\n# ", options: .backwards).flatMap { found in
+                // A last section too long to share a page with the signatures gives only its last paragraph.
+                trimmed.distance(from: found.lowerBound, to: trimmed.endIndex) < 1_500 ? found : nil
+            } ?? trimmed.range(of: "\n", options: .backwards)
+        guard let cut else { return ("", trimmed) }
+        let start = trimmed.index(after: cut.lowerBound)
+        return (String(trimmed[..<cut.lowerBound]), String(trimmed[start...]))
+    }
+
+    private static func frames(_ text: String) -> [CTFrame]? {
+        let styled = styled(text)
+        let framesetter = CTFramesetterCreateWithAttributedString(styled)
+        let length = CFAttributedStringGetLength(styled)
         var frames: [CTFrame] = []
         var start = 0
-        let length = CFAttributedStringGetLength(styled(text))
         while start < length {
             let frame = CTFramesetterCreateFrame(
                 framesetter, CFRange(location: start, length: 0), CGPath(rect: body, transform: nil), nil)
@@ -37,30 +74,13 @@ public enum LetterRenderer {
             frames.append(frame)
             start += shown
         }
-        let end = frames.last.map { bottom(of: $0, in: body) } ?? body.maxY
-        let fits = end - blockHeight >= margin
-        let pages = frames.count + (fits && !frames.isEmpty ? 0 : 1)
-
-        return PDFWriter.make(title: "Engagement letter") { writer in
-            for page in 0..<pages {
-                writer.context.beginPDFPage(nil)
-                if page < frames.count {
-                    writer.context.textMatrix = .identity
-                    CTFrameDraw(frames[page], writer.context)
-                }
-                if page == pages - 1 {
-                    sign(signers, below: page < frames.count ? end : body.maxY, writer)
-                }
-                writer.text("Page \(page + 1) of \(pages)", x: margin, y: 40, size: 8)
-                writer.context.endPDFPage()
-            }
-        }
+        return frames
     }
 
     private static func sign(_ signers: [LetterSigner], below top: CGFloat, _ writer: PDFWriter) {
         let width = bodyWidth / CGFloat(max(signers.count, 1)) - 18
         for (index, signer) in signers.enumerated() {
-            let x = margin + CGFloat(index) * (width + 36)
+            let x = side + CGFloat(index) * (width + 36)
             let rule = top - 62
             writer.context.setLineWidth(0.5)
             writer.context.move(to: CGPoint(x: x, y: rule))

@@ -113,7 +113,6 @@ public struct EngagementLetter: Sendable, Equatable {
         what it costs.
 
         # What I will do
-
         {{services}}
 
         Tax years: {{years}}
@@ -121,25 +120,20 @@ public struct EngagementLetter: Sendable, Equatable {
         Anything not listed here is not part of this engagement. If you need more, we will agree on it in writing first.
 
         # What I need from you
-
         Please give me complete and accurate information, and send me every letter you receive from the IRS or a state \
         as soon as it arrives. I rely on what you tell me and do not audit it. You remain responsible for your tax \
         returns, so please read them before you sign.
 
         # Fee
-
         {{fee}}
 
         # Confidentiality
-
         I keep your information confidential and share it only with your permission or when the law requires it.
 
         # Ending this engagement
-
         Either of us may end this engagement in writing at any time. The fee for work already done is still due.
 
         # Agreement
-
         If this letter is right, please sign and date it below.
         """
 }

@@ -110,6 +110,23 @@ import Testing
             #expect(text.contains(part.filter { !$0.isWhitespace }))
         }
         #expect(!text.contains("#"))
-        #expect(document.page(at: document.pageCount - 1)?.string?.contains("Pat Preparer") == true)
+        #expect(document.pageCount == (copies == 1 ? 1 : document.pageCount), "the starter letter fits one page")
+        let last = document.page(at: document.pageCount - 1)?.string ?? ""
+        #expect(last.contains("Pat Preparer"))
+        #expect(last.contains("please sign and date it below"))
+    }
+
+    /// Whatever the length, nobody signs a page that holds nothing but signatures.
+    @Test func theSignaturesAreNeverAloneOnAPage() throws {
+        for lines in 1...60 {
+            let text = (1...lines).map { "Line \($0)" }.joined(separator: "\n") + "\nTHE END"
+            let data = try #require(
+                LetterRenderer.pdf(text: text, signers: [.init(name: "Ada Example", caption: "Client", mark: nil)]))
+            let document = try #require(PDFDocument(data: data))
+            let last = try #require(document.page(at: document.pageCount - 1)?.string)
+            #expect(last.contains("Ada Example") && last.contains("THE END"), "\(lines) lines")
+            let all = document.string ?? ""
+            #expect((1...lines).allSatisfy { all.contains("Line \($0)") }, "\(lines) lines")
+        }
     }
 }
