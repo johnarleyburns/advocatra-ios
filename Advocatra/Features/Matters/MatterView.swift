@@ -126,10 +126,10 @@ struct MatterView: View {
                         .foregroundStyle(index <= here ? Color.accentColor : .secondary)
                         Text(stop.title)
                             .fontWeight(index == here ? .semibold : .regular)
-                            .foregroundStyle(index == here ? .primary : .secondary)
+                            .foregroundStyle(index == here ? Color.primary : Color.secondary)
                         Spacer()
                         if index == here, stop.waitingOn != .nobody {
-                            Text(stop.waitingOn.rawValue).font(.footnote).foregroundStyle(.secondary)
+                            Text(stop.waitingOn.rawValue).font(.footnote).foregroundStyle(Color.secondary)
                         }
                     }
                 }

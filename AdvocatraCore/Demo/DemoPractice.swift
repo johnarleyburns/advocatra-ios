@@ -168,8 +168,8 @@ public enum DemoPractice {
             kind: .form2848, client: client, practice: practice,
             lines: [.suggested(for: records.matter(featuredMatterId)), .civilPenalty(years: [2023, 2024])])
         if signed {
-            form.clientMark = SignedMark(signature: scribble(waves: 7, slant: 0.02), day: "2027-01-05")
-            form.practitionerMark = SignedMark(signature: scribble(waves: 5, slant: -0.03), day: "2027-01-05")
+            form.clientMark = SignedMark(signature: scribble([1, 0.35, 0.3, 0.8, 0.35, 0.25, 0.4, 0.2]), day: "2027-01-05")
+            form.practitionerMark = SignedMark(signature: scribble([0.95, 0.3, 0.4, 0.3, 0.9, 0.85, 0.3]), day: "2027-01-05")
         }
         return form
     }
@@ -185,18 +185,36 @@ public enum DemoPractice {
             years: [2023, 2024], fee: fee.feeText, day: "2027-01-05")
     }
 
-    /// A line that looks like handwriting and is nobody's signature.
-    public static func scribble(waves: Double, slant: Double) -> Signature {
-        let points = (0...120).map { step -> SignaturePoint in
-            let t = Double(step) / 120
-            // A triangle wave bent into loops; Core has no trigonometry on every platform.
-            let phase = (t * waves).truncatingRemainder(dividingBy: 1)
-            let wave = phase < 0.5 ? phase * 4 - 1 : 3 - phase * 4
-            let bend = wave * (1.5 - 0.5 * wave * wave)
-            return SignaturePoint(
-                x: 0.08 + 0.75 * t + 0.035 * (phase - 0.5), y: 0.16 + slant * t - 0.06 * bend * (1 - 0.65 * t))
+    /// Loops of uneven height that look like handwriting and are nobody's
+    /// signature. Each number is how tall one letter is.
+    public static func scribble(_ letters: [Double]) -> Signature {
+        var points: [SignaturePoint] = []
+        let width = 0.8 / Double(letters.count)
+        for (index, height) in letters.enumerated() {
+            let left = 0.08 + width * Double(index)
+            // One loop: up along the right, back over the top, down to the line and on.
+            let loop: [(Double, Double)] = [
+                (0, 0), (0.45, 0.3), (0.85, 0.75), (0.8, 1), (0.55, 0.95), (0.42, 0.6), (0.45, 0.15), (0.65, -0.05), (1, 0),
+            ]
+            for step in 0..<(loop.count - 1) {
+                for part in 0..<6 {
+                    let t = Double(part) / 6
+                    let (before, from) = (loop[max(step - 1, 0)], loop[step])
+                    let (to, after) = (loop[step + 1], loop[min(step + 2, loop.count - 1)])
+                    let x = curve(before.0, from.0, to.0, after.0, t)
+                    let y = curve(before.1, from.1, to.1, after.1, t)
+                    points.append(SignaturePoint(x: left + width * x, y: 0.2 - 0.16 * height * y))
+                }
+            }
         }
         return Signature(strokes: [points])
+    }
+
+    /// Catmull-Rom: a smooth way through four points.
+    private static func curve(_ a: Double, _ b: Double, _ c: Double, _ d: Double, _ t: Double) -> Double {
+        let square = (2 * a - 5 * b + 4 * c - d) * t * t
+        let cube = (3 * b - a - 3 * c + d) * t * t * t
+        return 0.5 * (2 * b + (c - a) * t + square + cube)
     }
 }
 #endif

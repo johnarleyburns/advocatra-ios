@@ -63,7 +63,9 @@ xcodebuild build -quiet \
 
 xcrun simctl boot "$udid" 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b
-xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 \
+# The day of the demo practice, which iPad shows, at 9:41 on this machine's clock.
+clock="2027-03-08T09:41:00.000$(date +%z | sed 's/..$/:&/')"
+xcrun simctl status_bar "$udid" override --time "$clock" --batteryState charged --batteryLevel 100 \
     --wifiBars 3 --cellularBars 4 || true
 xcrun simctl uninstall "$udid" "$BUNDLE" 2>/dev/null || true
 xcrun simctl install "$udid" "$derived/Build/Products/Debug-iphonesimulator/Advocatra.app"
@@ -88,7 +90,8 @@ for appearance in light dark; do
             waited=$((waited + 1))
         done
         file="$output/$prefix-$screen.png"
-        xcrun simctl io "$udid" screenshot --type=png "$file" >/dev/null
+        # App Store Connect refuses transparency, and the corners of a device have some.
+        xcrun simctl io "$udid" screenshot --type=png --mask=ignored "$file" >/dev/null
         size="$(sips -g pixelWidth -g pixelHeight "$file" | awk '/pixel/ {print $2}' | paste -sd x -)"
         case " $sizes " in
             *" $size "*) echo "Captured $prefix-$screen.png ($size)" ;;
