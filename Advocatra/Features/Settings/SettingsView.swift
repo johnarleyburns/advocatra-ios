@@ -13,6 +13,10 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Practice") {
+                    NavigationLink("Your Details") { PracticeForm(model: model) }
+                    NavigationLink("Engagement Letter Text") { LetterTemplateForm(model: model) }
+                }
                 Section {
                     Button {
                         Task { await makeBackup() }
