@@ -121,6 +121,31 @@ import Testing
         #expect(last.contains("please sign and date it below"))
     }
 
+    @Test func theActivityReportKeepsEveryContact() throws {
+        var records = VaultRecords.empty
+        records.practice = practice
+        records.save(try Taxpayer(id: "t", type: .individual, name: "Ada Example"))
+        records.save(
+            try Matter(
+                id: "m", taxpayerId: "t", category: .examination, matterType: "Office audit", status: .open,
+                taxYears: [2023], openedDate: "2027-01-05"))
+        for day in 10...28 {
+            records.save(
+                try Correspondence(
+                    id: "c\(day)", matterId: "m", direction: .outbound, method: .phone, date: "2027-01-\(day)",
+                    summary: "Call number \(day) about the records that the examiner asked for in the first letter.",
+                    party: "Examiner, ID 0000000"))
+        }
+        let text = try #require(ActivityReport.text(for: "m", in: records, on: "2027-02-01", calendar: .current))
+        let data = try #require(LetterRenderer.pdf(text: text, signers: [], title: "Activity report"))
+        try keep(data, "Activity report")
+        let document = try #require(PDFDocument(data: data))
+        #expect(document.pageCount > 1)
+        let all = document.string ?? ""
+        #expect((10...28).allSatisfy { all.contains("Call number \($0)") })
+        #expect(!all.contains("Date:"), "nobody signs a report")
+    }
+
     /// Whatever the length, nobody signs a page that holds nothing but signatures.
     @Test func theSignaturesAreNeverAloneOnAPage() throws {
         for lines in 1...60 {

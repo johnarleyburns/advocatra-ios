@@ -40,6 +40,12 @@ extension VaultRecords {
         }
     }
 
+    /// Newest first. Two on one day keep the order in which they were added.
+    public func correspondence(matterId: String) -> [Correspondence] {
+        correspondence.enumerated().filter { $0.element.matterId == matterId }
+            .sorted { ($0.element.date, $0.offset) > ($1.element.date, $1.offset) }.map(\.element)
+    }
+
     /// Newest first.
     public func activity(matterId: String) -> [ActivityLogEntry] {
         activity.enumerated().filter { $0.element.matterId == matterId }
@@ -98,6 +104,8 @@ extension VaultRecords {
     }
 
     public mutating func deleteDocument(_ id: String) { documents.removeAll { $0.id == id } }
+    public mutating func save(_ contact: Correspondence) { correspondence.replaceOrAppend(contact) }
+    public mutating func deleteCorrespondence(_ id: String) { correspondence.removeAll { $0.id == id } }
     public mutating func deleteTask(_ id: String) { tasks.removeAll { $0.id == id } }
 
     /// Documents stay with the client: a scanned letter outlives the matter it

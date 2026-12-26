@@ -26,7 +26,8 @@ public enum LetterRenderer {
 
     /// The letter on as many pages as it needs. The signatures always share a page
     /// with the end of the text, so that a signed page says what was signed.
-    public static func pdf(text: String, signers: [LetterSigner]) -> Data? {
+    public static func pdf(text: String, signers: [LetterSigner], title: String = "Engagement letter") -> Data? {
+        let blockHeight = signers.isEmpty ? 0 : Self.blockHeight
         guard var frames = frames(text), let last = frames.last else { return nil }
         if bottom(of: last, in: body) - blockHeight < margin {
             let (start, end) = closing(of: text)
@@ -35,7 +36,7 @@ public enum LetterRenderer {
         }
         guard let end = frames.last.map({ bottom(of: $0, in: body) }), end - blockHeight >= margin else { return nil }
 
-        return PDFWriter.make(title: "Engagement letter") { writer in
+        return PDFWriter.make(title: title) { writer in
             for (index, frame) in frames.enumerated() {
                 writer.context.beginPDFPage(nil)
                 writer.context.textMatrix = .identity
