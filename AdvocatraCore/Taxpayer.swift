@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-/// Mirrors `packages/case/src/taxpayer.ts` in the web repo. Hand-ported, not
-/// shared code — see TECHNICAL-DESIGN.md §2 for why.
-public enum TaxpayerType: String, Codable, Sendable {
+public enum TaxpayerType: String, Codable, Sendable, CaseIterable {
     case individual
     case business
 }
@@ -19,12 +17,15 @@ public struct RepresentationAuthorization: Codable, Sendable, Equatable {
     }
 }
 
-public struct Taxpayer: Codable, Sendable, Equatable {
+public struct Taxpayer: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var type: TaxpayerType
     public var name: String
     /// SSN or EIN. Part of the encrypted record; never surfaced in an index, log or manifest.
     public var taxpayerIdNumber: String?
+    /// An individual may have an EIN as well, for a sole proprietorship or
+    /// household employees. Forms 2848 and 8821 have room for both.
+    public var employerIdNumber: String?
     public var address: String?
     public var phones: [String]
     public var emails: [String]
@@ -36,6 +37,7 @@ public struct Taxpayer: Codable, Sendable, Equatable {
         type: TaxpayerType,
         name: String,
         taxpayerIdNumber: String? = nil,
+        employerIdNumber: String? = nil,
         address: String? = nil,
         phones: [String] = [],
         emails: [String] = [],
@@ -49,6 +51,7 @@ public struct Taxpayer: Codable, Sendable, Equatable {
         self.type = type
         self.name = name
         self.taxpayerIdNumber = taxpayerIdNumber
+        self.employerIdNumber = employerIdNumber
         self.address = address
         self.phones = phones
         self.emails = emails

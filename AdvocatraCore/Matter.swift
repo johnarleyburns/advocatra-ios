@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-/// Mirrors `packages/case/src/matter.ts`. Tax Court is first-class, not a
-/// future add-on — see TECHNICAL-DESIGN.md §4.
-public enum MatterCategory: String, Codable, Sendable {
+/// Return preparation, or one of the kinds of IRS representation.
+public enum MatterCategory: String, Codable, Sendable, CaseIterable {
+    case returnPreparation = "return-preparation"
     case examination
     case collection
     case cdp
@@ -13,6 +13,24 @@ public enum MatterCategory: String, Codable, Sendable {
     case informationReporting = "information-reporting"
     case taxCourt = "tax-court"
     case other
+}
+
+extension MatterCategory {
+    public var title: String {
+        switch self {
+        case .returnPreparation: "Return preparation"
+        case .examination: "Examination"
+        case .collection: "Collection"
+        case .cdp: "Collection due process"
+        case .appeals: "Appeals"
+        case .penalties: "Penalties"
+        case .innocentSpouse: "Innocent spouse"
+        case .employmentTax: "Employment tax"
+        case .informationReporting: "Information reporting"
+        case .taxCourt: "Tax Court"
+        case .other: "Other"
+        }
+    }
 }
 
 public enum MatterStatus: String, Codable, Sendable {
@@ -67,7 +85,7 @@ public struct TaxCourtDetails: Codable, Sendable, Equatable {
     }
 }
 
-public struct Matter: Codable, Sendable, Equatable {
+public struct Matter: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var taxpayerId: String
     public var category: MatterCategory
@@ -79,9 +97,11 @@ public struct Matter: Codable, Sendable, Equatable {
     public var assignedPractitioner: String?
     public var notes: String?
     public var taxCourtDetails: TaxCourtDetails?
+    /// The id of a `RoadmapStop`. Nil means the first stop.
+    public var roadmapStop: String?
 
-    /// `taxCourtDetails` is required whenever `category == .taxCourt` — the
-    /// same invariant `MatterSchema`'s `.refine` enforces in the TS package.
+    /// `taxCourtDetails` is required whenever `category == .taxCourt` — so that
+    /// a docketed case never lacks its docket block.
     public init(
         id: String,
         taxpayerId: String,
@@ -93,7 +113,8 @@ public struct Matter: Codable, Sendable, Equatable {
         closedDate: String? = nil,
         assignedPractitioner: String? = nil,
         notes: String? = nil,
-        taxCourtDetails: TaxCourtDetails? = nil
+        taxCourtDetails: TaxCourtDetails? = nil,
+        roadmapStop: String? = nil
     ) throws {
         guard !matterType.isEmpty else {
             throw CaseValidationError.invalidField("matterType", "must not be empty")
@@ -115,5 +136,13 @@ public struct Matter: Codable, Sendable, Equatable {
         self.assignedPractitioner = assignedPractitioner
         self.notes = notes
         self.taxCourtDetails = taxCourtDetails
+        self.roadmapStop = roadmapStop
+    }
+}
+
+extension Matter {
+    /// "Form 1040, 2021-2023"
+    public var heading: String {
+        taxYears.isEmpty ? matterType : "\(matterType), \(TaxYears.text(taxYears))"
     }
 }

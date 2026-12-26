@@ -22,7 +22,7 @@ struct RecoveryCodeView: View {
                 .padding()
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
             Button("I've saved this") {
-                Task { await model.confirmRecoveryCodeSaved() }
+                model.confirmRecoveryCodeSaved()
             }
             .buttonStyle(.borderedProminent)
         }

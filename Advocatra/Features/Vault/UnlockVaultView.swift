@@ -6,7 +6,13 @@ struct UnlockVaultView: View {
 
     var body: some View {
         Form {
-            Section("Unlock with passphrase") {
+            Section {
+                Button("Unlock with Face ID or Passcode", systemImage: "faceid") {
+                    Task { await model.unlockWithDevice() }
+                }
+                .disabled(model.isLoading)
+            }
+            Section("Or with your passphrase") {
                 SecureField("Passphrase", text: $model.passphrase)
                     .textContentType(.password)
             }
@@ -21,8 +27,10 @@ struct UnlockVaultView: View {
                 Text(errorMessage).foregroundStyle(.red)
             }
             Section {
-                Button("Unlock Vault") {
+                Button {
                     Task { await model.unlockVault() }
+                } label: {
+                    if model.isLoading { ProgressView() } else { Text("Unlock") }
                 }
                 .disabled(model.isLoading || (model.passphrase.isEmpty && model.recoveryCodeInput.isEmpty))
             }

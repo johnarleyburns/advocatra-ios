@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-/// Mirrors `packages/case/src/correspondence.ts`.
 public enum CorrespondenceDirection: String, Codable, Sendable {
     case inbound
     case outbound

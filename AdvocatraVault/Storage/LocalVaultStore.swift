@@ -33,7 +33,7 @@ public struct LocalVaultStore: Sendable {
     }
 
     public func saveManifest(_ manifest: VaultManifest) throws {
-        try JSONEncoder().encode(manifest).write(to: manifestURL, options: .atomic)
+        try JSONEncoder().encode(manifest).write(to: manifestURL, options: [.atomic, .completeFileProtection])
     }
 
     public func loadSnapshot() throws -> EncryptedEnvelope? {
@@ -42,7 +42,7 @@ public struct LocalVaultStore: Sendable {
     }
 
     public func saveSnapshot(_ envelope: EncryptedEnvelope) throws {
-        try JSONEncoder().encode(envelope).write(to: snapshotURL, options: .atomic)
+        try JSONEncoder().encode(envelope).write(to: snapshotURL, options: [.atomic, .completeFileProtection])
     }
 
     private func readIfExists(_ url: URL) throws -> Data? {

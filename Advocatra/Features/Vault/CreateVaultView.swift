@@ -8,9 +8,9 @@ struct CreateVaultView: View {
         Form {
             Section {
                 Text(
-                    "No vault exists on this device yet. Choose a passphrase to encrypt it — "
-                        + "Advocatra never sees it, and there is no way to recover it if you lose "
-                        + "both it and the recovery code you'll be shown next."
+                    "Your client files are encrypted on this phone with a passphrase. Nobody can "
+                        + "reset it. If you lose both the passphrase and the recovery code on the "
+                        + "next screen, the files are gone."
                 )
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -25,8 +25,10 @@ struct CreateVaultView: View {
                 Text(errorMessage).foregroundStyle(.red)
             }
             Section {
-                Button("Create Vault") {
+                Button {
                     Task { await model.createVault() }
+                } label: {
+                    if model.isLoading { ProgressView() } else { Text("Create Vault") }
                 }
                 .disabled(model.isLoading || model.passphrase.isEmpty)
             }

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-/// Mirrors `packages/billing/src/retainer.ts`.
 public struct RetainerDeposit: Codable, Sendable, Equatable {
     public var date: String
     public var amountCents: Int

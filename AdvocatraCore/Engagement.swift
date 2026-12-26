@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-/// Mirrors `packages/billing/src/engagement.ts`.
 public enum EngagementPricingType: String, Codable, Sendable {
     case flat
     case hourly

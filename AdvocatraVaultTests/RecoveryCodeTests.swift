@@ -26,3 +26,18 @@ import Testing
         #expect(RecoveryCode.generate() != RecoveryCode.generate())
     }
 }
+
+@Suite struct TypedRecoveryCodeTests {
+    @Test(arguments: [
+        "C04KV-31VF8-0K0JW-R7NPT-007DW", " c04kv 31vf8 0k0jw r7npt 007dw\n", "C04KV31VF80K0JWR7NPT007DW",
+        "CO4KV-3IVF8-OKOJW-R7NPT-OO7DW",
+    ])
+    func isReadHoweverItIsTyped(_ typed: String) {
+        #expect(RecoveryCode.canonical(typed) == "C04KV-31VF8-0K0JW-R7NPT-007DW")
+    }
+
+    @Test func aNewCodeIsAlreadyCanonical() {
+        let code = RecoveryCode.generate()
+        #expect(RecoveryCode.canonical(code) == code)
+    }
+}

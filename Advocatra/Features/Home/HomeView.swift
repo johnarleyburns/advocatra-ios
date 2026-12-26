@@ -1,0 +1,168 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import AdvocatraCore
+import SwiftUI
+
+/// What is due next, and every client with where their matters stand.
+struct HomeView: View {
+    @Bindable var model: VaultFlowViewModel
+    @State private var search = ""
+    @State private var addingClient = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if search.isEmpty { deadlines }
+                clients
+            }
+            .overlay {
+                if model.records.taxpayers.isEmpty {
+                    ContentUnavailableView {
+                        Label("No clients yet", systemImage: "person.crop.circle.badge.plus")
+                    } description: {
+                        Text("Add a client, then open a matter for a return or an IRS case.")
+                    } actions: {
+                        Button("Add a Client") { addingClient = true }.buttonStyle(.borderedProminent)
+                    }
+                }
+            }
+            .navigationTitle("Advocatra")
+            .searchable(text: $search, prompt: "Clients and matters")
+            .navigationDestination(for: ClientRoute.self) { ClientView(model: model, clientId: $0.id) }
+            .navigationDestination(for: MatterRoute.self) { MatterView(model: model, matterId: $0.id) }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Lock", systemImage: "lock") { model.lock() }
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Add a Client", systemImage: "plus") { addingClient = true }
+                }
+            }
+            .sheet(isPresented: $addingClient) { ClientForm(model: model, client: nil) }
+        }
+        .alert(
+            "Not saved",
+            isPresented: Binding(get: { model.saveError != nil }, set: { if !$0 { model.saveError = nil } })
+        ) {
+            Button("OK") {}
+        } message: {
+            Text(model.saveError ?? "")
+        }
+    }
+
+    @ViewBuilder private var deadlines: some View {
+        let tasks = model.records.openTasks()
+        if !tasks.isEmpty {
+            Section("Next") {
+                ForEach(tasks.prefix(5)) { task in
+                    NavigationLink(value: MatterRoute(id: task.matterId)) {
+                        TaskLabel(task: task, today: model.today, context: context(of: task))
+                    }
+                }
+                if tasks.count > 5 {
+                    NavigationLink("All \(tasks.count) deadlines and tasks") { AllTasksView(model: model) }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var clients: some View {
+        let found = model.records.clients(matching: search)
+        if !found.isEmpty {
+            Section("Clients") {
+                ForEach(found) { client in
+                    NavigationLink(value: ClientRoute(id: client.id)) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(client.name).font(.headline)
+                            ForEach(model.records.matters(taxpayerId: client.id).filter { $0.status != .closed }) {
+                                StandingLabel(matter: $0)
+                            }
+                        }
+                    }
+                }
+            }
+        } else if !search.isEmpty {
+            ContentUnavailableView.search(text: search)
+        }
+    }
+
+    private func context(of task: CaseTask) -> String? {
+        model.records.matter(task.matterId).flatMap { model.records.taxpayer($0.taxpayerId)?.name }
+    }
+}
+
+struct ClientRoute: Hashable { let id: String }
+struct MatterRoute: Hashable { let id: String }
+
+/// "Form 1040 2026: Gathering documents", with who acts next.
+struct StandingLabel: View {
+    let matter: Matter
+
+    var body: some View {
+        let stop = Roadmap.current(of: matter)
+        VStack(alignment: .leading, spacing: 1) {
+            Text(matter.heading).font(.subheadline)
+            Text(
+                matter.status == .closed
+                    ? "Closed"
+                    : stop.waitingOn == .nobody ? stop.title : "\(stop.title) · \(stop.waitingOn.rawValue)"
+            )
+            .font(.footnote)
+            .foregroundStyle(matter.status != .closed && stop.waitingOn == .me ? Color.accentColor : .secondary)
+        }
+    }
+}
+
+struct TaskLabel: View {
+    let task: CaseTask
+    let today: String
+    var context: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(task.title)
+            HStack(spacing: 6) {
+                if let due = task.dueDate {
+                    Text(DueText.text(due, today: today))
+                        .foregroundStyle(isTaskOverdue(task, today: today) ? .red : .secondary)
+                }
+                if let context { Text(context).foregroundStyle(.secondary) }
+            }
+            .font(.footnote)
+        }
+    }
+}
+
+enum DueText {
+    static func text(_ day: String, today: String) -> String {
+        guard let days = CaseDay.days(from: today, to: day) else { return day }
+        switch days {
+        case ..<0: return days == -1 ? "1 day overdue" : "\(-days) days overdue"
+        case 0: return "Due today"
+        case 1: return "Due tomorrow"
+        case 2...14: return "Due in \(days) days"
+        default: return "Due \(DayText.text(day))"
+        }
+    }
+}
+
+enum DayText {
+    static func text(_ day: String) -> String {
+        CaseDay.date(from: day, calendar: .current)?.formatted(date: .abbreviated, time: .omitted) ?? day
+    }
+}
+
+struct AllTasksView: View {
+    let model: VaultFlowViewModel
+
+    var body: some View {
+        List(model.records.openTasks()) { task in
+            NavigationLink(value: MatterRoute(id: task.matterId)) {
+                TaskLabel(
+                    task: task, today: model.today,
+                    context: model.records.matter(task.matterId)
+                        .flatMap { model.records.taxpayer($0.taxpayerId)?.name })
+            }
+        }
+        .navigationTitle("Deadlines and Tasks")
+    }
+}

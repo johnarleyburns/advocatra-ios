@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-/// Mirrors `packages/case/src/activity-log.ts`. Append-only audit trail.
-public struct ActivityLogEntry: Codable, Sendable, Equatable {
+/// One line of a matter's history. Only ever added.
+public struct ActivityLogEntry: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var matterId: String
     public var timestamp: String
