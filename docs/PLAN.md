@@ -35,7 +35,8 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 
 ## 2. Next
 
-- [ ] 2.1 Reminders for deadlines, with no client name on the lock screen.
+- [x] 2.1 Reminders for deadlines at 9 in the morning: 7 days before, the day before and on the day. They
+  give a number, never a client or a task. Off until the owner turns them on in Settings.
 - [ ] 2.2 Correspondence and call log for each matter, with an exportable activity report.
 - [ ] 2.3 More forms, in the order the practice needs them. Candidates: 4868, 9465, 433-F, 12153, 911,
   843, 656 with 433-A (OIC).

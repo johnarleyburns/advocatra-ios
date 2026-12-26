@@ -26,6 +26,15 @@ public enum CaseDay {
         return Int((last.timeIntervalSince(first) / 86_400).rounded())
     }
 
+    public static func adding(_ count: Int, to day: String) -> String? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        guard let start = date(from: day, calendar: calendar),
+            let end = calendar.date(byAdding: .day, value: count, to: start)
+        else { return nil }
+        return string(from: end, calendar: calendar)
+    }
+
     /// `MM/DD/YYYY`, as IRS forms want it.
     public static func american(_ day: String) -> String {
         guard let (year, month, number) = numbers(day) else { return day }

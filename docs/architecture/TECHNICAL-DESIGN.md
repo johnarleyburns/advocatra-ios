@@ -33,6 +33,8 @@ Application Support/Vault/
   with one from the recovery code. Either opens the vault. Losing both loses it for good.
 - Day to day the master key comes from the Keychain, on this device only, behind Face ID or the
   passcode.
+- Deadline reminders are local notifications, which iOS keeps outside the vault. `DeadlineReminders` puts
+  only numbers in them. They are replaced after every change and each time the vault opens.
 - Files are left out of iCloud backup, and iOS data protection keeps them closed while the phone is locked.
 - A backup is the same files in one container (`BackupArchive`), still encrypted. It is opened and checked
   before it is handed over, and it never replaces a vault that exists.

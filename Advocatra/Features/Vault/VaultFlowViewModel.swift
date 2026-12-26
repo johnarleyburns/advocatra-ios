@@ -146,12 +146,23 @@ final class VaultFlowViewModel {
             forgetSecrets()
             lastBackup = localStore.lastBackup()
             stage = .connected
+            Reminders.schedule(records, today: today)
+            // A restored vault can want reminders on a phone that has not been asked yet.
+            if records.practice.remindersOn == true { Task { await allowReminders() } }
         } catch {
             // Never carry on with empty records here: the next save would replace the real ones.
             masterKeyMaterial = nil
             errorMessage = "The vault opened, but its records could not be read. Nothing was changed."
             stage = .locked
         }
+    }
+
+    /// Asks once, then schedules again: iOS refuses reminders added before it was allowed to show them.
+    @discardableResult
+    func allowReminders() async -> Bool {
+        let allowed = await Reminders.ask()
+        if allowed, stage == .connected { Reminders.schedule(records, today: today) }
+        return allowed
     }
 
     private func forgetSecrets() {
@@ -213,6 +224,7 @@ final class VaultFlowViewModel {
             // A deleted document is erased, but only once no record on disk needs it.
             for ref in updated.documentRefsMissing(since: records) { localStore.deleteDocument(ref) }
             records = updated
+            Reminders.schedule(records, today: today)
             return true
         } catch let error as CaseValidationError {
             saveError = error.description

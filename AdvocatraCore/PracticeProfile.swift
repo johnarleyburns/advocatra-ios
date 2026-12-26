@@ -37,6 +37,8 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
     public var zelle: String?
     /// Anything else an invoice should say about paying.
     public var paymentNote: String?
+    /// Whether the phone reminds the owner of deadlines. Nil is off.
+    public var remindersOn: Bool?
 
     public static let empty = PracticeProfile(
         name: "", firmName: "", address: "", phone: "", fax: "", email: "", cafNumber: "", ptin: "",
@@ -45,7 +47,7 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
     public init(
         name: String, firmName: String, address: String, phone: String, fax: String, email: String,
         cafNumber: String, ptin: String, designation: Designation, jurisdiction: String, licenseNumber: String,
-        letterTemplate: String? = nil, zelle: String? = nil, paymentNote: String? = nil
+        letterTemplate: String? = nil, zelle: String? = nil, paymentNote: String? = nil, remindersOn: Bool? = nil
     ) {
         self.name = name
         self.firmName = firmName
@@ -61,5 +63,6 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
         self.letterTemplate = letterTemplate
         self.zelle = zelle
         self.paymentNote = paymentNote
+        self.remindersOn = remindersOn
     }
 }
