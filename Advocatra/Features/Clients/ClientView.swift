@@ -15,6 +15,7 @@ struct ClientView: View {
         if let client = model.records.taxpayer(clientId) {
             List {
                 matters
+                DocumentsSection(model: model, clientId: clientId, matterId: nil)
                 details(client)
                 if let notes = client.notes, !notes.isEmpty {
                     Section("Notes") { Text(notes).textSelection(.enabled) }

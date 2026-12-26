@@ -3,6 +3,7 @@ import SwiftUI
 
 struct CreateVaultView: View {
     @Bindable var model: VaultFlowViewModel
+    @State private var restoring = false
 
     var body: some View {
         Form {
@@ -32,7 +33,11 @@ struct CreateVaultView: View {
                 }
                 .disabled(model.isLoading || model.passphrase.isEmpty)
             }
+            Section("Moving from another phone?") {
+                Button("Restore from a Backup") { restoring = true }.disabled(model.isLoading)
+            }
         }
         .navigationTitle("Set Up Vault")
+        .sheet(isPresented: $restoring) { RestoreView(model: model) }
     }
 }

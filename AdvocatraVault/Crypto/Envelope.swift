@@ -69,7 +69,7 @@ enum Envelope {
     /// Stable key order {vaultId, purpose, schemaVersion} — must match
     /// envelope.ts's `canonicalAad` exactly, since this is authenticated
     /// as AES-GCM additional data.
-    private static func canonicalAad(_ aad: EnvelopeAad) -> Data {
+    static func canonicalAad(_ aad: EnvelopeAad) -> Data {
         let json =
             "{\"vaultId\":\"\(jsonEscape(aad.vaultId))\",\"purpose\":\"\(aad.purpose.rawValue)\",\"schemaVersion\":\(aad.schemaVersion)}"
         return Data(json.utf8)

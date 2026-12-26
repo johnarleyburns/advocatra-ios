@@ -20,6 +20,8 @@ and makes no ids: both are passed in.
 Application Support/Vault/
   manifest.json     format version, vault id, the master key in wrapped form
   snapshot.json     every record, encrypted
+  documents/        one encrypted PDF per file, named by the SHA-256 of its encrypted bytes
+  last-backup.txt   the day of the last backup
 ```
 
 - A random 256-bit master key. Keys for records and for documents are derived from it with HKDF-SHA256.
@@ -29,7 +31,9 @@ Application Support/Vault/
   with one from the recovery code. Either opens the vault. Losing both loses it for good.
 - Day to day the master key comes from the Keychain, on this device only, behind Face ID or the
   passcode.
-- Files are left out of iCloud backup.
+- Files are left out of iCloud backup, and iOS data protection keeps them closed while the phone is locked.
+- A backup is the same files in one container (`BackupArchive`), still encrypted. It is opened and checked
+  before it is handed over, and it never replaces a vault that exists.
 
 The format was once shared with a web version. `CrossPlatformFixtureTests` keeps its vectors, because
 they prove that vaults written by older builds still open.

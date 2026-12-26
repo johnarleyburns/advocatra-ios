@@ -42,6 +42,7 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         AdvocatraSourceCommit: "$(ADVOCATRA_SOURCE_COMMIT)"
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Scan client documents into the encrypted vault.
         NSFaceIDUsageDescription: Unlock your vault's stored key without re-entering your passphrase.
         UIDesignRequiresCompatibility: false
         UILaunchScreen: {}

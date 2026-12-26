@@ -20,7 +20,7 @@ nothing calculated. A Form 1040 with computed tax is not in this plan.
 
 - [x] 1.1 Remove the cloud code. A CI guard keeps networking code out.
 - [x] 1.2 Clients, matters with a roadmap, and deadlines. The app locks when it leaves the screen.
-- [ ] 1.3 Scan or import documents, each encrypted in the vault. One encrypted backup file with
+- [x] 1.3 Scan or import documents, each encrypted in the vault. One encrypted backup file with
   everything in it, and restore on a new phone.
 - [ ] 1.4 Engagement letter from the owner's template, signed on the phone.
 - [ ] 1.5 Forms 2848 and 8821 on the official IRS PDFs, signed on the phone or printed for ink.

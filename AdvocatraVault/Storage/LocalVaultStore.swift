@@ -4,7 +4,14 @@
 // Plain JSON on disk: the manifest holds the key only in wrapped form, and
 // the snapshot is an AES-GCM envelope, so neither needs a second layer.
 // Excluded from iCloud backup; the app makes its own encrypted backups.
+import AdvocatraCore
+import CryptoKit
 import Foundation
+
+public enum DocumentProblem: Error {
+    case missing
+    case damaged
+}
 
 public struct LocalVaultStore: Sendable {
     private let directory: URL
@@ -25,6 +32,8 @@ public struct LocalVaultStore: Sendable {
     }
 
     private var manifestURL: URL { directory.appendingPathComponent("manifest.json") }
+    private var documentsURL: URL { directory.appendingPathComponent("documents", isDirectory: true) }
+    private var lastBackupURL: URL { directory.appendingPathComponent("last-backup.txt") }
     private var snapshotURL: URL { directory.appendingPathComponent("snapshot.json") }
 
     public func loadManifest() throws -> VaultManifest? {
@@ -43,6 +52,41 @@ public struct LocalVaultStore: Sendable {
 
     public func saveSnapshot(_ envelope: EncryptedEnvelope) throws {
         try JSONEncoder().encode(envelope).write(to: snapshotURL, options: [.atomic, .completeFileProtection])
+    }
+
+    // MARK: Documents
+
+    /// Writes an already encrypted file and returns the name it can be found
+    /// under: the SHA-256 of its bytes. Nothing about the document shows on disk.
+    public func saveDocument(encrypted: Data) throws -> String {
+        let ref = SHA256.hash(data: encrypted).map { String(format: "%02x", $0) }.joined()
+        try FileManager.default.createDirectory(at: documentsURL, withIntermediateDirectories: true)
+        try encrypted.write(to: documentsURL.appendingPathComponent(ref), options: [.atomic, .completeFileProtection])
+        return ref
+    }
+
+    public func loadDocument(_ ref: String) throws -> Data {
+        guard BackupArchive.isReference(ref), let data = try readIfExists(documentsURL.appendingPathComponent(ref))
+        else { throw DocumentProblem.missing }
+        guard SHA256.hash(data: data).map({ String(format: "%02x", $0) }).joined() == ref else {
+            throw DocumentProblem.damaged
+        }
+        return data
+    }
+
+    public func deleteDocument(_ ref: String) {
+        guard BackupArchive.isReference(ref) else { return }
+        try? FileManager.default.removeItem(at: documentsURL.appendingPathComponent(ref))
+    }
+
+    // MARK: Backups
+
+    public func lastBackup() -> String? {
+        (try? readIfExists(lastBackupURL)).flatMap { $0 }.map { String(decoding: $0, as: UTF8.self) }
+    }
+
+    public func setLastBackup(_ day: String) throws {
+        try Data(day.utf8).write(to: lastBackupURL, options: .atomic)
     }
 
     private func readIfExists(_ url: URL) throws -> Data? {

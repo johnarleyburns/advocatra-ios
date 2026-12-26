@@ -7,11 +7,25 @@ struct HomeView: View {
     @Bindable var model: VaultFlowViewModel
     @State private var search = ""
     @State private var addingClient = false
+    @State private var showingSettings = false
 
     var body: some View {
         NavigationStack {
             List {
-                if search.isEmpty { deadlines }
+                if search.isEmpty {
+                    if let reminder = model.backupReminder {
+                        Section {
+                            Button {
+                                showingSettings = true
+                            } label: {
+                                Label(reminder, systemImage: "externaldrive.badge.exclamationmark")
+                            }
+                        } footer: {
+                            Text("This phone holds the only copy until you save a backup.")
+                        }
+                    }
+                    deadlines
+                }
                 clients
             }
             .overlay {
@@ -33,10 +47,14 @@ struct HomeView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Lock", systemImage: "lock") { model.lock() }
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Settings", systemImage: "gearshape") { showingSettings = true }
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button("Add a Client", systemImage: "plus") { addingClient = true }
                 }
             }
+            .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
             .sheet(isPresented: $addingClient) { ClientForm(model: model, client: nil) }
         }
         .alert(
