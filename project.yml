@@ -29,6 +29,8 @@ targets:
       - path: Advocatra
         excludes:
           - Resources/Info.plist
+      - path: AdvocatraForms/Resources
+        buildPhase: resources
     dependencies:
       - package: Advocatra
         product: AdvocatraCore

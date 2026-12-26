@@ -41,6 +41,12 @@ import Testing
         return form
     }
 
+    /// The same files that project.yml puts into the app.
+    private func blank(_ kind: AuthorizationKind) -> URL {
+        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("AdvocatraForms/Resources/\(kind.blankName).pdf")
+    }
+
     /// CI prints these, so that a person can look at them.
     private func keep(_ data: Data, _ name: String) throws {
         guard let folder = ProcessInfo.processInfo.environment["ADVOCATRA_SAMPLES"] else { return }
@@ -50,7 +56,7 @@ import Testing
     @Test(arguments: AuthorizationKind.allCases)
     func theFilledFormHasEveryPageAndEveryEntryInItsBox(_ kind: AuthorizationKind) throws {
         let form = try form(kind)
-        let data = try #require(FormRenderer.pdf(form))
+        let data = try #require(FormRenderer.pdf(form, blank: blank(kind)))
         try keep(data, kind.rawValue)
         let document = try #require(PDFDocument(data: data))
         #expect(document.pageCount == (kind == .form2848 ? 2 : 1))
@@ -66,7 +72,7 @@ import Testing
 
     @Test(arguments: AuthorizationKind.allCases)
     func theFilledFormHasNoFieldsLeft(_ kind: AuthorizationKind) throws {
-        let data = try #require(FormRenderer.pdf(form(kind)))
+        let data = try #require(FormRenderer.pdf(form(kind), blank: blank(kind)))
         let document = try #require(PDFDocument(data: data))
         #expect((0..<document.pageCount).allSatisfy { document.page(at: $0)?.annotations.isEmpty == true })
     }
@@ -74,8 +80,7 @@ import Testing
     /// If the IRS form is replaced, the entries must be placed again.
     @Test func theBlankFormsAreTheRevisionTheBoxesWereMeasuredOn() throws {
         for kind in AuthorizationKind.allCases {
-            let url = try #require(FormRenderer.url(kind))
-            let blank = try #require(PDFDocument(url: url))
+            let blank = try #require(PDFDocument(url: blank(kind)))
             #expect(blank.page(at: 0)?.string?.contains("(Rev. January 2021)") == true)
         }
     }
