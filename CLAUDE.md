@@ -30,6 +30,7 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
 - Swift 6 mode, complete strict concurrency, no warnings. Xcode 27, iOS 27.0 or later.
 - SwiftUI with system components. `@Observable` only.
 - XcodeGen: edit `project.yml`, never the Xcode project.
+- The demo practice is Debug-only and invented; screenshots, store text and site: `marketing/README.md`.
 - Bundle id `guru.parso.advocatra`, team `3264Y8YUGV`.
 
 `AdvocatraCore` builds on Linux and never imports SwiftUI, UIKit, Security, CryptoKit or PDFKit. A

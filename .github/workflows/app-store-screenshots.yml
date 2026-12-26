@@ -9,6 +9,7 @@ on:
       - AdvocatraCore/Demo/**
       - Advocatra/Demo/**
       - scripts/generate-app-store-screenshots.sh
+      - scripts/flatten-png.swift
       - .github/workflows/app-store-screenshots.yml
   workflow_dispatch:
     inputs:

@@ -90,7 +90,6 @@ for appearance in light dark; do
             waited=$((waited + 1))
         done
         file="$output/$prefix-$screen.png"
-        # App Store Connect refuses transparency, and the corners of a device have some.
         xcrun simctl io "$udid" screenshot --type=png --mask=ignored "$file" >/dev/null
         size="$(sips -g pixelWidth -g pixelHeight "$file" | awk '/pixel/ {print $2}' | paste -sd x -)"
         case " $sizes " in
@@ -98,4 +97,12 @@ for appearance in light dark; do
             *) echo "$prefix-$screen.png is $size, and App Store Connect wants one of: $sizes" >&2; exit 1 ;;
         esac
     done
+done
+
+xcrun swift scripts/flatten-png.swift "$output/$mode"-*.png
+for file in "$output/$mode"-*.png; do
+    if sips -g hasAlpha "$file" | grep -q 'hasAlpha: yes'; then
+        echo "$file still has an alpha channel" >&2
+        exit 1
+    fi
 done

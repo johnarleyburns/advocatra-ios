@@ -42,7 +42,8 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 - [ ] 2.4 Billing, next steps: client retainers, the bank's own Zelle QR picture on invoices, a
   statement of account.
 - [ ] 2.5 Automatic backups into a chosen folder, as in Saldima.
-- [ ] 2.6 App Store release.
+- [x] 2.6 Demo practice, App Store screenshots and text, and the website. See `marketing/README.md`.
+- [ ] 2.7 App Store release: publish the listing, choose a price, a final icon, and submit.
 
 ## Owner's items
 

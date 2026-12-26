@@ -162,6 +162,9 @@ end
 def apply(api, metadata, folder)
   missing = DISPLAYS.keys.flat_map { |mode| files_for(mode) }.reject { |name| File.file?(File.join(folder, name)) }
   abort "Missing screenshots: #{missing.join(', ')}" unless missing.empty?
+  # Byte 25 of a PNG is the color type, and 2 is plain RGB.
+  clear = DISPLAYS.keys.flat_map { |mode| files_for(mode) }.reject { |name| File.binread(File.join(folder, name), 26).getbyte(25) == 2 }
+  abort "Screenshots with an alpha channel: #{clear.join(', ')}" unless clear.empty?
 
   id = app_id(api)
   version = list(api, "/apps/#{id}/appStoreVersions").find do |item|
