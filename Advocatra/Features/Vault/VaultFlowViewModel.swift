@@ -144,6 +144,7 @@ final class VaultFlowViewModel {
             masterKeyMaterial = key
             errorMessage = nil
             forgetSecrets()
+            lastBackup = localStore.lastBackup()
             stage = .connected
         } catch {
             // Never carry on with empty records here: the next save would replace the real ones.
@@ -194,12 +195,98 @@ final class VaultFlowViewModel {
             let envelope = try VaultSnapshot.encryptRecords(
                 records: updated, masterKeyMaterial: masterKeyMaterial, vaultId: manifest.vaultId)
             try localStore.saveSnapshot(envelope)
+            // A deleted document is erased, but only once no record on disk needs it.
+            for ref in updated.documentRefsMissing(since: records) { localStore.deleteDocument(ref) }
             records = updated
             return true
         } catch let error as CaseValidationError {
             saveError = error.description
         } catch {
             saveError = "The change could not be saved. Nothing was changed."
+        }
+        return false
+    }
+
+    // MARK: Documents
+
+    /// Encrypts a PDF into the vault and files it. The plain bytes are never written to disk.
+    @discardableResult
+    func addDocument(
+        pdf: Data, title: String, type: CaseDocumentType, clientId: String, matterId: String?, taxYear: Int?
+    ) -> Bool {
+        guard let masterKeyMaterial, let manifest else {
+            saveError = "The vault is locked."
+            return false
+        }
+        let ref: String
+        do {
+            ref = try localStore.saveDocument(
+                encrypted: DocumentCipher.encrypt(
+                    pdf, masterKeyMaterial: masterKeyMaterial, vaultId: manifest.vaultId))
+        } catch {
+            saveError = "The document could not be saved."
+            return false
+        }
+        let saved = save {
+            $0.save(
+                CaseDocument(
+                    id: newId(), taxpayerId: clientId, matterId: matterId, type: type, taxYear: taxYear,
+                    description: title, encryptedObjectRef: ref, uploadedAt: timestamp))
+        }
+        if !saved { localStore.deleteDocument(ref) }
+        return saved
+    }
+
+    func pdf(of document: CaseDocument) -> Data? {
+        guard let masterKeyMaterial, let manifest,
+            let file = try? localStore.loadDocument(document.encryptedObjectRef)
+        else { return nil }
+        return try? DocumentCipher.decrypt(file, masterKeyMaterial: masterKeyMaterial, vaultId: manifest.vaultId)
+    }
+
+    // MARK: Backups
+
+    private(set) var lastBackup: String?
+
+    var backupReminder: String? {
+        BackupReminder.text(lastBackup: lastBackup, today: today, clientCount: records.taxpayers.count)
+    }
+
+    func makeBackup() async -> Data? {
+        guard let masterKeyMaterial else { return nil }
+        let store = localStore
+        let file = await Task.detached {
+            try? VaultBackup.make(from: store, masterKeyMaterial: masterKeyMaterial)
+        }.value
+        if file == nil {
+            saveError = "The backup was not made, because a record or document could not be read."
+        }
+        return file
+    }
+
+    func backupWasSaved() {
+        try? localStore.setLastBackup(today)
+        lastBackup = localStore.lastBackup()
+    }
+
+    func restore(_ file: Data, secret: String) async -> Bool {
+        errorMessage = nil
+        isLoading = true
+        defer { isLoading = false }
+        let store = localStore
+        do {
+            let key = try await Task.detached { try VaultBackup.restore(file, secret: secret, into: store) }.value
+            guard let restored = try localStore.loadManifest() else { return false }
+            manifest = restored
+            try? VaultKeychain.store(masterKeyMaterial: key, account: Self.keychainAccount)
+            open(restored, with: key)
+            return stage == .connected
+        } catch VaultBackup.Problem.wrongSecret {
+            errorMessage = "That is neither the passphrase nor the recovery code of this backup."
+        } catch BackupArchive.Problem.notABackup {
+            errorMessage = "This is not an Advocatra backup."
+        } catch {
+            errorMessage = "This backup is damaged or incomplete. Nothing was restored."
         }
         return false
     }

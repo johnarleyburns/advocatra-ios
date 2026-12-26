@@ -47,9 +47,24 @@ extension VaultRecords {
             .map(\.element)
     }
 
+    /// Newest first.
+    public func documents(taxpayerId: String) -> [CaseDocument] { newest { $0.taxpayerId == taxpayerId } }
+    public func documents(matterId: String) -> [CaseDocument] { newest { $0.matterId == matterId } }
+
+    private func newest(_ wanted: (CaseDocument) -> Bool) -> [CaseDocument] {
+        documents.filter(wanted).sorted { ($0.uploadedAt, $0.id) > ($1.uploadedAt, $1.id) }
+    }
+
+    /// Files that `earlier` pointed to and these records no longer do.
+    public func documentRefsMissing(since earlier: VaultRecords) -> [String] {
+        let kept = Set(documents.map(\.encryptedObjectRef))
+        return earlier.documents.map(\.encryptedObjectRef).filter { !kept.contains($0) }
+    }
+
     // MARK: Changing
 
     public mutating func save(_ client: Taxpayer) { taxpayers.replaceOrAppend(client) }
+    public mutating func save(_ document: CaseDocument) { documents.replaceOrAppend(document) }
     public mutating func save(_ task: CaseTask) { tasks.replaceOrAppend(task) }
 
     /// Each kind of matter has its own stops, so a matter that changes kind
@@ -82,6 +97,7 @@ extension VaultRecords {
         log("Reopened", type: "status", matterId, entryId, timestamp)
     }
 
+    public mutating func deleteDocument(_ id: String) { documents.removeAll { $0.id == id } }
     public mutating func deleteTask(_ id: String) { tasks.removeAll { $0.id == id } }
 
     /// Documents stay with the client: a scanned letter outlives the matter it

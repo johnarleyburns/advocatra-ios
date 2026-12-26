@@ -28,6 +28,7 @@ struct MatterView: View {
                 summary(matter)
                 tasks
                 roadmap(matter)
+                DocumentsSection(model: model, clientId: matter.taxpayerId, matterId: matterId)
                 history
                 Section {
                     if matter.status == .closed {
