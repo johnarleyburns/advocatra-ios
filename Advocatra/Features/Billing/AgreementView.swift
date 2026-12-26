@@ -34,13 +34,17 @@ struct AgreementView: View {
                         Button {
                             if entry.invoiceId == nil { editingTime = entry }
                         } label: {
-                            LabeledContent {
-                                Text("\(entry.durationHours.formatted()) h")
-                            } label: {
-                                Text(entry.description)
-                                Text(
-                                    DayText.text(entry.date) + (entry.invoiceId == nil ? "" : " · Billed")
-                                        + (entry.billable ? "" : " · Not billable"))
+                            HStack(alignment: .firstTextBaseline) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(entry.description)
+                                    Text(
+                                        DayText.text(entry.date) + (entry.invoiceId == nil ? "" : " · Billed")
+                                            + (entry.billable ? "" : " · Not billable")
+                                    )
+                                    .font(.footnote).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Text("\(entry.durationHours.formatted()) h").foregroundStyle(.secondary).monospacedDigit()
                             }
                         }
                         .foregroundStyle(.primary)

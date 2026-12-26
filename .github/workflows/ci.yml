@@ -89,3 +89,5 @@ jobs:
           persist-credentials: false
       - name: actionlint
         run: bash scripts/check-workflows.sh
+      - name: App Store listing lengths and links
+        run: ruby scripts/app_store_listing.rb check

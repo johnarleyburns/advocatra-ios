@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+//
+// Opens the demo practice at one screen, for screenshots. Debug builds only,
+// and only when started with `-AdvocatraDemo <screen>`. It uses a vault of its
+// own in the temporary folder and never opens the real one.
+#if DEBUG
+import AdvocatraCore
+import AdvocatraForms
+import AdvocatraVault
+import SwiftUI
+
+enum Demo {
+    enum Screen: String, Hashable {
+        case home, roadmap, client, matter, form, letter, agreement, invoice, services
+        case clientRoadmap = "client-roadmap"
+    }
+
+    static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
+    static var isOn: Bool { screen != nil }
+
+    static let store: LocalVaultStore = {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("DemoVault", isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
+        return LocalVaultStore(directory: folder)
+    }()
+
+    @MainActor static func addPapers(to model: VaultFlowViewModel) throws {
+        let form = try DemoPractice.authorization(signed: true)
+        let letter = try DemoPractice.letter()
+        let papers: [(Data?, String, CaseDocumentType)] = [
+            (placeholder("a scanned driver license"), "Driver license", .identification),
+            (placeholder("a scanned letter from the IRS"), "Exam letter", .notice),
+            (
+                LetterRenderer.pdf(
+                    text: letter.text,
+                    signers: [
+                        LetterSigner(name: form.client.name, caption: "Client", mark: form.clientMark),
+                        LetterSigner(
+                            name: DemoPractice.practice.name, caption: DemoPractice.practice.firmName,
+                            mark: form.practitionerMark),
+                    ]), "Engagement letter, signed 01/05/2027", .engagementLetter
+            ),
+            (
+                Bundle.main.url(forResource: form.kind.blankName, withExtension: "pdf")
+                    .flatMap { FormRenderer.pdf(form, blank: $0) },
+                "Form 2848, signed 01/05/2027", .authorization
+            ),
+        ]
+        for (pdf, title, type) in papers {
+            guard let pdf else { throw CaseValidationError.invalidField("demo", "could not draw \(title)") }
+            model.addDocument(
+                pdf: pdf, title: title, type: type, clientId: DemoPractice.featuredClientId,
+                matterId: type == .identification ? nil : DemoPractice.featuredMatterId, taxYear: nil)
+        }
+    }
+
+    private static func placeholder(_ what: String) -> Data? {
+        LetterRenderer.pdf(text: "Demo document. It stands for \(what).", signers: [])
+    }
+
+    /// Tells the screenshot script that the screen is up.
+    static func markReady() {
+        let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        try? Data().write(to: folder.appendingPathComponent("demo-ready"))
+    }
+}
+
+extension View {
+    func demoScreen(model: VaultFlowViewModel, path: Binding<NavigationPath>) -> some View {
+        navigationDestination(for: Demo.Screen.self) { DemoDestination(model: model, screen: $0) }
+            .task {
+                guard let screen = Demo.screen else { return }
+                switch screen {
+                case .home: break
+                case .client: path.wrappedValue.append(ClientRoute(id: DemoPractice.featuredClientId))
+                case .matter: path.wrappedValue.append(MatterRoute(id: DemoPractice.featuredMatterId))
+                default: path.wrappedValue.append(screen)
+                }
+                // Long enough for the push and for PDFKit to draw a page.
+                try? await Task.sleep(for: .seconds(4))
+                Demo.markReady()
+            }
+    }
+}
+
+private struct DemoDestination: View {
+    let model: VaultFlowViewModel
+    let screen: Demo.Screen
+
+    var body: some View {
+        switch screen {
+        case .roadmap: PracticeRoadmapView(model: model)
+        case .clientRoadmap: ClientRoadmapView(model: model, clientId: DemoPractice.featuredClientId)
+        case .form: paper(.authorization)
+        case .letter: paper(.engagementLetter)
+        case .agreement: AgreementView(model: model, agreementId: DemoPractice.featuredAgreementId)
+        case .invoice: InvoiceView(model: model, invoiceId: DemoPractice.featuredInvoiceId)
+        case .services: ServicesView(model: model)
+        case .home, .client, .matter: EmptyView()
+        }
+    }
+
+    @ViewBuilder private func paper(_ type: CaseDocumentType) -> some View {
+        if let document = model.records.documents(taxpayerId: DemoPractice.featuredClientId).first(where: {
+            $0.type == type
+        }) {
+            DocumentView(model: model, document: document)
+        }
+    }
+}
+#endif

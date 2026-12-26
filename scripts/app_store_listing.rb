@@ -1,0 +1,216 @@
+#!/usr/bin/env ruby
+# SPDX-License-Identifier: AGPL-3.0-only
+# frozen_string_literal: true
+
+# The App Store listing, English (US) only. Modeled on parso-voxglass.
+#
+#   ruby scripts/app_store_listing.rb check     # lengths and links; no network, runs in CI
+#   ruby scripts/app_store_listing.rb inspect   # what App Store Connect has now; changes nothing
+#   ruby scripts/app_store_listing.rb apply --screenshots DIR --confirm UPDATE
+#
+# `apply` writes the text and replaces the screenshots of the version that is
+# being prepared. It never submits anything for review.
+
+require "base64"
+require "digest"
+require "json"
+require "net/http"
+require "openssl"
+require "optparse"
+require "uri"
+
+API = "https://api.appstoreconnect.apple.com/v1"
+BUNDLE_ID = "guru.parso.advocatra"
+LOCALE = "en-US"
+METADATA = File.expand_path("../marketing/en-US.json", __dir__)
+
+# In the order in which the store shows them. Ten is the most it takes.
+SCREENS = %w[home roadmap client form letter invoice agreement client-roadmap].freeze
+DARK_SCREENS = %w[home roadmap].freeze
+DISPLAYS = { "iphone" => "APP_IPHONE_61", "iphone-large" => "APP_IPHONE_67", "ipad" => "APP_IPAD_PRO_3GEN_129" }.freeze
+LIMITS = {
+  "name" => 30, "subtitle" => 30, "promotionalText" => 170, "description" => 4000, "keywords" => 100
+}.freeze
+VERSION_FIELDS = %w[description keywords promotionalText supportUrl marketingUrl].freeze
+INFO_FIELDS = %w[name subtitle privacyPolicyUrl].freeze
+EDITABLE = %w[PREPARE_FOR_SUBMISSION INVALID_BINARY REJECTED METADATA_REJECTED DEVELOPER_REJECTED].freeze
+
+def files_for(mode)
+  SCREENS.map { |screen| "#{mode}-#{screen}.png" } + DARK_SCREENS.map { |screen| "#{mode}-dark-#{screen}.png" }
+end
+
+def check(metadata)
+  problems = LIMITS.filter_map do |field, limit|
+    length = metadata.fetch(field).length
+    puts format("%-16s %4d of %d", field, length, limit)
+    "#{field} is #{length} characters, and the limit is #{limit}" if length > limit
+  end
+  problems << "keywords must not have spaces after commas" if metadata.fetch("keywords").match?(/,\s/)
+  site = File.expand_path("../site", __dir__)
+  %w[supportUrl marketingUrl privacyPolicyUrl].each do |field|
+    page = metadata.fetch(field).sub("https://johnarleyburns.github.io/advocatra-ios/", "")
+    page = "index.html" if page.empty?
+    problems << "#{field} points to a page that is not in site/" unless File.file?(File.join(site, page))
+  end
+  problems << "too many screenshots" if files_for("iphone").length > 10
+  abort problems.join("\n") unless problems.empty?
+  puts "Store listing: OK"
+end
+
+class Api
+  def initialize
+    key = OpenSSL::PKey.read(Base64.decode64(ENV.fetch("ASC_KEY_P8_BASE64")))
+    head = encode(alg: "ES256", kid: ENV.fetch("ASC_KEY_ID"), typ: "JWT")
+    body = encode(iss: ENV.fetch("ASC_ISSUER_ID"), aud: "appstoreconnect-v1", exp: Time.now.to_i + 900)
+    numbers = OpenSSL::ASN1.decode(key.sign("SHA256", "#{head}.#{body}")).value.map(&:value)
+    raw = numbers.map { |number| [number.to_s(16).rjust(64, "0")].pack("H*") }.join
+    @token = "#{head}.#{body}.#{Base64.urlsafe_encode64(raw, padding: false)}"
+  end
+
+  def get(path, params = {})
+    uri = URI("#{API}#{path}")
+    uri.query = URI.encode_www_form(params) unless params.empty?
+    send_request(Net::HTTP::Get.new(uri))
+  end
+
+  def post(path, type, attributes, relationships = {})
+    write(Net::HTTP::Post, path, { type: type, attributes: attributes, relationships: relationships })
+  end
+
+  def patch(path, type, id, attributes)
+    write(Net::HTTP::Patch, path, { type: type, id: id, attributes: attributes })
+  end
+
+  def delete(path) = send_request(Net::HTTP::Delete.new(URI("#{API}#{path}")))
+
+  private
+
+  def encode(value) = Base64.urlsafe_encode64(JSON.generate(value), padding: false)
+
+  def write(verb, path, data)
+    data.delete(:relationships) if data[:relationships] && data[:relationships].empty?
+    request = verb.new(URI("#{API}#{path}"))
+    request.body = JSON.generate(data: data)
+    send_request(request).fetch("data")
+  end
+
+  def send_request(request)
+    request["Authorization"] = "Bearer #{@token}"
+    request["Content-Type"] = "application/json"
+    response = Net::HTTP.start(request.uri.host, request.uri.port, use_ssl: true) { |http| http.request(request) }
+    return response.body.to_s.empty? ? {} : JSON.parse(response.body) if response.is_a?(Net::HTTPSuccess)
+
+    abort "App Store Connect #{request.method} #{request.uri.path}: #{response.code} #{response.body}"
+  end
+end
+
+def list(api, path, params = {}) = api.get(path, { "limit" => 50 }.merge(params)).fetch("data", [])
+
+def app_id(api)
+  app = api.get("/apps", "filter[bundleId]" => BUNDLE_ID).fetch("data", []).first
+  abort "No app #{BUNDLE_ID} in App Store Connect" unless app
+  puts "#{app.dig('attributes', 'name')} (#{app['id']})"
+  app["id"]
+end
+
+def inspect_listing(api)
+  id = app_id(api)
+  list(api, "/apps/#{id}/appInfos").each do |info|
+    list(api, "/appInfos/#{info['id']}/appInfoLocalizations").each do |item|
+      puts "  info #{item['attributes'].slice('locale', *INFO_FIELDS)}"
+    end
+  end
+  list(api, "/apps/#{id}/appStoreVersions").each do |version|
+    puts "  version #{version['attributes'].slice('versionString', 'appStoreState')}"
+    list(api, "/appStoreVersions/#{version['id']}/appStoreVersionLocalizations").each do |item|
+      puts "    #{item.dig('attributes', 'locale')}: description #{item.dig('attributes', 'description').to_s.length} characters"
+      list(api, "/appStoreVersionLocalizations/#{item['id']}/appScreenshotSets").each do |set|
+        count = list(api, "/appScreenshotSets/#{set['id']}/appScreenshots").length
+        puts "      #{set.dig('attributes', 'screenshotDisplayType')}: #{count} screenshots"
+      end
+    end
+  end
+end
+
+def localization(api, parent_path, child, type, parent_type, parent_id, attributes)
+  path = "#{parent_path}/#{child}"
+  found = list(api, path).find { |item| item.dig("attributes", "locale") == LOCALE }
+  return api.patch("/#{type}/#{found['id']}", type, found["id"], attributes) if found
+
+  relation = parent_type.sub(/s\z/, "")
+  api.post("/#{type}", type, attributes.merge("locale" => LOCALE),
+           relation => { data: { type: parent_type, id: parent_id } })
+end
+
+def upload(api, set_id, path)
+  bytes = File.binread(path)
+  shot = api.post("/appScreenshots", "appScreenshots", { fileName: File.basename(path), fileSize: bytes.bytesize },
+                  { appScreenshotSet: { data: { type: "appScreenshotSets", id: set_id } } })
+  shot.dig("attributes", "uploadOperations").each do |part|
+    uri = URI(part.fetch("url"))
+    request = Net::HTTPGenericRequest.new(part.fetch("method"), true, true, uri.request_uri)
+    part.fetch("requestHeaders").each { |header| request[header["name"]] = header["value"] }
+    request.body = bytes.byteslice(part.fetch("offset"), part.fetch("length"))
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(request) }
+    abort "Upload of #{File.basename(path)} failed: #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+  end
+  api.patch("/appScreenshots/#{shot['id']}", "appScreenshots", shot["id"],
+            { uploaded: true, sourceFileChecksum: Digest::MD5.hexdigest(bytes) })
+  puts "  #{File.basename(path)}"
+end
+
+def apply(api, metadata, folder)
+  missing = DISPLAYS.keys.flat_map { |mode| files_for(mode) }.reject { |name| File.file?(File.join(folder, name)) }
+  abort "Missing screenshots: #{missing.join(', ')}" unless missing.empty?
+  # Byte 25 of a PNG is the color type, and 2 is plain RGB.
+  clear = DISPLAYS.keys.flat_map { |mode| files_for(mode) }.reject { |name| File.binread(File.join(folder, name), 26).getbyte(25) == 2 }
+  abort "Screenshots with an alpha channel: #{clear.join(', ')}" unless clear.empty?
+
+  id = app_id(api)
+  version = list(api, "/apps/#{id}/appStoreVersions").find do |item|
+    EDITABLE.include?(item.dig("attributes", "appStoreState"))
+  end
+  abort "App Store Connect has no version that can be edited" unless version
+  info = list(api, "/apps/#{id}/appInfos").find do |item|
+    EDITABLE.include?(item.dig("attributes", "appStoreState") || item.dig("attributes", "state"))
+  end
+  abort "App Store Connect has no app information that can be edited" unless info
+
+  localization(api, "/appInfos/#{info['id']}", "appInfoLocalizations", "appInfoLocalizations", "appInfos",
+               info["id"], metadata.slice(*INFO_FIELDS))
+  text = localization(api, "/appStoreVersions/#{version['id']}", "appStoreVersionLocalizations",
+                      "appStoreVersionLocalizations", "appStoreVersions", version["id"],
+                      metadata.slice(*VERSION_FIELDS))
+  puts "Text updated"
+
+  sets = list(api, "/appStoreVersionLocalizations/#{text['id']}/appScreenshotSets")
+  DISPLAYS.each do |mode, display|
+    set = sets.find { |item| item.dig("attributes", "screenshotDisplayType") == display }
+    set ||= api.post("/appScreenshotSets", "appScreenshotSets", { screenshotDisplayType: display },
+                     { appStoreVersionLocalization: { data: { type: "appStoreVersionLocalizations", id: text["id"] } } })
+    list(api, "/appScreenshotSets/#{set['id']}/appScreenshots").each do |old|
+      api.delete("/appScreenshots/#{old['id']}")
+    end
+    puts display
+    files_for(mode).each { |name| upload(api, set["id"], File.join(folder, name)) }
+  end
+end
+
+options = {}
+command = ARGV.shift
+OptionParser.new do |parser|
+  parser.on("--screenshots DIR") { |value| options[:screenshots] = value }
+  parser.on("--confirm WORD") { |value| options[:confirm] = value }
+end.parse!
+metadata = JSON.parse(File.read(METADATA))
+
+case command
+when "check" then check(metadata)
+when "inspect" then inspect_listing(Api.new)
+when "apply"
+  abort "Type UPDATE in --confirm to change the listing" unless options[:confirm] == "UPDATE"
+  abort "--screenshots is required" unless options[:screenshots]
+  check(metadata)
+  apply(Api.new, metadata, options[:screenshots])
+else abort "Use check, inspect or apply"
+end
