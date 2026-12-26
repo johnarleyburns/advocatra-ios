@@ -7,7 +7,7 @@ cd "${CI_VALIDATE_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 
 matches="$(
     grep -REn 'URLSession|URLRequest|NWConnection|import (Network|CloudKit|WebKit)\b|CFStream' \
-        Advocatra AdvocatraCore AdvocatraForms AdvocatraVault --include='*.swift' || true
+        Advocatra AdvocatraCore AdvocatraForms AdvocatraVault AdvocatraViews --include='*.swift' || true
 )"
 if [ -n "$matches" ]; then
     echo "Offline guard: no networking code in this app (docs/PLAN.md)" >&2

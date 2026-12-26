@@ -60,6 +60,23 @@ targets.append(
         swiftSettings: [.swiftLanguageMode(.v6)]
     )
 )
+products.append(.library(name: "AdvocatraViews", targets: ["AdvocatraViews"]))
+targets.append(
+    .target(
+        name: "AdvocatraViews",
+        dependencies: ["AdvocatraCore"],
+        path: "AdvocatraViews",
+        swiftSettings: [.swiftLanguageMode(.v6)]
+    )
+)
+targets.append(
+    .testTarget(
+        name: "AdvocatraViewsTests",
+        dependencies: ["AdvocatraViews", "AdvocatraCore"],
+        path: "AdvocatraViewsTests",
+        swiftSettings: [.swiftLanguageMode(.v6)]
+    )
+)
 #endif
 
 let package = Package(
