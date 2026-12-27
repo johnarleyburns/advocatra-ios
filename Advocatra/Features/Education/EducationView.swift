@@ -14,10 +14,12 @@ struct CEStandingLabel: View {
             } icon: {
                 Image(systemName: icon).foregroundStyle(color)
             }
-            if let next = status.standing == .current ? status.needs.first : nil {
-                Text("Next: \(next.text), by \(DayText.text(next.due))").font(.footnote).foregroundStyle(.secondary)
-            } else if let need = status.needs.first(where: { $0.text == status.headline }) {
-                Text(DueText.text(need.due, today: today)).font(.footnote).foregroundStyle(color)
+            if let next = status.next {
+                if next.text == status.headline {
+                    Text(DueText.text(next.due, today: today)).font(.footnote).foregroundStyle(color)
+                } else {
+                    Text("Next: \(next.text). \(DueText.text(next.due, today: today))").font(.footnote).foregroundStyle(.secondary)
+                }
             }
         }
     }
@@ -104,10 +106,9 @@ struct EducationView: View {
     }
 
     private func due(_ need: CENeed) -> String {
-        switch need.kind {
-        case .shortYear, .shortCycle: "If you took more, add the courses. If not, ask the IRS about a waiver: Circular 230, section 10.6(i)."
-        default: DueText.text(need.due, today: model.today)
-        }
+        need.isLost
+            ? "If you took more, add the courses. If not, ask the IRS about a waiver: Circular 230, section 10.6(i)."
+            : DueText.text(need.due, today: model.today)
     }
 
     private func doneTitle(_ kind: CENeed.Kind) -> String? {

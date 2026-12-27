@@ -123,6 +123,14 @@ public struct CENeed: Sendable, Equatable, Identifiable {
     public let due: String
     public var id: Kind { kind }
 
+    /// The time for it has passed for good.
+    public var isLost: Bool {
+        switch kind {
+        case .shortYear, .shortCycle: true
+        case .yearHours, .ptin, .enrollment, .cycleHours: false
+        }
+    }
+
     public func isOverdue(on today: String) -> Bool { due < today }
 }
 
@@ -134,6 +142,8 @@ public struct CEStatus: Sendable, Equatable {
     public let needs: [CENeed]
     /// In one line, for the front page.
     public let headline: String
+    /// The first one that can still be done.
+    public var next: CENeed? { needs.first { !$0.isLost } }
 }
 
 public struct ContinuingEducation: Codable, Sendable, Equatable {
