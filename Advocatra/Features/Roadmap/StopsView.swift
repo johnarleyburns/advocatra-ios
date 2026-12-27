@@ -13,7 +13,7 @@ struct StopsView: View {
 
     private struct Part: Identifiable {
         let title: String
-        var stops: [(category: MatterCategory, stop: RoadmapStop)]
+        var stops: [RoadmapPlace]
         let id: Int
     }
 
@@ -21,7 +21,8 @@ struct StopsView: View {
         if !text.trimmed.isEmpty {
             let found = Roadmap.find(text)
             // The kind at hand first, then the others in their order.
-            return ([category] + MatterCategory.allCases.filter { $0 != category }).enumerated().compactMap { index, kind in
+            let kinds = [category] + MatterCategory.allCases.filter { $0 != category }
+            return kinds.enumerated().compactMap { (index: Int, kind: MatterCategory) -> Part? in
                 let stops = found.filter { $0.category == kind }
                 return stops.isEmpty ? nil : Part(title: kind.title, stops: stops, id: index)
             }
@@ -29,9 +30,9 @@ struct StopsView: View {
         var parts: [Part] = []
         for stop in Roadmap.stops(for: category) {
             if let last = parts.last, last.title == stop.line.rawValue {
-                parts[parts.count - 1].stops.append((category, stop))
+                parts[parts.count - 1].stops.append(RoadmapPlace(category: category, stop: stop))
             } else {
-                parts.append(Part(title: stop.line.rawValue, stops: [(category, stop)], id: parts.count))
+                parts.append(Part(title: stop.line.rawValue, stops: [RoadmapPlace(category: category, stop: stop)], id: parts.count))
             }
         }
         return parts
@@ -41,14 +42,7 @@ struct StopsView: View {
         List {
             ForEach(parts) { part in
                 Section(part.title) {
-                    ForEach(part.stops, id: \.stop.id) { found in
-                        Button {
-                            choose(RoadmapWay(label: found.stop.title, category: found.category, stop: found.stop.id))
-                            dismiss()
-                        } label: {
-                            StopLabel(stop: found.stop, isHere: found.category == category && found.stop.id == current)
-                        }
-                    }
+                    ForEach(part.stops) { row($0) }
                 }
             }
         }
@@ -63,6 +57,15 @@ struct StopsView: View {
         .autocorrectionDisabled()
         .navigationTitle("All Stops")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(_ place: RoadmapPlace) -> some View {
+        Button {
+            choose(place.way)
+            dismiss()
+        } label: {
+            StopLabel(stop: place.stop, isHere: place.category == category && place.stop.id == current)
+        }
     }
 }
 

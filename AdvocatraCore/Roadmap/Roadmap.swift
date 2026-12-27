@@ -74,6 +74,21 @@ public struct RoadmapWay: Sendable, Equatable, Identifiable {
     public var id: String { label }
 }
 
+/// A stop in one kind of matter. Different kinds can use the same id.
+public struct RoadmapPlace: Sendable, Equatable, Identifiable {
+    public let category: MatterCategory
+    public let stop: RoadmapStop
+    public var id: String { "\(category.rawValue)/\(stop.id)" }
+
+    public init(category: MatterCategory, stop: RoadmapStop) {
+        self.category = category
+        self.stop = stop
+    }
+
+    /// Going straight there.
+    public var way: RoadmapWay { RoadmapWay(label: stop.title, category: category, stop: stop.id) }
+}
+
 /// Where a matter can stand. The stops, their letters and the ways between them
 /// follow the Taxpayer Advocate Service's Taxpayer Roadmap, IRS Publication 5341
 /// (Rev. 3-2025), and its online version. `Publication5341Tests` checks that
@@ -156,7 +171,7 @@ public enum Roadmap {
     }
 
     /// Stops by letter number ("CP 504", "lt11") or by words of the title.
-    public static func find(_ text: String) -> [(category: MatterCategory, stop: RoadmapStop)] {
+    public static func find(_ text: String) -> [RoadmapPlace] {
         let wanted = plain(text)
         guard !wanted.isEmpty else { return [] }
         let isNumber = wanted.contains(where: \.isNumber)
@@ -165,7 +180,7 @@ public enum Roadmap {
                 isNumber
                     ? stop.letters.contains { plain($0).hasPrefix(wanted) || digits(plain($0)).hasPrefix(wanted) }
                     : stop.title.lowercased().contains(text.tidied.lowercased())
-            }.map { (category, $0) }
+            }.map { RoadmapPlace(category: category, stop: $0) }
         }
     }
 
