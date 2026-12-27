@@ -8,7 +8,7 @@
 {"id":"Page1.PartI_ReadOrder.f1_7","label":"1. State","kind":"text","boxes":[[0,202.6,60.5,34.0,13.5]],"max":2,"comb":true,"fill":"state"},
 {"id":"Page1.PartI_ReadOrder.f1_8","label":"1. ZIP code","kind":"text","boxes":[[0,238.6,60.5,62.8,13.5]],"max":10,"fill":"zip"},
 {"id":"Page1.PartI_ReadOrder.f1_9","label":"2. Your social security number","kind":"text","boxes":[[0,36.0,36.5,128.6,13.5]],"max":11,"fill":"ssn"},
-{"id":"Page1.PartI_ReadOrder.f1_10","label":"3. Spouse's social security number","kind":"text","boxes":[[0,166.6,36.5,134.8,13.5]],"max":11},
+{"id":"Page1.PartI_ReadOrder.f1_10","label":"3. Spouse's social security number","kind":"text","boxes":[[0,166.6,36.5,134.8,13.5]],"max":11,"fill":"spouse.ssn"},
 {"id":"Page1.f1_11","label":"Part II. Individual Income Tax. 4. Estimate of total tax liability for 2026. $","kind":"text","boxes":[[0,496.8,144.0,79.2,12.0]],"right":true},
 {"id":"Page1.f1_12","label":"5. Total 2026 payments","kind":"text","boxes":[[0,496.8,132.0,79.2,11.0]],"right":true},
 {"id":"Page1.f1_13","label":"6. Balance due. Subtract line 5 from line 4. If zero or less, enter 0","kind":"text","boxes":[[0,496.8,108.0,79.2,12.0]],"right":true},

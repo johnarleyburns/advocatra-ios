@@ -13,6 +13,11 @@ struct ClientForm: View {
     @State private var phone: String
     @State private var email: String
     @State private var notes: String
+    @State private var birthDate: String
+    @State private var spouseName: String
+    @State private var spouseNumber: String
+    @State private var spouseBirthDate: String
+    @State private var spousePhone: String
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
@@ -26,6 +31,11 @@ struct ClientForm: View {
         _address = State(initialValue: client?.address ?? "")
         _phone = State(initialValue: client?.phones.first ?? "")
         _email = State(initialValue: client?.emails.first ?? "")
+        _birthDate = State(initialValue: client?.birthDate.map(CaseDay.american) ?? "")
+        _spouseName = State(initialValue: client?.spouse?.name ?? "")
+        _spouseNumber = State(initialValue: client?.spouse?.taxpayerIdNumber ?? "")
+        _spouseBirthDate = State(initialValue: client?.spouse?.birthDate.map(CaseDay.american) ?? "")
+        _spousePhone = State(initialValue: client?.spouse?.phone ?? "")
         _notes = State(initialValue: client?.notes ?? "")
     }
 
@@ -40,9 +50,8 @@ struct ClientForm: View {
                     .pickerStyle(.segmented)
                     TextField(type == .individual ? "Full name" : "Legal name", text: $name)
                         .textInputAutocapitalization(.words)
-                } footer: {
                     if type == .individual {
-                        Text("Spouses are two clients: each needs a Form 2848 of their own, even for a joint return.")
+                        TextField("Date of birth, MM/DD/YYYY", text: $birthDate).keyboardType(.numbersAndPunctuation)
                     }
                 }
                 Section("Taxpayer number") {
@@ -61,6 +70,21 @@ struct ClientForm: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     TextField("Street\nCity, state and ZIP", text: $address, axis: .vertical).lineLimit(2...4)
+                }
+                if type == .individual {
+                    Section {
+                        TextField("Full name", text: $spouseName).textInputAutocapitalization(.words)
+                        TextField("SSN or ITIN", text: $spouseNumber).keyboardType(.numbersAndPunctuation)
+                        TextField("Date of birth, MM/DD/YYYY", text: $spouseBirthDate).keyboardType(.numbersAndPunctuation)
+                        TextField("Phone", text: $spousePhone).keyboardType(.phonePad)
+                    } header: {
+                        Text("Spouse, for forms")
+                    } footer: {
+                        Text(
+                            "If you represent both, add the spouse as a client too: each needs a Form 2848 of their own, "
+                                + "even for a joint return.")
+                    }
+                    .autocorrectionDisabled()
                 }
                 Section("Notes") {
                     TextField("Notes", text: $notes, axis: .vertical).lineLimit(3...10)
@@ -97,6 +121,29 @@ struct ClientForm: View {
             }
             employer = read.digits
         }
+        var born: String?
+        var spouse: Spouse?
+        if type == .individual {
+            born = CaseDay.read(birthDate)
+            let spouseBorn = CaseDay.read(spouseBirthDate)
+            guard birthDate.trimmed.isEmpty || born != nil, spouseBirthDate.trimmed.isEmpty || spouseBorn != nil else {
+                problem = "Write a date of birth like 03/08/1970."
+                return
+            }
+            let spouseTaxId = TaxIdentifier(spouseNumber, for: .individual)
+            guard spouseNumber.trimmed.isEmpty || spouseTaxId != nil else {
+                problem = "A taxpayer number has nine digits."
+                return
+            }
+            if !spouseName.trimmed.isEmpty {
+                spouse = Spouse(
+                    name: spouseName.trimmed, taxpayerIdNumber: spouseTaxId?.digits, birthDate: spouseBorn,
+                    phone: spousePhone.trimmed.nilIfEmpty)
+            } else if !(spouseNumber + spouseBirthDate + spousePhone).trimmed.isEmpty {
+                problem = "Add the spouse's name."
+                return
+            }
+        }
         let saved = model.save { records in
             records.save(
                 try Taxpayer(
@@ -104,7 +151,8 @@ struct ClientForm: View {
                     employerIdNumber: employer, address: address.trimmed.nilIfEmpty,
                     phones: [phone.trimmed].filter { !$0.isEmpty } + (client?.phones.dropFirst() ?? []),
                     emails: [email.trimmed].filter { !$0.isEmpty } + (client?.emails.dropFirst() ?? []),
-                    representationAuthorization: client?.representationAuthorization, notes: notes.trimmed.nilIfEmpty))
+                    representationAuthorization: client?.representationAuthorization, notes: notes.trimmed.nilIfEmpty,
+                    birthDate: born, spouse: spouse))
         }
         if saved {
             dismiss()

@@ -1,8 +1,8 @@
 {"id": "f4506t", "revision": "April 2025", "pages": 2, "sha256": "4de7303eee766f31deb9afbb66aa538e8e04909d31307c494b328e69fbbe634e", "fields": [
 {"id":"Page1.f1_1","label":"1a. Name shown on tax return. If a joint return, enter the name shown first","kind":"text","boxes":[[0,36.0,604.8,266.4,14.4]],"fill":"name"},
 {"id":"Page1.f1_2","label":"1b. First social security number on tax return, individual taxpayer identification number, or employer identification number (see instructions)","kind":"text","boxes":[[0,302.4,604.8,273.6,14.4]],"max":11,"fill":"tin"},
-{"id":"Page1.f1_3","label":"2a. If a joint return, enter spouse's name shown on tax return","kind":"text","boxes":[[0,36.0,568.8,266.4,25.2]]},
-{"id":"Page1.f1_4","label":"2b. Second social security number or individual taxpayer identification number if joint tax return","kind":"text","boxes":[[0,302.4,568.8,273.6,14.4]],"max":11},
+{"id":"Page1.f1_3","label":"2a. If a joint return, enter spouse's name shown on tax return","kind":"text","boxes":[[0,36.0,568.8,266.4,25.2]],"fill":"spouse.name"},
+{"id":"Page1.f1_4","label":"2b. Second social security number or individual taxpayer identification number if joint tax return","kind":"text","boxes":[[0,302.4,568.8,273.6,14.4]],"max":11,"fill":"spouse.ssn"},
 {"id":"Page1.f1_5","label":"3. Current name, address (including apt., room, suite, or inmate no.), city, state, and ZIP code (see instructions)","kind":"text","boxes":[[0,36.0,543.6,540.0,14.4]],"fill":"nameAddressLine"},
 {"id":"Page1.f1_6","label":"4. Previous address shown on the last return filed if different from line 3 (see instructions)","kind":"text","boxes":[[0,36.0,518.4,540.0,14.4]]},
 {"id":"Page1.customer_file_number","label":"5. Customer file number (if applicable). Input up to 10 numeric characters (see instructions)","kind":"text","boxes":[[0,36.0,493.2,540.0,14.4]],"max":10},

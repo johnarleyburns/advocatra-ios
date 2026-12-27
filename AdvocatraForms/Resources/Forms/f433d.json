@@ -2,7 +2,7 @@
 {"id":"Page1_Part1.NameAddressTaxpayer.NameAndAddress","label":"Part 1. IRS Copy. Name and address of taxpayer(s)","kind":"text","boxes":[[0,18.0,644.4,277.2,68.4],[2,18.0,644.4,277.2,68.4]],"lines":true,"fill":"nameAddress"},
 {"id":"Page1_Part1.NameAddressTaxpayer.SubmitANew","label":"Submit a new Form W-4 to your employer to increase your withholding","kind":"check","boxes":[[0,18.0,618.3,9.0,9.0],[2,18.0,618.3,9.0,9.0]]},
 {"id":"Page1_Part1.SSN_EIN.Taxpayer","label":"Social Security or Employer Identification Number (SSN/ITIN/EIN). (Taxpayer)","kind":"text","boxes":[[0,349.2,702.0,93.6,12.2],[2,349.2,702.0,93.6,12.2]],"fill":"tin"},
-{"id":"Page1_Part1.SSN_EIN.Spouse","label":"(Spouse)","kind":"text","boxes":[[0,496.8,702.0,97.2,12.2],[2,496.8,702.0,97.2,12.2]]},
+{"id":"Page1_Part1.SSN_EIN.Spouse","label":"(Spouse)","kind":"text","boxes":[[0,496.8,702.0,97.2,12.2],[2,496.8,702.0,97.2,12.2]],"fill":"spouse.ssn"},
 {"id":"Page1_Part1.SSN_EIN.Home","label":"Your telephone numbers (including area code). (Home)","kind":"text","boxes":[[0,302.4,666.0,140.4,12.2],[2,302.4,666.0,140.4,12.2]],"fill":"phone"},
 {"id":"Page1_Part1.SSN_EIN.WorkCellBusiness","label":"(Work, cell or business)","kind":"text","boxes":[[0,450.0,666.0,144.0,12.2],[2,450.0,666.0,144.0,12.2]]},
 {"id":"Page1_Part1.SSN_EIN.OrWrite","label":"Or write (City, State, and ZIP Code)","kind":"text","boxes":[[0,338.4,622.8,255.6,10.8],[2,338.4,622.8,255.6,10.8]]},
