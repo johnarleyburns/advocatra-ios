@@ -51,7 +51,7 @@ struct ClientView: View {
                     if model.save({ $0.deleteClient(clientId) }) { dismiss() }
                 }
             } message: {
-                Text("Their matters, tasks and documents go too. This cannot be undone.")
+                Text("Their matters, tasks and documents go too. This cannot be undone. Backups made before still hold them.")
             }
         } else {
             ContentUnavailableView("This client was deleted", systemImage: "person.slash")

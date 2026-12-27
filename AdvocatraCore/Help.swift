@@ -101,6 +101,7 @@ public enum Help {
             [
                 .init("What should I set up first?", "Your Details: your name, CAF number and address go on letters and forms."),
                 .init("What if I lose this phone?", "A backup and your passphrase or recovery code bring everything back on a new one. Without a backup it is gone."),
+                .init("How are backups made?", "Under Backup, choose a folder once. From then on a backup is made when something has changed."),
                 .init("Who can read my clients' data?", "Only someone with your passphrase, your recovery code, or this phone unlocked by you."),
             ]
         }

@@ -24,6 +24,7 @@ Application Support/Vault/
   snapshot.json     every record, encrypted
   documents/        one encrypted PDF per file, named by the SHA-256 of its encrypted bytes
   last-backup.txt   the day of the last backup
+  backup-plan.json  the backup folder and the days whose files are in it; never in a backup
 ```
 
 - A random 256-bit master key. Keys for records and for documents are derived from it with HKDF-SHA256.
@@ -32,12 +33,19 @@ Application Support/Vault/
 - The master key is wrapped twice: with a key from the passphrase (PBKDF2-SHA256, 600,000 rounds) and
   with one from the recovery code. Either opens the vault. Losing both loses it for good.
 - Day to day the master key comes from the Keychain, on this device only, behind Face ID or the
-  passcode.
+  passcode. With `biometryOnly` the passcode is left out, and adding a face or finger to the phone makes
+  that key unusable, so that only the passphrase opens the vault.
+- Every algorithm is Apple's own: CryptoKit for AES-GCM and HKDF, CommonCrypto for PBKDF2, the Keychain and
+  Data Protection. Ours is only the layout of the files, which lets a passphrase open a backup on a new
+  phone. iOS has no ready-made format for that.
 - Deadline reminders are local notifications, which iOS keeps outside the vault. `DeadlineReminders` puts
   only numbers in them. They are replaced after every change and each time the vault opens.
 - Files are left out of iCloud backup, and iOS data protection keeps them closed while the phone is locked.
 - A backup is the same files in one container (`BackupArchive`), still encrypted. It is opened and checked
   before it is handed over, and it never replaces a vault that exists.
+- Backups by themselves (`VaultBackup.run`) go to a folder the owner picked: one file for each day with
+  changes. `BackupKeeping` keeps the newest 14, and the last one of each month for 7 years. Only files that
+  this phone wrote are ever removed.
 
 The format was once shared with a web version. `CrossPlatformFixtureTests` keeps its vectors, because
 they prove that vaults written by older builds still open.

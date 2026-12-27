@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import AdvocatraCore
+import LocalAuthentication
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -6,6 +8,7 @@ struct SettingsView: View {
     let model: VaultFlowViewModel
     @State private var backup: BackupFile?
     @State private var exporting = false
+    @State private var choosing = false
     @State private var working = false
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
@@ -21,22 +24,8 @@ struct SettingsView: View {
                     NavigationLink("Export for Saldima") { LedgerExportView(model: model) }
                 }
                 RemindersSection(model: model)
-                Section {
-                    Button {
-                        Task { await makeBackup() }
-                    } label: {
-                        if working { ProgressView() } else { Text("Save a Backup") }
-                    }
-                    .disabled(working)
-                    LabeledContent("Last backup", value: model.lastBackup.map(DayText.text) ?? "Never")
-                    if let problem { Text(problem).foregroundStyle(.red) }
-                } header: {
-                    Text("Backup")
-                } footer: {
-                    Text(
-                        "One encrypted file with every client, matter and document. Keep it off this phone, such as "
-                            + "in iCloud Drive. Your passphrase or recovery code opens it on a new phone.")
-                }
+                backups
+                SecuritySection(model: model)
                 Section {
                     LabeledContent("Version", value: Self.version)
                     Link("Source code", destination: URL(string: "https://github.com/johnarleyburns/advocatra-ios")!)
@@ -63,6 +52,46 @@ struct SettingsView: View {
         }
     }
 
+    private var backups: some View {
+        Section {
+            if let plan = model.backupPlan {
+                LabeledContent("Folder", value: plan.folder)
+            }
+            LabeledContent("Last backup", value: model.lastBackup.map(DayText.text) ?? "Never")
+            if model.backupPlan == nil {
+                Button("Back Up by Itself\u{2026}") { choosing = true }
+            } else {
+                Button { Task { await model.backUp(evenIfUnchanged: true) } } label: {
+                    if model.isBackingUp { ProgressView() } else { Text("Back Up Now") }
+                }
+                .disabled(model.isBackingUp)
+            }
+            Button { Task { await makeBackup() } } label: {
+                if working { ProgressView() } else { Text("Save a Copy Somewhere Else") }
+            }
+            .disabled(working)
+            if model.backupPlan != nil {
+                Button("Stop Backing Up", role: .destructive) { model.stopBackingUp() }
+            }
+            if let problem = problem ?? model.backupProblem { Text(problem).foregroundStyle(.red) }
+        } header: {
+            Text("Backup")
+        } footer: {
+            Text(
+                model.backupPlan == nil
+                    ? "Choose a folder that is not only on this device, such as one in iCloud Drive. Advocatra then backs up "
+                        + "every client, matter, document, form and invoice there when something has changed."
+                    : "One encrypted file with everything, made when you open or leave the app and something has changed. "
+                        + "The last \(BackupKeeping.recent) stay, and the last one of each month for \(BackupKeeping.years) years. "
+                        + "Your passphrase or recovery code opens them on a new device.")
+        }
+        .fileImporter(isPresented: $choosing, allowedContentTypes: [.folder]) { result in
+            problem = nil
+            guard case let .success(folder) = result else { return }
+            Task { await model.backUpByItself(in: folder) }
+        }
+    }
+
     private func makeBackup() async {
         problem = nil
         working = true
@@ -79,6 +108,29 @@ struct SettingsView: View {
     private static var version: String {
         let info = Bundle.main.infoDictionary
         return "\(info?["CFBundleShortVersionString"] ?? "") (\(info?["CFBundleVersion"] ?? ""))"
+    }
+}
+
+/// What protects the vault, and the stricter choice.
+private struct SecuritySection: View {
+    let model: VaultFlowViewModel
+
+    private static let hasBiometry = LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+
+    var body: some View {
+        Section {
+            Toggle(
+                "Never Open with the Device Passcode",
+                isOn: Binding(
+                    get: { model.records.practice.biometryOnly == true }, set: { model.setBiometryOnly($0) }))
+        } header: {
+            Text("Security")
+        } footer: {
+            Text(
+                "Everything is encrypted with Apple's CryptoKit (AES-256). The key is in this device's Keychain, behind Face ID "
+                    + "or Touch ID. Someone who knows your device passcode could use that instead, unless this is on. Then "
+                    + (Self.hasBiometry ? "only your face, finger or passphrase opens it." : "only your passphrase opens it."))
+        }
     }
 }
 

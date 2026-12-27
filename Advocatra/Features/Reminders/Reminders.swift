@@ -12,7 +12,9 @@ enum Reminders {
 
     /// Puts the reminders on the phone in place of the ones there now. The calls
     /// are queued by iOS in this order, so a later change always wins.
-    static func schedule(_ records: VaultRecords, today: String, now: Date = Date()) {
+    static func schedule(
+        _ records: VaultRecords, lastBackup: String?, isBackedUp: Bool, today: String, now: Date = Date()
+    ) {
         #if DEBUG
         if Demo.isOn { return }
         #endif
@@ -23,19 +25,30 @@ enum Reminders {
         let passed = Calendar.current.component(.hour, from: now) >= hour
         guard let first = passed ? CaseDay.adding(1, to: today) : today else { return }
         for reminder in DeadlineReminders.plan(for: records, from: first) {
-            guard let date = CaseDay.date(from: reminder.day, calendar: .current) else { continue }
-            var parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
-            parts.hour = hour
-            let content = UNMutableNotificationContent()
-            content.title = "Deadlines"
-            content.body = reminder.text
-            content.sound = .default
-            center.add(
-                UNNotificationRequest(
-                    identifier: reminder.day, content: content,
-                    trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)),
-                withCompletionHandler: nil)
+            add("Deadlines", reminder.text, on: reminder.day, id: reminder.day, to: center)
         }
+        if !isBackedUp,
+            let day = BackupReminder.day(lastBackup: lastBackup, clientCount: records.taxpayers.count, from: first)
+        {
+            add("Backup", BackupReminder.notification, on: day, id: "backup", to: center)
+        }
+    }
+
+    private static func add(
+        _ title: String, _ text: String, on day: String, id: String, to center: UNUserNotificationCenter
+    ) {
+        guard let date = CaseDay.date(from: day, calendar: .current) else { return }
+        var parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        parts.hour = hour
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = text
+        content.sound = .default
+        center.add(
+            UNNotificationRequest(
+                identifier: id, content: content,
+                trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)),
+            withCompletionHandler: nil)
     }
 
     static func ask() async -> Bool {
@@ -55,7 +68,7 @@ struct RemindersSection: View {
 
     var body: some View {
         Section {
-            Toggle("Remind Me of Deadlines", isOn: isOn)
+            Toggle("Remind Me of Deadlines and Backups", isOn: isOn)
             if blocked, isOn.wrappedValue {
                 Text("Notifications for Advocatra are turned off on this phone.").foregroundStyle(.red)
                 Button("Open iOS Settings") {
@@ -66,8 +79,8 @@ struct RemindersSection: View {
             Text("Reminders")
         } footer: {
             Text(
-                "At 9 in the morning, 7 days before, the day before and on the day. A reminder says how many are due, "
-                    + "never which client.")
+                "At 9 in the morning, 7 days before a deadline, the day before and on the day. A reminder says how many are "
+                    + "due, never which client. Another one comes when there is no backup for a week.")
         }
         .task(id: scenePhase) {
             // Back from iOS Settings, where they may have been turned on.

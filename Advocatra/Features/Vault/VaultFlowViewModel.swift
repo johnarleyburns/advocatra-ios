@@ -10,6 +10,7 @@ import AdvocatraCore
 import AdvocatraVault
 import Foundation
 import Observation
+import UIKit
 
 @MainActor
 @Observable
@@ -125,8 +126,8 @@ final class VaultFlowViewModel {
                     ? try VaultAccess.unlockWithPassphrase(manifest: manifest, passphrase: secret)
                     : try VaultAccess.unlockWithRecoveryCode(manifest: manifest, recoveryCode: code)
             }.value
-            try? VaultKeychain.store(masterKeyMaterial: key, account: Self.keychainAccount)
             open(manifest, with: key)
+            keepKey()
         } catch {
             errorMessage = code.isEmpty ? "That is not the passphrase." : "That is not the recovery code."
         }
@@ -145,8 +146,11 @@ final class VaultFlowViewModel {
             errorMessage = nil
             forgetSecrets()
             lastBackup = localStore.lastBackup()
+            backupPlan = localStore.loadBackupPlan()
+            isBackedUp = backupPlan?.contents != nil && backupPlan?.contents == localStore.snapshotDigest()
             stage = .connected
-            Reminders.schedule(records, today: today)
+            scheduleReminders()
+            Task { await backUp() }
             // A restored vault can want reminders on a phone that has not been asked yet.
             if records.practice.remindersOn == true { Task { await allowReminders() } }
         } catch {
@@ -161,7 +165,7 @@ final class VaultFlowViewModel {
     @discardableResult
     func allowReminders() async -> Bool {
         let allowed = await Reminders.ask()
-        if allowed, stage == .connected { Reminders.schedule(records, today: today) }
+        if allowed, stage == .connected { scheduleReminders() }
         return allowed
     }
 
@@ -180,7 +184,32 @@ final class VaultFlowViewModel {
         stage = .locked
     }
 
-    func leftTheScreen() { leftAt = Date() }
+    func leftTheScreen() {
+        leftAt = Date()
+        guard backupPlan != nil, !isBackedUp else { return }
+        // iOS then gives the backup some seconds more.
+        let pause = UIApplication.shared.beginBackgroundTask()
+        Task {
+            await backUp()
+            UIApplication.shared.endBackgroundTask(pause)
+        }
+    }
+
+    /// For Face ID the next time, with or without the phone's passcode beside it.
+    private func keepKey() {
+        guard stage == .connected, let masterKeyMaterial else { return }
+        try? VaultKeychain.store(
+            masterKeyMaterial: masterKeyMaterial, account: Self.keychainAccount,
+            biometryOnly: records.practice.biometryOnly == true)
+    }
+
+    func setBiometryOnly(_ on: Bool) {
+        if save({ $0.practice.biometryOnly = on }) { keepKey() }
+    }
+
+    private func scheduleReminders() {
+        Reminders.schedule(records, lastBackup: lastBackup, isBackedUp: isBackedUp, today: today)
+    }
 
     func cameBack() async {
         guard let leftAt else { return }
@@ -225,7 +254,8 @@ final class VaultFlowViewModel {
             // A deleted document is erased, but only once no record on disk needs it.
             for ref in updated.documentRefsMissing(since: records) { localStore.deleteDocument(ref) }
             records = updated
-            Reminders.schedule(records, today: today)
+            isBackedUp = false
+            scheduleReminders()
             return true
         } catch let error as CaseValidationError {
             saveError = error.description
@@ -277,7 +307,59 @@ final class VaultFlowViewModel {
     private(set) var lastBackup: String?
 
     var backupReminder: String? {
-        BackupReminder.text(lastBackup: lastBackup, today: today, clientCount: records.taxpayers.count)
+        backupProblem
+            ?? BackupReminder.text(
+                lastBackup: lastBackup, today: today, clientCount: records.taxpayers.count, isCurrent: isBackedUp)
+    }
+
+    /// Nil while backups are only made by hand.
+    private(set) var backupPlan: BackupPlan?
+    private(set) var backupProblem: String?
+    private(set) var isBackingUp = false
+    /// Nothing changed since the last backup in the folder.
+    private var isBackedUp = false
+
+    /// Begins with the first backup, so that a folder that does not work is noticed now.
+    func backUpByItself(in folder: URL) async {
+        do {
+            let (mark, name) = try BackupFolder.remember(folder)
+            let plan = BackupPlan(mark: mark, folder: name)
+            try localStore.saveBackupPlan(plan)
+            backupPlan = plan
+        } catch {
+            return backupProblem = "That folder cannot be used. Please choose another one."
+        }
+        await backUp(evenIfUnchanged: true)
+    }
+
+    func stopBackingUp() {
+        try? localStore.saveBackupPlan(nil)
+        backupPlan = nil
+        backupProblem = nil
+        isBackedUp = false
+    }
+
+    /// When the vault is opened and when the app is left, if there is something new.
+    func backUp(evenIfUnchanged: Bool = false) async {
+        guard let plan = backupPlan, let masterKeyMaterial, !isBackingUp, evenIfUnchanged || !isBackedUp else { return }
+        isBackingUp = true
+        defer { isBackingUp = false }
+        let (store, day) = (localStore, today)
+        do {
+            let done = try await Task.detached(priority: .utility) {
+                try VaultBackup.run(plan, from: store, masterKeyMaterial: masterKeyMaterial, today: day)
+            }.value
+            // Turned off, or moved to another folder, in the meantime.
+            guard backupPlan?.mark == plan.mark else { return }
+            try localStore.saveBackupPlan(done)
+            backupPlan = done
+            backupProblem = nil
+            isBackedUp = done.contents == localStore.snapshotDigest()
+            backupWasSaved()
+            if stage == .connected { scheduleReminders() }
+        } catch {
+            backupProblem = "The backup could not be saved in \(plan.folder)"
+        }
     }
 
     func makeBackup() async -> Data? {
@@ -306,8 +388,8 @@ final class VaultFlowViewModel {
             let key = try await Task.detached { try VaultBackup.restore(file, secret: secret, into: store) }.value
             guard let restored = try localStore.loadManifest() else { return false }
             manifest = restored
-            try? VaultKeychain.store(masterKeyMaterial: key, account: Self.keychainAccount)
             open(restored, with: key)
+            keepKey()
             return stage == .connected
         } catch VaultBackup.Problem.wrongSecret {
             errorMessage = "That is neither the passphrase nor the recovery code of this backup."

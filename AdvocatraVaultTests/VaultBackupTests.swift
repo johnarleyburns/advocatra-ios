@@ -110,4 +110,38 @@ import Testing
     @Test func aReferenceCannotLeaveTheFolder() {
         #expect(throws: DocumentProblem.missing) { try emptyStore().loadDocument("../manifest.json") }
     }
+
+    // MARK: By itself
+
+    @Test func aFolderGetsOneFileADayAndLosesOldOnes() throws {
+        let store = emptyStore()
+        let (created, records) = try filled(store)
+        let folder = directory()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // A file that is not ours stays, whatever its age.
+        try Data().write(to: folder.appendingPathComponent("Advocatra 2010-01-01.advocatra"))
+        let place = try BackupFolder.remember(folder)
+        var plan = BackupPlan(mark: place.mark, folder: place.name)
+        for day in ["2027-01-05", "2027-01-05"] + (1...20).map({ String(format: "2034-03-%02d", $0) }) {
+            plan = try VaultBackup.run(plan, from: store, masterKeyMaterial: created.masterKeyMaterial, today: day)
+        }
+        #expect(plan.contents == store.snapshotDigest())
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
+        #expect(names.count == 14 + 1 && names.first == "Advocatra 2010-01-01.advocatra")
+
+        let new = emptyStore()
+        let file = try Data(contentsOf: folder.appendingPathComponent("Advocatra 2034-03-20.advocatra"))
+        let key = try VaultBackup.restore(file, secret: passphrase, into: new)
+        let snapshot = try #require(try new.loadSnapshot())
+        #expect(try VaultSnapshot.decryptRecords(envelope: snapshot, masterKeyMaterial: key, vaultId: "v") == records)
+    }
+
+    @Test func thePlanIsKeptUntilItIsTurnedOff() throws {
+        let store = emptyStore()
+        let plan = BackupPlan(mark: Data([1]), folder: "Backups")
+        try store.saveBackupPlan(plan)
+        #expect(store.loadBackupPlan() == plan)
+        try store.saveBackupPlan(nil)
+        #expect(store.loadBackupPlan() == nil)
+    }
 }

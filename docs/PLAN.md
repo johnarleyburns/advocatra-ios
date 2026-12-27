@@ -55,7 +55,8 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 - [ ] 2.4 Billing, next steps: client retainers, the bank's own Zelle QR picture on invoices, a
   statement of account.
 - [x] 2.5 First steps: roadmap from the first client on, starting stop, tax years, client sources, ? help.
-- [ ] 2.6 Backups by themselves into a chosen folder, kept for 7 years, with a reminder.
+- [x] 2.6 Backups by themselves into a chosen folder, kept for 7 years, with a reminder.
+- [ ] 2.6b Open an old backup to read it beside the vault, without restoring it.
 - [ ] 2.7 iPad: clients beside their matters, and entries beside the form.
 - [ ] 2.8 Assistant for matters with the owner's own key.
 - [x] 2.9 Demo practice, App Store screenshots and text, and the website. See `marketing/README.md`.
