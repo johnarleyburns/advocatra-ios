@@ -77,7 +77,11 @@ extension VaultRecords {
     /// starts at the first one.
     public mutating func save(_ matter: Matter) {
         var matter = matter
-        if let old = self.matter(matter.id), old.category != matter.category { matter.roadmapStop = nil }
+        if let old = self.matter(matter.id), old.category != matter.category {
+            matter.roadmapStop = nil
+            matter.formAnswers = nil
+            matter.formStates = nil
+        }
         matters.replaceOrAppend(matter)
     }
 

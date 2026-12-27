@@ -99,6 +99,10 @@ public struct Matter: Codable, Sendable, Equatable, Identifiable {
     public var taxCourtDetails: TaxCourtDetails?
     /// The id of a `RoadmapStop`. Nil means the first stop.
     public var roadmapStop: String?
+    /// What the practitioner answered in the form guide, by the id of the rule.
+    public var formAnswers: [String: Bool]?
+    /// How far each form is, by its id. A form that is not here is needed or begun.
+    public var formStates: [String: FormState]?
 
     /// `taxCourtDetails` is required whenever `category == .taxCourt` — so that
     /// a docketed case never lacks its docket block.
@@ -114,7 +118,9 @@ public struct Matter: Codable, Sendable, Equatable, Identifiable {
         assignedPractitioner: String? = nil,
         notes: String? = nil,
         taxCourtDetails: TaxCourtDetails? = nil,
-        roadmapStop: String? = nil
+        roadmapStop: String? = nil,
+        formAnswers: [String: Bool]? = nil,
+        formStates: [String: FormState]? = nil
     ) throws {
         guard !matterType.isEmpty else {
             throw CaseValidationError.invalidField("matterType", "must not be empty")
@@ -137,6 +143,8 @@ public struct Matter: Codable, Sendable, Equatable, Identifiable {
         self.notes = notes
         self.taxCourtDetails = taxCourtDetails
         self.roadmapStop = roadmapStop
+        self.formAnswers = formAnswers
+        self.formStates = formStates
     }
 }
 
