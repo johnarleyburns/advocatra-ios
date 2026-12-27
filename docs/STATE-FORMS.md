@@ -42,7 +42,7 @@ the revision is checked again when each form is built.
 | Rhode Island | RI-2848 | 11/2014 | 2 | tax.ri.gov |
 | South Carolina | SC2848 | 2/17/23 | 67 | dor.sc.gov |
 | Tennessee | Power of Attorney | 3/26 | 25 | tn.gov |
-| **Texas** | **01-137** | **10-26** | **40** | comptroller.texas.gov |
+| **Texas**, in the app | **01-137** | **10-26** | **40** | comptroller.texas.gov |
 | Vermont | PA-1 | 6/25 | 0 | tax.vermont.gov |
 | Washington | Confidential Tax Information Authorization | check | 68 | dor.wa.gov |
 | West Virginia | WV-2848 | 12/15 | 53 | tax.wv.gov |
@@ -81,4 +81,5 @@ The site refused the request, or the page has moved. The names are leads from ot
 
 ## Order
 
-Texas first. Then a state when a client needs it. Then the rest, fillable ones first.
+Texas is built in (2026-12-26). It is the general power of attorney before the Comptroller; oil and gas taxes
+are one part of it. Then a state when a client needs it. Then the rest, fillable ones first.

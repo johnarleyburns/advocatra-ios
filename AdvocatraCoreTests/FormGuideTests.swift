@@ -35,7 +35,7 @@ import Testing
                 #expect(rule.stops.isEmpty, "\(rule.id)")
             }
             #expect(rule.question?.hasSuffix("?") ?? true, "\(rule.id)")
-            #expect(!rule.why.isEmpty && ["https://www.irs.gov/", "https://ustaxcourt.gov/"].contains { rule.source.hasPrefix($0) }, "\(rule.id)")
+            #expect(!rule.why.isEmpty && ["https://www.irs.gov/", "https://ustaxcourt.gov/", "https://comptroller.texas.gov/"].contains { rule.source.hasPrefix($0) }, "\(rule.id)")
             #expect(!(rule.ifYes + rule.ifNo).isEmpty, "\(rule.id)")
             for paper in rule.ifYes + rule.ifNo { #expect(paper.name.isEmpty == false && FormGuide.isKnown(paper), "\(rule.id)") }
         }
@@ -116,6 +116,12 @@ import Testing
         let guide = try records(.examination, at: "letter").formGuide(matterId: "m")
         #expect(guide.anytime.map(\.id).contains("any-hardship"))
         #expect(!guide.questions.map(\.id).contains("any-hardship"))
+    }
+
+    @Test func aTexasMatterGetsTheTexasForm() throws {
+        var records = try records(.examination, at: "letter")
+        records.answer("any-texas", true, matterId: "m")
+        #expect(needed(records) == ["tx01-137"])
     }
 
     @Test func theMapCountsOpenForms() throws {

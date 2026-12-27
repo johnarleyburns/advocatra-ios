@@ -7,7 +7,8 @@ public struct FormFacts: Sendable, Equatable {
         "name", "first", "last", "lastFirst", "person", "business", "tin", "ssn", "ssn1", "ssn2", "ssn3", "ein", "personEin",
         "businessEin", "street", "city", "state", "zip", "cityStateZip", "addressLine", "personAddress", "businessAddress",
         "nameAddress", "nameAddressLine", "phone", "phoneArea", "phoneNumber", "email", "years", "year", "year2", "rep.name",
-        "rep.street", "rep.city", "rep.state", "rep.zip", "rep.phone", "rep.caf", "rep.ptin", "birthDate", "spouse.name",
+        "rep.street", "rep.city", "rep.state", "rep.zip", "rep.phone", "rep.caf", "rep.ptin", "rep.designation",
+        "rep.cityStateZip", "rep.email", "personPhone", "personEmail", "birthDate", "spouse.name",
         "spouse.first", "spouse.last", "spouse.lastFirst", "spouse.ssn", "spouse.ssn1", "spouse.ssn2", "spouse.ssn3",
         "partner.first", "partner.last", "partner.ssn", "partner.birthDate", "partner.phone",
     ]
@@ -39,6 +40,8 @@ public struct FormFacts: Sendable, Equatable {
             facts["personAddress"] = facts["addressLine"]
             facts["personEin"] = employer?.formatted
             facts["ssn"] = number?.formatted
+            facts["personPhone"] = client.phones.first
+            facts["personEmail"] = client.emails.first
             facts["birthDate"] = client.birthDate.map(CaseDay.american)
             addParts(number: number, name: client.name, to: "")
             if let spouse = client.spouse {
@@ -80,6 +83,9 @@ public struct FormFacts: Sendable, Equatable {
         facts["rep.city"] = office.city
         facts["rep.state"] = office.state
         facts["rep.zip"] = office.zip
+        facts["rep.cityStateZip"] = office.last
+        facts["rep.email"] = practice.email
+        facts["rep.designation"] = practice.designation.title
         facts["rep.phone"] = practice.phone
         facts["rep.caf"] = practice.cafNumber
         facts["rep.ptin"] = practice.ptin
