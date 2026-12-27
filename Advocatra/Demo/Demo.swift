@@ -13,7 +13,11 @@ enum Demo {
     enum Screen: String, Hashable {
         case home, roadmap, client, matter, form, letter, agreement, invoice, services
         case clientRoadmap = "client-roadmap"
+<<<<<<< HEAD
         case entries, filled, guide
+=======
+        case entries, filled
+>>>>>>> origin/main
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
@@ -64,8 +68,11 @@ enum Demo {
         else { throw CaseValidationError.invalidField("demo", "no form to begin") }
         let facts = FormFacts(client: client, matter: matter, practice: model.records.practice)
         model.save {
+<<<<<<< HEAD
             $0.answer("collection-plan", true, matterId: matter.id)
             $0.answer("collection-periodic", false, matterId: matter.id)
+=======
+>>>>>>> origin/main
             $0.save(
                 FormDraft(
                     id: formDraftId, taxpayerId: client.id, matterId: matter.id, form: map.id, revision: map.revision,
@@ -116,7 +123,10 @@ private struct DemoDestination: View {
         case .invoice: InvoiceView(model: model, invoiceId: DemoPractice.featuredInvoiceId)
         case .services: ServicesView(model: model)
         case .entries: FormEditorView(model: model, draftId: Demo.formDraftId)
+<<<<<<< HEAD
         case .guide: MatterView(model: model, matterId: "tomas-ia")
+=======
+>>>>>>> origin/main
         case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
         case .home, .client, .matter: EmptyView()
         }
