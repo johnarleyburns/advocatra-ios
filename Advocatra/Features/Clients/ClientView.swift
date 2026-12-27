@@ -133,6 +133,13 @@ struct ClientView: View {
             if let number = client.employerIdNumber.flatMap({ TaxIdentifier($0, for: .business) }) {
                 numberRow(number)
             }
+            if let born = client.birthDate { LabeledContent("Date of birth", value: CaseDay.american(born)) }
+            if let spouse = client.spouse {
+                LabeledContent("Spouse", value: spouse.name)
+                if let number = spouse.taxpayerIdNumber.flatMap({ TaxIdentifier($0, for: .individual) }) {
+                    numberRow(number, of: "Spouse's ")
+                }
+            }
             ForEach(client.phones, id: \.self) { phone in
                 LabeledContent("Phone") {
                     if let url = URL(string: "tel:" + phone.filter { $0.isNumber || $0 == "+" }) {
@@ -151,11 +158,11 @@ struct ClientView: View {
         }
     }
 
-    private func numberRow(_ number: TaxIdentifier) -> some View {
+    private func numberRow(_ number: TaxIdentifier, of whom: String = "") -> some View {
         Button {
             showsNumbers.toggle()
         } label: {
-            LabeledContent(number.kind.rawValue) {
+            LabeledContent(whom + number.kind.rawValue) {
                 Text(showsNumbers ? number.formatted : number.masked).monospacedDigit()
             }
         }

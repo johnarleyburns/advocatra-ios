@@ -7,7 +7,9 @@ public struct FormFacts: Sendable, Equatable {
         "name", "first", "last", "lastFirst", "person", "business", "tin", "ssn", "ssn1", "ssn2", "ssn3", "ein", "personEin",
         "businessEin", "street", "city", "state", "zip", "cityStateZip", "addressLine", "personAddress", "businessAddress",
         "nameAddress", "nameAddressLine", "phone", "phoneArea", "phoneNumber", "email", "years", "year", "year2", "rep.name",
-        "rep.street", "rep.city", "rep.state", "rep.zip", "rep.phone", "rep.caf", "rep.ptin",
+        "rep.street", "rep.city", "rep.state", "rep.zip", "rep.phone", "rep.caf", "rep.ptin", "birthDate", "spouse.name",
+        "spouse.first", "spouse.last", "spouse.lastFirst", "spouse.ssn", "spouse.ssn1", "spouse.ssn2", "spouse.ssn3",
+        "partner.first", "partner.last", "partner.ssn", "partner.birthDate", "partner.phone",
     ]
 
     private var facts: [String: String] = [:]
@@ -37,17 +39,19 @@ public struct FormFacts: Sendable, Equatable {
             facts["personAddress"] = facts["addressLine"]
             facts["personEin"] = employer?.formatted
             facts["ssn"] = number?.formatted
-            if let digits = number?.digits {
-                facts["ssn1"] = String(digits.prefix(3))
-                facts["ssn2"] = String(digits.dropFirst(3).prefix(2))
-                facts["ssn3"] = String(digits.suffix(4))
-            }
-            // The last word is taken as the last name. The person can change it.
-            let words = client.name.split(separator: " ").map(String.init)
-            if words.count > 1, let last = words.last {
-                facts["first"] = words.dropLast().joined(separator: " ")
-                facts["last"] = last
-                facts["lastFirst"] = "\(last), \(words.dropLast().joined(separator: " "))"
+            facts["birthDate"] = client.birthDate.map(CaseDay.american)
+            addParts(number: number, name: client.name, to: "")
+            if let spouse = client.spouse {
+                // "partner" is the spouse of anyone, whom a financial statement asks about.
+                // "spouse" is one who owes or files too.
+                for role in matter?.isJoint == true ? ["partner.", "spouse."] : ["partner."] {
+                    let number = spouse.taxpayerIdNumber.flatMap { TaxIdentifier($0, for: .individual) }
+                    facts[role + "name"] = spouse.name
+                    facts[role + "ssn"] = number?.formatted
+                    facts[role + "birthDate"] = spouse.birthDate.map(CaseDay.american)
+                    facts[role + "phone"] = spouse.phone
+                    addParts(number: number, name: spouse.name, to: role)
+                }
             }
         } else {
             facts["business"] = client.name
@@ -79,6 +83,21 @@ public struct FormFacts: Sendable, Equatable {
         facts["rep.phone"] = practice.phone
         facts["rep.caf"] = practice.cafNumber
         facts["rep.ptin"] = practice.ptin
+    }
+
+    private mutating func addParts(number: TaxIdentifier?, name: String, to role: String) {
+        if let digits = number?.digits {
+            facts[role + "ssn1"] = String(digits.prefix(3))
+            facts[role + "ssn2"] = String(digits.dropFirst(3).prefix(2))
+            facts[role + "ssn3"] = String(digits.suffix(4))
+        }
+        // The last word is taken as the last name. The person can change it.
+        let words = name.split(separator: " ").map(String.init)
+        if words.count > 1, let last = words.last {
+            facts[role + "first"] = words.dropLast().joined(separator: " ")
+            facts[role + "last"] = last
+            facts[role + "lastFirst"] = "\(last), \(words.dropLast().joined(separator: " "))"
+        }
     }
 
     /// "2 Oak Avenue / Dallas, TX 75201" in its parts.

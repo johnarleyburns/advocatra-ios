@@ -17,6 +17,22 @@ public struct RepresentationAuthorization: Codable, Sendable, Equatable {
     }
 }
 
+/// The other spouse, as far as forms ask. A spouse whom the practitioner
+/// represents is a client too, with a Form 2848 of their own.
+public struct Spouse: Codable, Sendable, Equatable {
+    public var name: String
+    public var taxpayerIdNumber: String?
+    public var birthDate: String?
+    public var phone: String?
+
+    public init(name: String, taxpayerIdNumber: String? = nil, birthDate: String? = nil, phone: String? = nil) {
+        self.name = name
+        self.taxpayerIdNumber = taxpayerIdNumber
+        self.birthDate = birthDate
+        self.phone = phone
+    }
+}
+
 public struct Taxpayer: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var type: TaxpayerType
@@ -31,6 +47,9 @@ public struct Taxpayer: Codable, Sendable, Equatable, Identifiable {
     public var emails: [String]
     public var representationAuthorization: RepresentationAuthorization?
     public var notes: String?
+    /// Of a person only.
+    public var birthDate: String?
+    public var spouse: Spouse?
 
     public init(
         id: String,
@@ -42,7 +61,9 @@ public struct Taxpayer: Codable, Sendable, Equatable, Identifiable {
         phones: [String] = [],
         emails: [String] = [],
         representationAuthorization: RepresentationAuthorization? = nil,
-        notes: String? = nil
+        notes: String? = nil,
+        birthDate: String? = nil,
+        spouse: Spouse? = nil
     ) throws {
         guard !name.isEmpty else {
             throw CaseValidationError.invalidField("name", "must not be empty")
@@ -57,6 +78,8 @@ public struct Taxpayer: Codable, Sendable, Equatable, Identifiable {
         self.emails = emails
         self.representationAuthorization = representationAuthorization
         self.notes = notes
+        self.birthDate = birthDate
+        self.spouse = spouse
     }
 }
 

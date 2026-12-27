@@ -4,8 +4,8 @@
 {"id":"page1.list.item3.totalIncome","label":"3. Adjusted Gross Income. Enter the amount of adjusted gross income from the most recent year for which such information is available. (Form 1040 and Form 1040-SR, Line 11a)","kind":"text","boxes":[[0,183.6,327.5,61.2,12.2]]},
 {"id":"page2.yourName","label":"Your name (Last, First, Middle Initial) (print)","kind":"text","boxes":[[1,36.2,529.2,266.4,19.4]],"fill":"lastFirst"},
 {"id":"page2.yourSSNTIN","label":"Social Security Number (SSN) or Taxpayer Identification Number (TIN)","kind":"text","boxes":[[1,309.6,529.2,266.4,19.4]],"fill":"ssn"},
-{"id":"page2.spouseName","label":"Spouse's name (Last, First, Middle Initial) (print)","kind":"text","boxes":[[1,36.2,496.8,266.4,19.4]]},
-{"id":"page2.spousesSSNTIN","label":"Social Security Number (SSN) or Taxpayer Identification Number (TIN)","kind":"text","boxes":[[1,309.6,496.8,266.4,19.4]]},
+{"id":"page2.spouseName","label":"Spouse's name (Last, First, Middle Initial) (print)","kind":"text","boxes":[[1,36.2,496.8,266.4,19.4]],"fill":"spouse.lastFirst"},
+{"id":"page2.spousesSSNTIN","label":"Social Security Number (SSN) or Taxpayer Identification Number (TIN)","kind":"text","boxes":[[1,309.6,496.8,266.4,19.4]],"fill":"spouse.ssn"},
 {"id":"page2.yourDate","label":"Date","kind":"text","boxes":[[1,446.4,432.0,129.6,19.4]]},
 {"id":"page2.spouseDate","label":"Date","kind":"text","boxes":[[1,446.4,399.6,129.6,19.4]]}
 ]}

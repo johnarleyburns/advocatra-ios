@@ -65,8 +65,8 @@ public struct FormMap: Codable, Sendable, Equatable {
         var values: [String: String] = [:]
         for field in fields {
             guard var value = field.fill.flatMap({ facts[$0] }) ?? field.printed else { continue }
-            // Compartments and short boxes hold a number without its dashes.
-            if let max = field.max, field.comb == true || value.count > max { value.removeAll { "- ()".contains($0) } }
+            // Compartments and short boxes hold a number without its dashes or slashes.
+            if let max = field.max, field.comb == true || value.count > max { value.removeAll { "- ()/".contains($0) } }
             if field.lines != true { value = value.split(whereSeparator: \.isNewline).joined(separator: ", ") }
             values[field.id] = value
         }

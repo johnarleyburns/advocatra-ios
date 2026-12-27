@@ -26,6 +26,18 @@ public enum CaseDay {
         return Int((last.timeIntervalSince(first) / 86_400).rounded())
     }
 
+    /// A typed MM/DD/YYYY, when there is such a day.
+    public static func read(_ text: String) -> String? {
+        let parts = text.split(separator: "/", omittingEmptySubsequences: false).map { $0.filter { $0 != " " } }
+        guard parts.count == 3, parts[2].count == 4, parts[0].count <= 2, parts[1].count <= 2,
+            let month = Int(parts[0]), let day = Int(parts[1]), let year = Int(parts[2]), month > 0, day > 0, year > 0
+        else { return nil }
+        func two(_ number: Int) -> String { number < 10 ? "0\(number)" : "\(number)" }
+        let written = "\(parts[2])-\(two(month))-\(two(day))"
+        // Adding nothing gives the same day back only when it exists.
+        return adding(0, to: written) == written ? written : nil
+    }
+
     public static func adding(_ count: Int, to day: String) -> String? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!

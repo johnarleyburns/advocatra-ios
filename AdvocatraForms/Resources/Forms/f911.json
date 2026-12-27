@@ -1,8 +1,8 @@
 {"id": "f911", "revision": "June 2026", "pages": 4, "sha256": "95f5e4acda2cb6e1d5fbe188370d4af84703958a78d02ea4c21f4202d8738ce6", "fields": [
 {"id":"page1.taxpayerName","label":"Section I – Taxpayer Information (See Pages 3 and 4 for Form 911 Filing Requirements and Instructions for Completing this Form.). 1a. Taxpayer name as shown on tax return","kind":"text","boxes":[[0,36.0,651.6,266.4,15.8]],"fill":"name"},
 {"id":"page1.taxpayerTIN","label":"1b. Taxpayer Identifying Number (SSN, ITIN, EIN)","kind":"text","boxes":[[0,309.6,651.6,266.4,15.8]],"fill":"tin"},
-{"id":"page1.spousesName","label":"2a. Spouse's name as shown on tax return (if joint return)","kind":"text","boxes":[[0,36.0,622.8,266.4,15.8]]},
-{"id":"page1.spousesTIN","label":"2b. Spouse's Taxpayer Identifying Number (SSN, ITIN)","kind":"text","boxes":[[0,309.6,622.8,266.4,15.8]]},
+{"id":"page1.spousesName","label":"2a. Spouse's name as shown on tax return (if joint return)","kind":"text","boxes":[[0,36.0,622.8,266.4,15.8]],"fill":"spouse.name"},
+{"id":"page1.spousesTIN","label":"2b. Spouse's Taxpayer Identifying Number (SSN, ITIN)","kind":"text","boxes":[[0,309.6,622.8,266.4,15.8]],"fill":"spouse.ssn"},
 {"id":"page1.taxpayerAddressStreet","label":"3a. Taxpayer current street address (number, street, and apartment number)","kind":"text","boxes":[[0,36.0,594.0,540.0,15.8]],"fill":"street"},
 {"id":"page1.taxpayerAddressCity","label":"City","kind":"text","boxes":[[0,36.0,565.2,266.4,15.8]],"fill":"city"},
 {"id":"page1.taxpayerAddressState","label":"State (or foreign country)","kind":"text","boxes":[[0,309.6,565.2,129.6,15.8]],"fill":"state"},

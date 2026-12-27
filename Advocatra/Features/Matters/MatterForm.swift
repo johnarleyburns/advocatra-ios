@@ -11,6 +11,7 @@ struct MatterForm: View {
     @State private var years: String
     @State private var docket: String
     @State private var notes: String
+    @State private var joint: Bool
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
@@ -22,6 +23,7 @@ struct MatterForm: View {
         _title = State(initialValue: matter?.matterType ?? "")
         _years = State(initialValue: TaxYears.text(matter?.taxYears ?? []))
         _docket = State(initialValue: matter?.taxCourtDetails?.docketNumber ?? "")
+        _joint = State(initialValue: matter?.isJoint == true)
         _notes = State(initialValue: matter?.notes ?? "")
     }
 
@@ -38,9 +40,12 @@ struct MatterForm: View {
                     TextField("Tax years, such as 2021-2023", text: $years)
                         .keyboardType(.numbersAndPunctuation)
                     if category == .taxCourt { TextField("Docket number", text: $docket) }
+                    if let spouse { Toggle("Joint with \(spouse.name)", isOn: $joint) }
                 } footer: {
                     if let matter, matter.category != category {
                         Text("Another kind of matter has another roadmap, so it starts at the first stop.")
+                    } else if spouse != nil {
+                        Text("New forms for a joint matter name both spouses. Forms already begun do not change.")
                     }
                 }
                 Section("Notes") {
@@ -58,6 +63,10 @@ struct MatterForm: View {
                 }
             }
         }
+    }
+
+    private var spouse: Spouse? {
+        model.records.taxpayer(clientId).flatMap { $0.type == .individual ? $0.spouse : nil }
     }
 
     private func save() {
@@ -78,7 +87,8 @@ struct MatterForm: View {
                     openedDate: matter?.openedDate ?? model.today, closedDate: matter?.closedDate,
                     assignedPractitioner: matter?.assignedPractitioner, notes: notes.trimmed.nilIfEmpty,
                     taxCourtDetails: court, roadmapStop: matter?.roadmapStop,
-                    formAnswers: matter?.formAnswers, formStates: matter?.formStates))
+                    formAnswers: matter?.formAnswers, formStates: matter?.formStates,
+                    isJoint: joint ? true : nil))
         }
         if saved {
             dismiss()

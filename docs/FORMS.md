@@ -23,8 +23,9 @@ on the field or in the form's embedded template. So:
   Known facts are filled in: client, practice, matter, years. Everything can be changed.
 - [x] F3 **Drafts.** Saved encrypted in the vault and in the backup, with a round-trip test. A finished form is
   flattened and filed with the client's documents.
-- [ ] F4 **Client facts that forms ask for** and the app lacks: spouse, date of birth, separate first and last
-  names, address in parts. All optional, so old vaults open.
+- [x] F4 **Client facts that forms ask for**: spouse and dates of birth, optional, so old vaults open. A matter
+  marked as joint names both spouses. A financial statement asks for the spouse either way. Names and addresses are
+  still typed whole and split by the app; the owner can correct each box.
 - [ ] F5 **Any other PDF.** Import a fillable PDF, such as a state form, and fill it on the same screen.
 - [ ] F6 **Revision watch.** A weekly CI job compares the blanks with irs.gov and fails when one has changed. The
   app shows each form's revision date. A draft on an old revision says so.
