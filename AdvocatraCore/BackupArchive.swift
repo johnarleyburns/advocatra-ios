@@ -90,10 +90,21 @@ extension Data {
 }
 
 public enum BackupReminder {
-    /// Nil when there is nothing to say.
-    public static func text(lastBackup: String?, today: String, clientCount: Int) -> String? {
+    private static let days = 7
+    /// It shows on a locked phone, so it names nobody.
+    public static let notification = "Advocatra has not been backed up for a week."
+
+    /// Nil when there is nothing to say. `isCurrent` says that nothing changed since the last one.
+    public static func text(lastBackup: String?, today: String, clientCount: Int, isCurrent: Bool = false) -> String? {
+        guard clientCount > 0, !isCurrent else { return nil }
+        guard let lastBackup, let passed = CaseDay.days(from: lastBackup, to: today) else { return "Not backed up yet" }
+        return passed >= days ? "Last backup \(passed) days ago" : nil
+    }
+
+    /// The day for a notification, no sooner than `first`.
+    public static func day(lastBackup: String?, clientCount: Int, from first: String) -> String? {
         guard clientCount > 0 else { return nil }
-        guard let lastBackup, let days = CaseDay.days(from: lastBackup, to: today) else { return "Not backed up yet" }
-        return days >= 7 ? "Last backup \(days) days ago" : nil
+        guard let lastBackup, let due = CaseDay.adding(days, to: lastBackup) else { return first }
+        return max(first, due)
     }
 }

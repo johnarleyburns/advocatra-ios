@@ -34,6 +34,7 @@ public struct LocalVaultStore: Sendable {
     private var manifestURL: URL { directory.appendingPathComponent("manifest.json") }
     private var documentsURL: URL { directory.appendingPathComponent("documents", isDirectory: true) }
     private var lastBackupURL: URL { directory.appendingPathComponent("last-backup.txt") }
+    private var backupPlanURL: URL { directory.appendingPathComponent("backup-plan.json") }
     private var snapshotURL: URL { directory.appendingPathComponent("snapshot.json") }
 
     public func loadManifest() throws -> VaultManifest? {
@@ -87,6 +88,25 @@ public struct LocalVaultStore: Sendable {
 
     public func setLastBackup(_ day: String) throws {
         try Data(day.utf8).write(to: lastBackupURL, options: .atomic)
+    }
+
+    public func loadBackupPlan() -> BackupPlan? {
+        (try? readIfExists(backupPlanURL)).flatMap { $0 }.flatMap { try? JSONDecoder().decode(BackupPlan.self, from: $0) }
+    }
+
+    /// Nil turns backups off. The files in the folder stay.
+    public func saveBackupPlan(_ plan: BackupPlan?) throws {
+        if let plan {
+            try JSONEncoder().encode(plan).write(to: backupPlanURL, options: .atomic)
+        } else if FileManager.default.fileExists(atPath: backupPlanURL.path) {
+            try FileManager.default.removeItem(at: backupPlanURL)
+        }
+    }
+
+    /// Changes with every saved change, because each one is encrypted anew.
+    public func snapshotDigest() -> String? {
+        (try? readIfExists(snapshotURL)).flatMap { $0 }
+            .map { SHA256.hash(data: $0).map { String(format: "%02x", $0) }.joined() }
     }
 
     private func readIfExists(_ url: URL) throws -> Data? {

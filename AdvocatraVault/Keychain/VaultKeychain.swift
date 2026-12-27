@@ -21,13 +21,14 @@ public enum VaultKeychainError: Error {
 public enum VaultKeychain {
     private static let service = "guru.parso.advocatra.vault-master-key"
 
-    public static func store(masterKeyMaterial: Data, account: String) throws {
+    public static func store(masterKeyMaterial: Data, account: String, biometryOnly: Bool = false) throws {
         var accessControlError: Unmanaged<CFError>?
         guard
             let accessControl = SecAccessControlCreateWithFlags(
                 nil,
                 kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
-                .userPresence,
+                // The stricter one also stops working when a face or finger is added to the phone.
+                biometryOnly ? .biometryCurrentSet : .userPresence,
                 &accessControlError
             )
         else {

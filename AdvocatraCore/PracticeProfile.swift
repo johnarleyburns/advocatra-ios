@@ -39,6 +39,8 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
     public var paymentNote: String?
     /// Whether the phone reminds the owner of deadlines. Nil is off.
     public var remindersOn: Bool?
+    /// Leaves the phone's passcode out as a way to open the vault. Nil is off.
+    public var biometryOnly: Bool?
 
     public static let empty = PracticeProfile(
         name: "", firmName: "", address: "", phone: "", fax: "", email: "", cafNumber: "", ptin: "",
@@ -47,7 +49,8 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
     public init(
         name: String, firmName: String, address: String, phone: String, fax: String, email: String,
         cafNumber: String, ptin: String, designation: Designation, jurisdiction: String, licenseNumber: String,
-        letterTemplate: String? = nil, zelle: String? = nil, paymentNote: String? = nil, remindersOn: Bool? = nil
+        letterTemplate: String? = nil, zelle: String? = nil, paymentNote: String? = nil, remindersOn: Bool? = nil,
+        biometryOnly: Bool? = nil
     ) {
         self.name = name
         self.firmName = firmName
@@ -64,5 +67,6 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
         self.zelle = zelle
         self.paymentNote = paymentNote
         self.remindersOn = remindersOn
+        self.biometryOnly = biometryOnly
     }
 }
