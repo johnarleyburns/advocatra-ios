@@ -12,8 +12,8 @@ English (US) only.
 | Workflow for all of it | `app-store` (`.github/workflows/app-store-screenshots.yml`) |
 | Website | `site/`, published by `website.yml` when it changes on `main` |
 
-Every person, company, number and signature in the demo practice is invented. It opens a throwaway vault
-in a temporary folder and never touches a real one. Its day is always March 8, 2027.
+Every person, company, number and signature in the demo practice is invented. It uses throwaway files
+in a temporary folder and never touches real ones. Its day is always March 8, 2027.
 
 ## Screenshots
 
@@ -51,8 +51,8 @@ Suggestions, for the owner to decide:
   assistant with a key of their own, and Apple also asks about data that goes to others.
 - **Copyright:** 2026 Parso Consulting.
 - **Price:** open.
-- **Notes for App Review:** "Advocatra has no account and no server. The assistant is optional and needs the person's own API key. On first launch, choose a passphrase
-  and write down the recovery code. Then tap + to add a client. The app prepares IRS Forms 2848 and 8821 as
+- **Notes for App Review:** "Advocatra has no account and no server. The assistant is optional and needs the person's own API key. The device needs a passcode. On first launch, tap Start.
+  Then tap + to add a client. The app prepares IRS Forms 2848 and 8821 as
   PDFs and never submits anything. It is not affiliated with the IRS; the forms are the official ones from
   irs.gov."
 

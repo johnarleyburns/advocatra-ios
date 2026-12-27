@@ -3,7 +3,7 @@ import AdvocatraCore
 import SwiftUI
 
 struct MatterForm: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let clientId: String
     let matter: Matter?
     @State private var category: MatterCategory
@@ -17,7 +17,7 @@ struct MatterForm: View {
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
-    init(model: VaultFlowViewModel, clientId: String, matter: Matter?) {
+    init(model: AppModel, clientId: String, matter: Matter?) {
         self.model = model
         self.clientId = clientId
         self.matter = matter

@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Every client on one map.
 struct PracticeRoadmapView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     @State private var filter = Filter.everyone
     @State private var width: CGFloat = 0
 
@@ -58,7 +58,7 @@ struct PracticeRoadmapView: View {
 
 /// The whole way of each of one client's open matters, with the stops still ahead.
 struct ClientRoadmapView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let clientId: String
 
     var body: some View {

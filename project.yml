@@ -35,7 +35,7 @@ targets:
       - package: Advocatra
         product: AdvocatraCore
       - package: Advocatra
-        product: AdvocatraVault
+        product: AdvocatraStorage
       - package: Advocatra
         product: AdvocatraForms
       - package: Advocatra
@@ -48,8 +48,8 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         AdvocatraSourceCommit: "$(ADVOCATRA_SOURCE_COMMIT)"
         ITSAppUsesNonExemptEncryption: false
-        NSCameraUsageDescription: Scan client documents into the encrypted vault.
-        NSFaceIDUsageDescription: Unlock your vault's stored key without re-entering your passphrase.
+        NSCameraUsageDescription: Scan client documents into their files.
+        NSFaceIDUsageDescription: Make sure it is you before your client files open.
         UIDesignRequiresCompatibility: false
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true

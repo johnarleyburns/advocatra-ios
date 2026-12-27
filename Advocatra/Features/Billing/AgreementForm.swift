@@ -4,7 +4,7 @@ import SwiftUI
 
 /// How one piece of work is paid for: a fixed fee, by the hour, or pro bono.
 struct AgreementForm: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let clientId: String
     let agreement: Engagement?
     @State private var pricing: EngagementPricingType
@@ -15,7 +15,7 @@ struct AgreementForm: View {
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
-    init(model: VaultFlowViewModel, clientId: String, agreement: Engagement?) {
+    init(model: AppModel, clientId: String, agreement: Engagement?) {
         self.model = model
         self.clientId = clientId
         self.agreement = agreement

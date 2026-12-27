@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+/// What the screens ask of the records, and the only ways they change them.
+extension PracticeRecords {
+    // MARK: Reading
+
+    public func taxpayer(_ id: String) -> Taxpayer? { taxpayers.first { $0.id == id } }
+    public func matter(_ id: String) -> Matter? { matters.first { $0.id == id } }
+
+    /// Every client, or those whose name or matters contain the text, by name.
+    public func clients(matching text: String) -> [Taxpayer] {
+        let wanted = text.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        return
+            taxpayers
+            .filter { client in
+                wanted.isEmpty || client.name.lowercased().contains(wanted)
+                    || matters(taxpayerId: client.id).contains { $0.matterType.lowercased().contains(wanted) }
+                    || source(of: client.id)?.name.lowercased().contains(wanted) == true
+            }
+            .sorted { ($0.name.lowercased(), $0.id) < ($1.name.lowercased(), $1.id) }
+    }
+
+    /// Open matters first, then the newest.
+    public func matters(taxpayerId: String) -> [Matter] {
+        matters.filter { $0.taxpayerId == taxpayerId }.sorted {
+            let closed = ($0.status == .closed, $1.status == .closed)
+            if closed.0 != closed.1 { return !closed.0 }
+            return ($0.openedDate, $0.id) > ($1.openedDate, $1.id)
+        }
+    }
+
+    /// Open tasks of matters that are not closed: soonest first, undated last.
+    public func openTasks(taxpayerId: String? = nil, matterId: String? = nil) -> [CaseTask] {
+        let live = Set(
+            matters.filter {
+                $0.status != .closed && (taxpayerId == nil || $0.taxpayerId == taxpayerId)
+                    && (matterId == nil || $0.id == matterId)
+            }.map(\.id))
+        return tasks.filter { $0.status == .open && live.contains($0.matterId) }.sorted {
+            ($0.dueDate ?? "9999", $0.title, $0.id) < ($1.dueDate ?? "9999", $1.title, $1.id)
+        }
+    }
+
+    /// Newest first. Two on one day keep the order in which they were added.
+    public func correspondence(matterId: String) -> [Correspondence] {
+        correspondence.enumerated().filter { $0.element.matterId == matterId }
+            .sorted { ($0.element.date, $0.offset) > ($1.element.date, $1.offset) }.map(\.element)
+    }
+
+    /// Newest first.
+    public func activity(matterId: String) -> [ActivityLogEntry] {
+        activity.enumerated().filter { $0.element.matterId == matterId }
+            .sorted { ($0.element.timestamp, $0.offset) > ($1.element.timestamp, $1.offset) }
+            .map(\.element)
+    }
+
+    /// Newest first.
+    public func documents(taxpayerId: String) -> [CaseDocument] { newest { $0.taxpayerId == taxpayerId } }
+    public func documents(matterId: String) -> [CaseDocument] { newest { $0.matterId == matterId } }
+
+    private func newest(_ wanted: (CaseDocument) -> Bool) -> [CaseDocument] {
+        documents.filter(wanted).sorted { ($0.uploadedAt, $0.id) > ($1.uploadedAt, $1.id) }
+    }
+
+    /// Files that `earlier` pointed to and these records no longer do.
+    public func documentRefsMissing(since earlier: PracticeRecords) -> [String] {
+        let kept = Set(documents.map(\.fileRef))
+        return earlier.documents.map(\.fileRef).filter { !kept.contains($0) }
+    }
+
+    // MARK: Changing
+
+    public mutating func save(_ client: Taxpayer) { taxpayers.replaceOrAppend(client) }
+    public mutating func save(_ document: CaseDocument) { documents.replaceOrAppend(document) }
+    public mutating func save(_ task: CaseTask) { tasks.replaceOrAppend(task) }
+
+    /// Each kind of matter has its own stops, so a matter that changes kind
+    /// starts at the first one.
+    public mutating func save(_ matter: Matter) {
+        var matter = matter
+        if let old = self.matter(matter.id), old.category != matter.category {
+            matter.roadmapStop = nil
+            matter.formAnswers = nil
+            matter.formStates = nil
+        }
+        matters.replaceOrAppend(matter)
+    }
+
+    public mutating func move(matterId: String, to stop: RoadmapStop, entryId: String, at timestamp: String) {
+        guard let index = matters.firstIndex(where: { $0.id == matterId }),
+            Roadmap.current(of: matters[index]) != stop
+        else { return }
+        matters[index].roadmapStop = stop.id
+        log("Moved to \(stop.title)", type: "roadmap", matterId, entryId, timestamp)
+    }
+
+    public mutating func close(matterId: String, on day: String, entryId: String, at timestamp: String) {
+        guard let index = matters.firstIndex(where: { $0.id == matterId }) else { return }
+        matters[index].status = .closed
+        matters[index].closedDate = day
+        log("Closed", type: "status", matterId, entryId, timestamp)
+    }
+
+    public mutating func reopen(matterId: String, entryId: String, at timestamp: String) {
+        guard let index = matters.firstIndex(where: { $0.id == matterId }) else { return }
+        matters[index].status = .open
+        matters[index].closedDate = nil
+        log("Reopened", type: "status", matterId, entryId, timestamp)
+    }
+
+    public mutating func deleteDocument(_ id: String) { documents.removeAll { $0.id == id } }
+    public mutating func save(_ contact: Correspondence) { correspondence.replaceOrAppend(contact) }
+    public mutating func deleteCorrespondence(_ id: String) { correspondence.removeAll { $0.id == id } }
+    public mutating func deleteTask(_ id: String) { tasks.removeAll { $0.id == id } }
+
+    /// Documents stay with the client: a scanned letter outlives the matter it
+    /// was filed under.
+    public mutating func deleteMatter(_ id: String) {
+        matters.removeAll { $0.id == id }
+        tasks.removeAll { $0.matterId == id }
+        correspondence.removeAll { $0.matterId == id }
+        activity.removeAll { $0.matterId == id }
+        for index in documents.indices where documents[index].matterId == id { documents[index].matterId = nil }
+        for index in forms.indices where forms[index].matterId == id { forms[index].matterId = nil }
+    }
+
+    public mutating func deleteClient(_ id: String) {
+        for matter in matters(taxpayerId: id) { deleteMatter(matter.id) }
+        documents.removeAll { $0.taxpayerId == id }
+        forms.removeAll { $0.taxpayerId == id }
+        let invoices = Set(billing.invoices.filter { $0.taxpayerId == id }.map(\.id))
+        let engagements = Set(billing.engagements.filter { $0.taxpayerId == id }.map(\.id))
+        billing.payments.removeAll { invoices.contains($0.invoiceId) }
+        billing.timeEntries.removeAll { engagements.contains($0.engagementId) }
+        billing.invoices.removeAll { $0.taxpayerId == id }
+        billing.engagements.removeAll { $0.taxpayerId == id }
+        billing.retainers.removeAll { $0.taxpayerId == id }
+        taxpayers.removeAll { $0.id == id }
+    }
+
+    private mutating func log(
+        _ text: String, type: String, _ matterId: String, _ entryId: String, _ timestamp: String
+    ) {
+        activity.append(
+            ActivityLogEntry(
+                id: entryId, matterId: matterId, timestamp: timestamp, actor: "practitioner", type: type,
+                description: text))
+    }
+}
+
+extension Array where Element: Identifiable {
+    mutating func replaceOrAppend(_ element: Element) {
+        if let index = firstIndex(where: { $0.id == element.id }) {
+            self[index] = element
+        } else {
+            append(element)
+        }
+    }
+}

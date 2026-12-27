@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
-import AdvocatraVault
+import AdvocatraStorage
 import Foundation
 import Observation
 
@@ -21,7 +21,7 @@ final class AssistantModel {
     private let transport: any HTTPTransport = AssistantTransport()
 
     init() {
-        connection = AssistantKey.load().flatMap { try? JSONDecoder().decode(Connection.self, from: $0) }
+        connection = DeviceSecret.assistant.load().flatMap { try? JSONDecoder().decode(Connection.self, from: $0) }
     }
 
     var service: AssistantService? { connection?.service }
@@ -49,7 +49,7 @@ final class AssistantModel {
 
     /// Forgets the key. It stays valid until it is deleted at the service.
     func disconnect() {
-        AssistantKey.forget()
+        DeviceSecret.assistant.forget()
         connection = nil
         problem = nil
     }
@@ -66,7 +66,7 @@ final class AssistantModel {
     }
 
     private func keep(_ connection: Connection) throws {
-        try AssistantKey.store(JSONEncoder().encode(connection))
+        try DeviceSecret.assistant.store(JSONEncoder().encode(connection))
         self.connection = connection
     }
 

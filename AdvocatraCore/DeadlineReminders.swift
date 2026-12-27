@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /// One reminder for one day. The phone shows it while it is locked and keeps it
-/// outside the vault, so it says how many deadlines there are and never whose.
+/// outside the app, so it says how many deadlines there are and never whose.
 public struct DeadlineReminder: Sendable, Equatable {
     public var day: String
     public var text: String
@@ -21,7 +21,7 @@ public enum DeadlineReminders {
     ]
 
     /// At most one reminder a day, soonest first, beginning with `first`.
-    public static func plan(for records: VaultRecords, from first: String) -> [DeadlineReminder] {
+    public static func plan(for records: PracticeRecords, from first: String) -> [DeadlineReminder] {
         let dueDays = records.openTasks().compactMap(\.dueDate)
         var days: [String: [Int]] = [:]
         for due in dueDays {

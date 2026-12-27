@@ -18,8 +18,8 @@ public enum DemoPractice {
         ptin: "P00000000", designation: .attorney, jurisdiction: "TX", licenseNumber: "00000000",
         zelle: "pay@example.com", paymentNote: "Cash and checks payable to Demo Tax Practice are welcome too.")
 
-    public static func records() throws -> VaultRecords {
-        var records = VaultRecords.empty
+    public static func records() throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         records.practice = practice
         try addServices(&records)
         try addClients(&records)
@@ -28,7 +28,7 @@ public enum DemoPractice {
         return records
     }
 
-    private static func addServices(_ records: inout VaultRecords) throws {
+    private static func addServices(_ records: inout PracticeRecords) throws {
         let services: [(String, String, ServicePricing, Int)] = [
             ("s1", "Form 1040, simple return", .flat, 25_000),
             ("s2", "Form 1040 with Schedule C", .flat, 47_500),
@@ -43,7 +43,7 @@ public enum DemoPractice {
         }
     }
 
-    private static func addClients(_ records: inout VaultRecords) throws {
+    private static func addClients(_ records: inout PracticeRecords) throws {
         let people: [(String, TaxpayerType, String, String, String)] = [
             ("walter", .individual, "Walter Hensley", "000124417", "0110"),
             ("maria", .individual, "Maria Castellan", "000235528", "0111"),
@@ -66,7 +66,7 @@ public enum DemoPractice {
         }
     }
 
-    private static func addMatters(_ records: inout VaultRecords) throws {
+    private static func addMatters(_ records: inout PracticeRecords) throws {
         let matters: [(String, String, MatterCategory, String, [Int], String, String)] = [
             ("walter-exam", "walter", .examination, "Office audit", [2023, 2024], "2027-01-05", "sent"),
             ("walter-1040", "walter", .returnPreparation, "Form 1040", [2026], "2027-02-01", "preparing"),
@@ -111,7 +111,7 @@ public enum DemoPractice {
         }
     }
 
-    private static func addWork(_ records: inout VaultRecords) throws {
+    private static func addWork(_ records: inout PracticeRecords) throws {
         func agree(
             _ id: String, _ client: String, _ matter: String, _ title: String, _ service: String,
             _ pricing: EngagementPricingType, _ cents: Int

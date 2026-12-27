@@ -5,8 +5,8 @@ import Testing
 @testable import AdvocatraCore
 
 @Suite struct PracticeRecordsTests {
-    private func sample() throws -> VaultRecords {
-        var records = VaultRecords.empty
+    private func sample() throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         records.save(try Taxpayer(id: "t1", type: .individual, name: "Zed Example"))
         records.save(try Taxpayer(id: "t2", type: .business, name: "acme example llc"))
         records.save(
@@ -94,7 +94,7 @@ import Testing
         records.documents = [
             CaseDocument(
                 id: "d1", taxpayerId: "t1", matterId: "m1", type: .notice, description: "Letter",
-                encryptedObjectRef: "r1", uploadedAt: "2027-01-05T10:00:00Z")
+                fileRef: "r1", uploadedAt: "2027-01-05T10:00:00Z")
         ]
         records.deleteClient("t1")
         #expect(records.taxpayers.map(\.id) == ["t2"])
@@ -109,7 +109,7 @@ import Testing
         records.documents = [
             CaseDocument(
                 id: "d1", taxpayerId: "t1", matterId: "m1", type: .notice, description: "Letter",
-                encryptedObjectRef: "r1", uploadedAt: "2027-01-05T10:00:00Z")
+                fileRef: "r1", uploadedAt: "2027-01-05T10:00:00Z")
         ]
         records.deleteMatter("m1")
         #expect(records.taxpayer("t1") != nil)

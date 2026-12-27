@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Where one matter stands, what is due, and what has happened.
 struct MatterView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let matterId: String
     @State private var editing = false
     @State private var taskSheet: TaskSheet?
@@ -177,7 +177,7 @@ struct MatterView: View {
 }
 
 struct TaskForm: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let matterId: String
     let task: CaseTask?
     @State private var title: String
@@ -185,7 +185,7 @@ struct TaskForm: View {
     @State private var date: Date
     @Environment(\.dismiss) private var dismiss
 
-    init(model: VaultFlowViewModel, matterId: String, task: CaseTask?) {
+    init(model: AppModel, matterId: String, task: CaseTask?) {
         self.model = model
         self.matterId = matterId
         self.task = task

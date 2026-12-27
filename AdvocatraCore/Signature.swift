@@ -27,7 +27,7 @@ public struct FormBox: Sendable, Equatable {
 
 /// Ink, as lines. Both axes use the width of the pad as their unit, and y grows
 /// downward as on a screen. It exists only while a document is being made: the
-/// vault keeps the signed PDF, never a signature that could be used again.
+/// app keeps the signed PDF, never a signature that could be used again.
 public struct Signature: Sendable, Equatable {
     public var strokes: [[SignaturePoint]]
 

@@ -7,8 +7,8 @@ import Testing
 @Suite struct FormGuideTests {
     private func records(
         _ category: MatterCategory, at stop: String, type: TaxpayerType = .individual, authorized: Bool = true
-    ) throws -> VaultRecords {
-        var records = VaultRecords.empty
+    ) throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         records.save(try Taxpayer(id: "t", type: type, name: "Ada Example"))
         records.save(
             try Matter(
@@ -17,13 +17,13 @@ import Testing
         if authorized {
             records.save(
                 CaseDocument(
-                    id: "p", taxpayerId: "t", type: .authorization, description: "Form 2848", encryptedObjectRef: "r",
+                    id: "p", taxpayerId: "t", type: .authorization, description: "Form 2848", fileRef: "r",
                     uploadedAt: "2027-01-05T00:00:00Z"))
         }
         return records
     }
 
-    private func needed(_ records: VaultRecords) -> [String] { records.formGuide(matterId: "m").needs.map(\.id) }
+    private func needed(_ records: PracticeRecords) -> [String] { records.formGuide(matterId: "m").needs.map(\.id) }
 
     @Test func theRulesNameRealFormsAndRealStops() {
         #expect(Set(FormGuide.rules.map(\.id)).count == FormGuide.rules.count)

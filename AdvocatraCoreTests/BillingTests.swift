@@ -29,7 +29,7 @@ import Testing
     /// 31 CFR 10.30(b)(2): no more than the published rate for at least 30
     /// calendar days after the last date on which it was published.
     @Test func aPublishedFeeCannotRiseForThirtyDays() throws {
-        var records = VaultRecords.empty
+        var records = PracticeRecords.empty
         try records.save(service, today: "2027-01-01")
         records.billing.feesLastPublished = "2027-01-01"
         var raised = service
@@ -43,7 +43,7 @@ import Testing
     }
 
     @Test func aFeeMayFallOrANewServiceAppearAnyTime() throws {
-        var records = VaultRecords.empty
+        var records = PracticeRecords.empty
         try records.save(service, today: "2027-01-01")
         records.billing.feesLastPublished = "2027-01-01"
         var cheaper = service
@@ -54,7 +54,7 @@ import Testing
     }
 
     @Test func withoutPublishingNothingIsHeld() throws {
-        var records = VaultRecords.empty
+        var records = PracticeRecords.empty
         try records.save(service, today: "2027-01-01")
         var raised = service
         raised.amountCents = 9_000
@@ -64,7 +64,7 @@ import Testing
 
     /// Hourly and flat are different promises, so changing one into the other waits too.
     @Test func changingHowAPublishedServiceIsPricedWaitsToo() throws {
-        var records = VaultRecords.empty
+        var records = PracticeRecords.empty
         try records.save(service, today: "2027-01-01")
         records.billing.feesLastPublished = "2027-01-01"
         var hourly = service
@@ -74,8 +74,8 @@ import Testing
 }
 
 @Suite struct InvoicingTests {
-    private func records(_ pricing: EngagementPricingType) throws -> VaultRecords {
-        var records = VaultRecords.empty
+    private func records(_ pricing: EngagementPricingType) throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         records.save(try Taxpayer(id: "t", type: .individual, name: "Ada Example"))
         records.save(
             try Engagement(
@@ -189,8 +189,8 @@ import Testing
 }
 
 @Suite struct CashWatchTests {
-    private func records(_ payments: [(String, Int, PaymentMethod)]) throws -> VaultRecords {
-        var records = VaultRecords.empty
+    private func records(_ payments: [(String, Int, PaymentMethod)]) throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         records.billing.invoices = [
             try Invoice(
                 id: "i", taxpayerId: "t", engagementIds: ["e"], invoiceNumber: 1001, issueDate: "2026-01-01",
@@ -220,8 +220,8 @@ import Testing
 }
 
 @Suite struct LedgerExportTests {
-    private func records() throws -> VaultRecords {
-        var records = VaultRecords.empty
+    private func records() throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         records.save(try Taxpayer(id: "t", type: .business, name: "Smith, \"Jo\" LLC"))
         records.billing.invoices = [
             try Invoice(
@@ -269,11 +269,11 @@ import Testing
 }
 
 @Suite struct BillingFormatTests {
-    @Test func vaultsFromBeforeBillingStillOpen() throws {
+    @Test func recordsFromBeforeBillingStillOpen() throws {
         let json = #"{"billing":{"feeSchedules":[],"engagements":[],"timeEntries":[],"invoices":[],"payments":[]},"#
             + #""practice":{"name":"Pat","firmName":"","address":"","phone":"","fax":"","email":"","cafNumber":"","#
             + #""ptin":"","designation":"c","jurisdiction":"","licenseNumber":""}}"#
-        let records = try JSONDecoder().decode(VaultRecords.self, from: Data(json.utf8))
+        let records = try JSONDecoder().decode(PracticeRecords.self, from: Data(json.utf8))
         #expect(records.practice.name == "Pat")
         #expect(records.practice.zelle == nil)
         #expect(records.billing == .empty)

@@ -122,7 +122,7 @@ import Testing
     }
 
     @Test func theActivityReportKeepsEveryContact() throws {
-        var records = VaultRecords.empty
+        var records = PracticeRecords.empty
         records.practice = practice
         records.save(try Taxpayer(id: "t", type: .individual, name: "Ada Example"))
         records.save(

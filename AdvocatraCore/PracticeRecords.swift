@@ -1,159 +1,108 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+//
+// Everything the practice keeps, apart from the documents themselves. A list that an
+// older build did not write decodes as empty, so older records always open.
 
-/// What the screens ask of the records, and the only ways they change them.
-extension VaultRecords {
-    // MARK: Reading
+public struct PracticeBilling: Codable, Sendable, Equatable {
+    public var services: [Service]
+    /// The last day on which the fees were published. Nil when they never were.
+    public var feesLastPublished: String?
+    public var engagements: [Engagement]
+    public var timeEntries: [TimeEntry]
+    public var retainers: [Retainer]
+    public var invoices: [Invoice]
+    public var payments: [Payment]
 
-    public func taxpayer(_ id: String) -> Taxpayer? { taxpayers.first { $0.id == id } }
-    public func matter(_ id: String) -> Matter? { matters.first { $0.id == id } }
+    public static let empty = PracticeBilling()
 
-    /// Every client, or those whose name or matters contain the text, by name.
-    public func clients(matching text: String) -> [Taxpayer] {
-        let wanted = text.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        return
-            taxpayers
-            .filter { client in
-                wanted.isEmpty || client.name.lowercased().contains(wanted)
-                    || matters(taxpayerId: client.id).contains { $0.matterType.lowercased().contains(wanted) }
-                    || source(of: client.id)?.name.lowercased().contains(wanted) == true
-            }
-            .sorted { ($0.name.lowercased(), $0.id) < ($1.name.lowercased(), $1.id) }
-    }
-
-    /// Open matters first, then the newest.
-    public func matters(taxpayerId: String) -> [Matter] {
-        matters.filter { $0.taxpayerId == taxpayerId }.sorted {
-            let closed = ($0.status == .closed, $1.status == .closed)
-            if closed.0 != closed.1 { return !closed.0 }
-            return ($0.openedDate, $0.id) > ($1.openedDate, $1.id)
-        }
-    }
-
-    /// Open tasks of matters that are not closed: soonest first, undated last.
-    public func openTasks(taxpayerId: String? = nil, matterId: String? = nil) -> [CaseTask] {
-        let live = Set(
-            matters.filter {
-                $0.status != .closed && (taxpayerId == nil || $0.taxpayerId == taxpayerId)
-                    && (matterId == nil || $0.id == matterId)
-            }.map(\.id))
-        return tasks.filter { $0.status == .open && live.contains($0.matterId) }.sorted {
-            ($0.dueDate ?? "9999", $0.title, $0.id) < ($1.dueDate ?? "9999", $1.title, $1.id)
-        }
-    }
-
-    /// Newest first. Two on one day keep the order in which they were added.
-    public func correspondence(matterId: String) -> [Correspondence] {
-        correspondence.enumerated().filter { $0.element.matterId == matterId }
-            .sorted { ($0.element.date, $0.offset) > ($1.element.date, $1.offset) }.map(\.element)
-    }
-
-    /// Newest first.
-    public func activity(matterId: String) -> [ActivityLogEntry] {
-        activity.enumerated().filter { $0.element.matterId == matterId }
-            .sorted { ($0.element.timestamp, $0.offset) > ($1.element.timestamp, $1.offset) }
-            .map(\.element)
-    }
-
-    /// Newest first.
-    public func documents(taxpayerId: String) -> [CaseDocument] { newest { $0.taxpayerId == taxpayerId } }
-    public func documents(matterId: String) -> [CaseDocument] { newest { $0.matterId == matterId } }
-
-    private func newest(_ wanted: (CaseDocument) -> Bool) -> [CaseDocument] {
-        documents.filter(wanted).sorted { ($0.uploadedAt, $0.id) > ($1.uploadedAt, $1.id) }
-    }
-
-    /// Files that `earlier` pointed to and these records no longer do.
-    public func documentRefsMissing(since earlier: VaultRecords) -> [String] {
-        let kept = Set(documents.map(\.encryptedObjectRef))
-        return earlier.documents.map(\.encryptedObjectRef).filter { !kept.contains($0) }
-    }
-
-    // MARK: Changing
-
-    public mutating func save(_ client: Taxpayer) { taxpayers.replaceOrAppend(client) }
-    public mutating func save(_ document: CaseDocument) { documents.replaceOrAppend(document) }
-    public mutating func save(_ task: CaseTask) { tasks.replaceOrAppend(task) }
-
-    /// Each kind of matter has its own stops, so a matter that changes kind
-    /// starts at the first one.
-    public mutating func save(_ matter: Matter) {
-        var matter = matter
-        if let old = self.matter(matter.id), old.category != matter.category {
-            matter.roadmapStop = nil
-            matter.formAnswers = nil
-            matter.formStates = nil
-        }
-        matters.replaceOrAppend(matter)
-    }
-
-    public mutating func move(matterId: String, to stop: RoadmapStop, entryId: String, at timestamp: String) {
-        guard let index = matters.firstIndex(where: { $0.id == matterId }),
-            Roadmap.current(of: matters[index]) != stop
-        else { return }
-        matters[index].roadmapStop = stop.id
-        log("Moved to \(stop.title)", type: "roadmap", matterId, entryId, timestamp)
-    }
-
-    public mutating func close(matterId: String, on day: String, entryId: String, at timestamp: String) {
-        guard let index = matters.firstIndex(where: { $0.id == matterId }) else { return }
-        matters[index].status = .closed
-        matters[index].closedDate = day
-        log("Closed", type: "status", matterId, entryId, timestamp)
-    }
-
-    public mutating func reopen(matterId: String, entryId: String, at timestamp: String) {
-        guard let index = matters.firstIndex(where: { $0.id == matterId }) else { return }
-        matters[index].status = .open
-        matters[index].closedDate = nil
-        log("Reopened", type: "status", matterId, entryId, timestamp)
-    }
-
-    public mutating func deleteDocument(_ id: String) { documents.removeAll { $0.id == id } }
-    public mutating func save(_ contact: Correspondence) { correspondence.replaceOrAppend(contact) }
-    public mutating func deleteCorrespondence(_ id: String) { correspondence.removeAll { $0.id == id } }
-    public mutating func deleteTask(_ id: String) { tasks.removeAll { $0.id == id } }
-
-    /// Documents stay with the client: a scanned letter outlives the matter it
-    /// was filed under.
-    public mutating func deleteMatter(_ id: String) {
-        matters.removeAll { $0.id == id }
-        tasks.removeAll { $0.matterId == id }
-        correspondence.removeAll { $0.matterId == id }
-        activity.removeAll { $0.matterId == id }
-        for index in documents.indices where documents[index].matterId == id { documents[index].matterId = nil }
-        for index in forms.indices where forms[index].matterId == id { forms[index].matterId = nil }
-    }
-
-    public mutating func deleteClient(_ id: String) {
-        for matter in matters(taxpayerId: id) { deleteMatter(matter.id) }
-        documents.removeAll { $0.taxpayerId == id }
-        forms.removeAll { $0.taxpayerId == id }
-        let invoices = Set(billing.invoices.filter { $0.taxpayerId == id }.map(\.id))
-        let engagements = Set(billing.engagements.filter { $0.taxpayerId == id }.map(\.id))
-        billing.payments.removeAll { invoices.contains($0.invoiceId) }
-        billing.timeEntries.removeAll { engagements.contains($0.engagementId) }
-        billing.invoices.removeAll { $0.taxpayerId == id }
-        billing.engagements.removeAll { $0.taxpayerId == id }
-        billing.retainers.removeAll { $0.taxpayerId == id }
-        taxpayers.removeAll { $0.id == id }
-    }
-
-    private mutating func log(
-        _ text: String, type: String, _ matterId: String, _ entryId: String, _ timestamp: String
+    public init(
+        services: [Service] = [],
+        feesLastPublished: String? = nil,
+        engagements: [Engagement] = [],
+        timeEntries: [TimeEntry] = [],
+        retainers: [Retainer] = [],
+        invoices: [Invoice] = [],
+        payments: [Payment] = []
     ) {
-        activity.append(
-            ActivityLogEntry(
-                id: entryId, matterId: matterId, timestamp: timestamp, actor: "practitioner", type: type,
-                description: text))
+        self.services = services
+        self.feesLastPublished = feesLastPublished
+        self.engagements = engagements
+        self.timeEntries = timeEntries
+        self.retainers = retainers
+        self.invoices = invoices
+        self.payments = payments
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case services, feesLastPublished, engagements, timeEntries, retainers, invoices, payments
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        services = try container.decodeIfPresent([Service].self, forKey: .services) ?? []
+        feesLastPublished = try container.decodeIfPresent(String.self, forKey: .feesLastPublished)
+        engagements = try container.decodeIfPresent([Engagement].self, forKey: .engagements) ?? []
+        timeEntries = try container.decodeIfPresent([TimeEntry].self, forKey: .timeEntries) ?? []
+        retainers = try container.decodeIfPresent([Retainer].self, forKey: .retainers) ?? []
+        invoices = try container.decodeIfPresent([Invoice].self, forKey: .invoices) ?? []
+        payments = try container.decodeIfPresent([Payment].self, forKey: .payments) ?? []
     }
 }
 
-extension Array where Element: Identifiable {
-    mutating func replaceOrAppend(_ element: Element) {
-        if let index = firstIndex(where: { $0.id == element.id }) {
-            self[index] = element
-        } else {
-            append(element)
-        }
+public struct PracticeRecords: Codable, Sendable, Equatable {
+    public var taxpayers: [Taxpayer]
+    public var matters: [Matter]
+    public var documents: [CaseDocument]
+    public var correspondence: [Correspondence]
+    public var tasks: [CaseTask]
+    public var activity: [ActivityLogEntry]
+    public var billing: PracticeBilling
+    public var practice: PracticeProfile
+    public var forms: [FormDraft]
+    /// Nil until the practitioner changes the list. Read it through `clientSources`.
+    public var sources: [ClientSource]?
+
+    public static let empty = PracticeRecords()
+
+    public init(
+        taxpayers: [Taxpayer] = [],
+        matters: [Matter] = [],
+        documents: [CaseDocument] = [],
+        correspondence: [Correspondence] = [],
+        tasks: [CaseTask] = [],
+        activity: [ActivityLogEntry] = [],
+        billing: PracticeBilling = .empty,
+        practice: PracticeProfile = .empty,
+        forms: [FormDraft] = [],
+        sources: [ClientSource]? = nil
+    ) {
+        self.taxpayers = taxpayers
+        self.matters = matters
+        self.documents = documents
+        self.correspondence = correspondence
+        self.tasks = tasks
+        self.activity = activity
+        self.billing = billing
+        self.practice = practice
+        self.forms = forms
+        self.sources = sources
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case taxpayers, matters, documents, correspondence, tasks, activity, billing, practice, forms, sources
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        taxpayers = try container.decodeIfPresent([Taxpayer].self, forKey: .taxpayers) ?? []
+        matters = try container.decodeIfPresent([Matter].self, forKey: .matters) ?? []
+        documents = try container.decodeIfPresent([CaseDocument].self, forKey: .documents) ?? []
+        correspondence = try container.decodeIfPresent([Correspondence].self, forKey: .correspondence) ?? []
+        tasks = try container.decodeIfPresent([CaseTask].self, forKey: .tasks) ?? []
+        activity = try container.decodeIfPresent([ActivityLogEntry].self, forKey: .activity) ?? []
+        billing = try container.decodeIfPresent(PracticeBilling.self, forKey: .billing) ?? .empty
+        practice = try container.decodeIfPresent(PracticeProfile.self, forKey: .practice) ?? .empty
+        forms = try container.decodeIfPresent([FormDraft].self, forKey: .forms) ?? []
+        sources = try container.decodeIfPresent([ClientSource].self, forKey: .sources)
     }
 }

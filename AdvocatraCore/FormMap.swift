@@ -110,7 +110,7 @@ public struct FormDraft: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
-extension VaultRecords {
+extension PracticeRecords {
     /// The one changed last comes first.
     public func forms(taxpayerId: String) -> [FormDraft] { newest { $0.taxpayerId == taxpayerId } }
     public func forms(matterId: String) -> [FormDraft] { newest { $0.matterId == matterId } }

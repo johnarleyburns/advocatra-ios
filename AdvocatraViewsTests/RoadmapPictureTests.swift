@@ -12,8 +12,8 @@ import UniformTypeIdentifiers
 /// person can look at them.
 @MainActor
 @Suite struct RoadmapPictureTests {
-    private func records() throws -> VaultRecords {
-        var records = VaultRecords.empty
+    private func records() throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         let people: [(String, MatterCategory, String, String?, [Int])] = [
             ("Ada Example", .returnPreparation, "Form 1040", "documents", [2026]),
             ("Bo Sample", .returnPreparation, "Form 1040", "documents", [2026]),

@@ -3,7 +3,7 @@ import AdvocatraCore
 import SwiftUI
 
 struct ClientForm: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let client: Taxpayer?
     /// Gets the id of a client that was just added.
     let added: (String) -> Void
@@ -24,7 +24,7 @@ struct ClientForm: View {
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
-    init(model: VaultFlowViewModel, client: Taxpayer?, added: @escaping (String) -> Void = { _ in }) {
+    init(model: AppModel, client: Taxpayer?, added: @escaping (String) -> Void = { _ in }) {
         self.model = model
         self.added = added
         self.client = client

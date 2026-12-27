@@ -4,7 +4,7 @@ import SwiftUI
 
 /// One agreement: its hours, what is still to bill, and its invoices.
 struct AgreementView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let agreementId: String
     @State private var editing = false
     @State private var addingTime = false
@@ -116,7 +116,7 @@ struct AgreementView: View {
 }
 
 private struct TimeForm: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let agreement: Engagement
     let entry: TimeEntry?
     @State private var text: String
@@ -126,7 +126,7 @@ private struct TimeForm: View {
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
-    init(model: VaultFlowViewModel, agreement: Engagement, entry: TimeEntry?) {
+    init(model: AppModel, agreement: Engagement, entry: TimeEntry?) {
         self.model = model
         self.agreement = agreement
         self.entry = entry

@@ -5,8 +5,8 @@ import Testing
 @testable import AdvocatraCore
 
 @Suite struct FirstStepsTests {
-    private func records(matter: Bool = false, source: String? = nil) throws -> VaultRecords {
-        var records = VaultRecords.empty
+    private func records(matter: Bool = false, source: String? = nil) throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         records.save(try Taxpayer(id: "t", type: .individual, name: "Ada Example", sourceId: source))
         if matter {
             records.save(
@@ -19,10 +19,10 @@ import Testing
 
     // MARK: Where clients come from
 
-    @Test func aNewVaultHasSourcesToChooseFrom() throws {
-        let names = VaultRecords.empty.clientSources.map(\.name)
+    @Test func aNewPracticeHasSourcesToChooseFrom() throws {
+        let names = PracticeRecords.empty.clientSources.map(\.name)
         #expect(names == ["Tax clinic", "Internal referral", "External referral"])
-        #expect(try JSONDecoder().decode(VaultRecords.self, from: Data("{}".utf8)).clientSources.count == 3)
+        #expect(try JSONDecoder().decode(PracticeRecords.self, from: Data("{}".utf8)).clientSources.count == 3)
     }
 
     @Test func sourcesAreAddedRenamedAndCounted() throws {
@@ -32,7 +32,7 @@ import Testing
         records.save(ClientSource(id: "tax-clinic", name: "University tax clinic"))
         #expect(records.source(of: "t")?.name == "University tax clinic")
         #expect(records.clientCount(sourceId: "tax-clinic") == 1 && records.clientCount(sourceId: "s") == 0)
-        #expect(try JSONDecoder().decode(VaultRecords.self, from: JSONEncoder().encode(records)) == records)
+        #expect(try JSONDecoder().decode(PracticeRecords.self, from: JSONEncoder().encode(records)) == records)
     }
 
     @Test func aSourceInUseIsKept() throws {

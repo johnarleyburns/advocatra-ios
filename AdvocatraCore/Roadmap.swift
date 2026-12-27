@@ -9,7 +9,7 @@ public enum WaitingOn: String, Sendable, Equatable {
     case nobody = "Nobody"
 }
 
-/// One stop on a matter's roadmap. The id is stored in the vault and never
+/// One stop on a matter's roadmap. The id is stored in the records and never
 /// changes; the title may.
 public struct RoadmapStop: Sendable, Equatable, Identifiable {
     public let id: String

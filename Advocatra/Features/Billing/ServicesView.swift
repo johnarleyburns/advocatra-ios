@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The catalog of what the practice does and what it costs.
 struct ServicesView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     @State private var adding = false
     @State private var editing: Service?
     @State private var confirmingPublish = false
@@ -56,7 +56,7 @@ struct ServicesView: View {
 }
 
 private struct ServiceForm: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let service: Service?
     @State private var name: String
     @State private var pricing: ServicePricing
@@ -64,7 +64,7 @@ private struct ServiceForm: View {
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
-    init(model: VaultFlowViewModel, service: Service?) {
+    init(model: AppModel, service: Service?) {
         self.model = model
         self.service = service
         _name = State(initialValue: service?.name ?? "")

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import PackageDescription
 
-// Linux deliberately resolves only the pure package and its tests. Encryption needs CryptoKit and
+// Linux deliberately resolves only the pure package and its tests. Storage needs CryptoKit and
 // Security, and the forms need Core Graphics, so those targets exist only on Apple systems, where the
 // macOS CI job builds and tests them. The app itself comes from project.yml, not from here.
 var products: [Product] = [
@@ -23,20 +23,21 @@ var targets: [Target] = [
 ]
 
 #if canImport(Darwin)
-products.append(.library(name: "AdvocatraVault", targets: ["AdvocatraVault"]))
+products.append(.library(name: "AdvocatraStorage", targets: ["AdvocatraStorage"]))
 targets.append(
     .target(
-        name: "AdvocatraVault",
+        name: "AdvocatraStorage",
         dependencies: ["AdvocatraCore"],
-        path: "AdvocatraVault",
+        path: "AdvocatraStorage",
         swiftSettings: [.swiftLanguageMode(.v6)]
     )
 )
 targets.append(
     .testTarget(
-        name: "AdvocatraVaultTests",
-        dependencies: ["AdvocatraVault", "AdvocatraCore"],
-        path: "AdvocatraVaultTests",
+        name: "AdvocatraStorageTests",
+        dependencies: ["AdvocatraStorage", "AdvocatraCore"],
+        path: "AdvocatraStorageTests",
+        exclude: ["Age"],
         swiftSettings: [.swiftLanguageMode(.v6)]
     )
 )

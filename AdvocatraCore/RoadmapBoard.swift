@@ -99,7 +99,7 @@ extension Roadmap {
     }
 }
 
-extension VaultRecords {
+extension PracticeRecords {
     /// Everyone: every line, with the stops where somebody stands.
     public func roadmapBoard(waitingOn: Set<WaitingOn>? = nil) -> RoadmapBoard {
         let open = matters.filter { $0.status != .closed }

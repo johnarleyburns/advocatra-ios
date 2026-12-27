@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Form 2848 or 8821 for one client.
 struct AuthorizationFormView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let client: Taxpayer
     let kind: AuthorizationKind
     @State private var rows: [Row] = []

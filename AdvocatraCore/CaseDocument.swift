@@ -46,8 +46,8 @@ public struct CaseDocument: Codable, Sendable, Equatable, Identifiable {
     public var type: CaseDocumentType
     public var taxYear: Int?
     public var description: String
-    /// Reference to the encrypted object; never the plaintext bytes.
-    public var encryptedObjectRef: String
+    /// The SHA-256 of the PDF, which is also the name of its file.
+    public var fileRef: String
     public var uploadedAt: String
 
     public init(
@@ -57,7 +57,7 @@ public struct CaseDocument: Codable, Sendable, Equatable, Identifiable {
         type: CaseDocumentType,
         taxYear: Int? = nil,
         description: String,
-        encryptedObjectRef: String,
+        fileRef: String,
         uploadedAt: String
     ) {
         self.id = id
@@ -66,7 +66,7 @@ public struct CaseDocument: Codable, Sendable, Equatable, Identifiable {
         self.type = type
         self.taxYear = taxYear
         self.description = description
-        self.encryptedObjectRef = encryptedObjectRef
+        self.fileRef = fileRef
         self.uploadedAt = uploadedAt
     }
 }

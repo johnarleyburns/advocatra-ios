@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 
 /// The documents of a client, or of one matter, and the ways to add one.
 struct DocumentsSection: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let clientId: String
     let matterId: String?
     @State private var scanning = false
@@ -101,7 +101,7 @@ struct IncomingDocument: Identifiable {
 }
 
 struct DocumentForm: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let clientId: String
     let incoming: IncomingDocument
     @State private var matterId: String?
@@ -111,7 +111,7 @@ struct DocumentForm: View {
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
-    init(model: VaultFlowViewModel, clientId: String, matterId: String?, incoming: IncomingDocument) {
+    init(model: AppModel, clientId: String, matterId: String?, incoming: IncomingDocument) {
         self.model = model
         self.clientId = clientId
         self.incoming = incoming

@@ -2,7 +2,7 @@
 import PDFKit
 import UIKit
 
-/// Everything in the vault is a PDF, so photos and scans become one.
+/// Every document is a PDF, so photos and scans become one.
 enum PDFMaker {
     private static let page = CGRect(x: 0, y: 0, width: 612, height: 792)
 

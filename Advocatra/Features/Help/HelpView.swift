@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The ? on a screen: what to do next here, and how things are done. The words are in `Help`.
 struct HelpButton: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let topic: HelpTopic
     @State private var isShown = false
 

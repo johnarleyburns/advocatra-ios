@@ -4,7 +4,7 @@ import AdvocatraViews
 import SwiftUI
 
 struct ClientView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let clientId: String
     @State private var editing = false
     @State private var addingMatter = false
