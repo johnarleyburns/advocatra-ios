@@ -9,7 +9,7 @@ struct ListColumns<Leading: View, Trailing: View>: View {
 
     var body: some View {
         Group {
-            if width >= 700 {
+            if width >= 640 {
                 HStack(spacing: 0) {
                     List { leading }
                     List { trailing }
