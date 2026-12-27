@@ -13,8 +13,9 @@ public struct DeadlineReminder: Sendable, Equatable {
 }
 
 public enum DeadlineReminders {
-    /// iOS holds 64 waiting notifications for an app. Later ones are added when the app is next opened.
-    public static let limit = 60
+    /// iOS holds 64 waiting notifications for an app, and the backup and continuing education need some of them.
+    /// Later ones are added when the app is next opened.
+    public static let limit = 48
 
     private static let leads: [(days: Int, text: String)] = [
         (0, "due today"), (1, "due tomorrow"), (7, "due in 7 days"),

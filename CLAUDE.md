@@ -26,7 +26,8 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
 - Whatever goes in can come out: a feature that keeps a new kind of file adds it to the backup in the
   same PR, with a round-trip test.
 - Never state a legal deadline or IRS rule in the app without a source in the code beside it. The owner
-  enters deadlines; the app does not work them out.
+  enters deadlines; the app does not work them out. The one exception is his own enrollment as an agent (owner, 2026-12-27):
+  `ContinuingEducation.swift` works out hours and dates from 31 CFR 10.6 and IRS Publication 5186.
 - The roadmap follows IRS Publication 5341 stop by stop (owner, 2026-12-27): `docs/ROADMAP.md`. Stop ids are stored in
   records, so add stops but never remove or rename an id.
 - A study client is invented, for practice. It never reaches the practice roadmap, the deadline list, reminders or

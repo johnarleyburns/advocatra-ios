@@ -52,6 +52,7 @@ struct HomeView: View {
                 case .roadmap: PracticeRoadmapView(model: model)
                 case .tasks: AllTasksView(model: model)
                 case .unpaid: UnpaidView(model: model)
+                case .education: EducationView(model: model)
                 }
             }
             #if DEBUG
@@ -95,6 +96,7 @@ struct HomeView: View {
                 }
                 roadmap
                 deadlines
+                education
                 let owed = model.records.outstandingCents()
                 if owed > 0 {
                     link(HomeRoute.unpaid) {
@@ -165,6 +167,20 @@ struct HomeView: View {
         }
     }
 
+    @ViewBuilder private var education: some View {
+        if model.records.education != nil || model.records.practice.designation == .enrolledAgent {
+            Section("Continuing Education") {
+                link(HomeRoute.education) {
+                    if let status = model.records.education?.status(today: model.today) {
+                        CEStandingLabel(status: status, today: model.today)
+                    } else {
+                        Label("Track your hours and renewal", systemImage: "graduationcap")
+                    }
+                }
+            }
+        }
+    }
+
     @ViewBuilder private var clients: some View {
         let found = model.records.clients(matching: search)
         let study = model.records.studyClients(matching: search)
@@ -204,7 +220,7 @@ struct HomeView: View {
     }
 }
 
-enum HomeRoute: Hashable { case roadmap, tasks, unpaid }
+enum HomeRoute: Hashable { case roadmap, tasks, unpaid, education }
 struct ClientRoute: Hashable { let id: String }
 struct MatterRoute: Hashable { let id: String }
 
