@@ -74,6 +74,7 @@ struct FormEditorView: View {
         .navigationTitle(info?.name ?? "Form")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { HelpButton(model: model, topic: .form) }
             if let result, let info, shows == .page {
                 ToolbarItem(placement: .primaryAction) { SharePDFButton(pdf: result.pdf, name: info.name) }
                 ToolbarItem(placement: .bottomBar) { Button("Save to Documents") { file(result.pdf, info) } }

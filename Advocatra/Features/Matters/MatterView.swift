@@ -51,6 +51,7 @@ struct MatterView: View {
             .navigationTitle(matter.heading)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { HelpButton(model: model, topic: .matter(matterId)) }
                 ToolbarItem(placement: .primaryAction) { Button("Edit") { editing = true } }
             }
             .sheet(isPresented: $editing) {
@@ -80,6 +81,13 @@ struct MatterView: View {
                 LabeledContent("Client", value: client.name)
             }
             LabeledContent("Kind", value: matter.category.title)
+            LabeledContent("Tax years") {
+                if matter.taxYears.isEmpty {
+                    Button("Add") { editing = true }
+                } else {
+                    Text(TaxYears.text(matter.taxYears))
+                }
+            }
             if let docket = matter.taxCourtDetails?.docketNumber { LabeledContent("Docket", value: docket) }
             LabeledContent("Opened", value: DayText.text(matter.openedDate))
             if let closed = matter.closedDate { LabeledContent("Closed", value: DayText.text(closed)) }

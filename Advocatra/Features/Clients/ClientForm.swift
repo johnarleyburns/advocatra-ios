@@ -5,6 +5,8 @@ import SwiftUI
 struct ClientForm: View {
     let model: VaultFlowViewModel
     let client: Taxpayer?
+    /// Gets the id of a client that was just added.
+    let added: (String) -> Void
     @State private var type: TaxpayerType
     @State private var name: String
     @State private var number: String
@@ -13,6 +15,7 @@ struct ClientForm: View {
     @State private var phone: String
     @State private var email: String
     @State private var notes: String
+    @State private var sourceId: String?
     @State private var birthDate: String
     @State private var spouseName: String
     @State private var spouseNumber: String
@@ -21,8 +24,9 @@ struct ClientForm: View {
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
-    init(model: VaultFlowViewModel, client: Taxpayer?) {
+    init(model: VaultFlowViewModel, client: Taxpayer?, added: @escaping (String) -> Void = { _ in }) {
         self.model = model
+        self.added = added
         self.client = client
         _type = State(initialValue: client?.type ?? .individual)
         _name = State(initialValue: client?.name ?? "")
@@ -36,6 +40,7 @@ struct ClientForm: View {
         _spouseNumber = State(initialValue: client?.spouse?.taxpayerIdNumber ?? "")
         _spouseBirthDate = State(initialValue: client?.spouse?.birthDate.map(CaseDay.american) ?? "")
         _spousePhone = State(initialValue: client?.spouse?.phone ?? "")
+        _sourceId = State(initialValue: client?.sourceId)
         _notes = State(initialValue: client?.notes ?? "")
     }
 
@@ -53,6 +58,15 @@ struct ClientForm: View {
                     if type == .individual {
                         TextField("Date of birth, MM/DD/YYYY", text: $birthDate).keyboardType(.numbersAndPunctuation)
                     }
+                }
+                Section {
+                    Picker("Source", selection: $sourceId) {
+                        Text("Not set").tag(String?.none)
+                        ForEach(model.records.clientSources) { Text($0.name).tag(String?.some($0.id)) }
+                    }
+                    NavigationLink("Edit the List of Sources") { ClientSourcesView(model: model) }
+                } footer: {
+                    Text("Who sent them to you.")
                 }
                 Section("Taxpayer number") {
                     TextField(type == .individual ? "SSN or ITIN" : "EIN", text: $number)
@@ -144,18 +158,20 @@ struct ClientForm: View {
                 return
             }
         }
+        let id = client?.id ?? model.newId()
         let saved = model.save { records in
             records.save(
                 try Taxpayer(
-                    id: client?.id ?? model.newId(), type: type, name: name.trimmed, taxpayerIdNumber: main,
+                    id: id, type: type, name: name.trimmed, taxpayerIdNumber: main,
                     employerIdNumber: employer, address: address.trimmed.nilIfEmpty,
                     phones: [phone.trimmed].filter { !$0.isEmpty } + (client?.phones.dropFirst() ?? []),
                     emails: [email.trimmed].filter { !$0.isEmpty } + (client?.emails.dropFirst() ?? []),
                     representationAuthorization: client?.representationAuthorization, notes: notes.trimmed.nilIfEmpty,
-                    birthDate: born, spouse: spouse))
+                    birthDate: born, spouse: spouse, sourceId: sourceId))
         }
         if saved {
             dismiss()
+            if client == nil { added(id) }
         } else {
             problem = model.saveError
             model.saveError = nil

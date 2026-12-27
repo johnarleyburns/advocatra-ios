@@ -34,6 +34,7 @@ struct ClientView: View {
             .navigationTitle(client.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { HelpButton(model: model, topic: .client(clientId)) }
                 ToolbarItem(placement: .primaryAction) { Button("Edit") { editing = true } }
             }
             .sheet(isPresented: $editing) { ClientForm(model: model, client: client) }
@@ -62,11 +63,26 @@ struct ClientView: View {
         if !steps.allSatisfy(\.isDone) {
             Section("Before you start") {
                 ForEach(steps) { step in
-                    Label(step.kind.rawValue, systemImage: step.isDone ? "checkmark.circle.fill" : "circle")
+                    let label = Label(step.kind.rawValue, systemImage: step.isDone ? "checkmark.circle.fill" : "circle")
                         .foregroundStyle(step.isDone ? .secondary : .primary)
                         .accessibilityValue(step.isDone ? "Done" : "To do")
+                    if step.isDone || step.kind == .identification {
+                        label
+                    } else {
+                        Button { begin(step.kind) } label: { label }
+                    }
                 }
             }
+        }
+    }
+
+    private func begin(_ step: Onboarding.Kind) {
+        switch step {
+        case .details: editing = true
+        case .matter: addingMatter = true
+        case .letter: writingLetter = true
+        case .authorization: authorization = .form2848
+        case .identification: break
         }
     }
 
@@ -107,7 +123,7 @@ struct ClientView: View {
     }
 
     private var matters: some View {
-        Section("Matters") {
+        Section {
             ForEach(model.records.matters(taxpayerId: clientId)) { matter in
                 NavigationLink(value: MatterRoute(id: matter.id)) {
                     VStack(alignment: .leading, spacing: 6) {
@@ -122,6 +138,14 @@ struct ClientView: View {
                 }
             }
             Button("New Matter", systemImage: "plus") { addingMatter = true }
+        } header: {
+            Text("Matters and roadmap")
+        } footer: {
+            if model.records.matters(taxpayerId: clientId).isEmpty {
+                Text(
+                    "A matter is what you help them with, such as a collection case for 2019-2022 or a return. It holds the "
+                        + "tax years and puts the client on the roadmap.")
+            }
         }
     }
 
@@ -133,6 +157,7 @@ struct ClientView: View {
             if let number = client.employerIdNumber.flatMap({ TaxIdentifier($0, for: .business) }) {
                 numberRow(number)
             }
+            if let source = model.records.source(of: clientId) { LabeledContent("Source", value: source.name) }
             if let born = client.birthDate { LabeledContent("Date of birth", value: CaseDay.american(born)) }
             if let spouse = client.spouse {
                 LabeledContent("Spouse", value: spouse.name)

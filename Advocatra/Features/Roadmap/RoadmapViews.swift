@@ -38,7 +38,7 @@ struct PracticeRoadmapView: View {
                 }
                 if !board.withoutMatter.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("No open matter").font(.subheadline.bold()).foregroundStyle(.secondary)
+                        Text("No open matter. Open the client to add one.").font(.subheadline.bold()).foregroundStyle(.secondary)
                         ForEach(board.withoutMatter) { client in
                             NavigationLink(client.name, value: ClientRoute(id: client.id)).frame(minHeight: 44)
                         }
@@ -47,6 +47,7 @@ struct PracticeRoadmapView: View {
             }
             .padding()
         }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { HelpButton(model: model, topic: .roadmap) } }
         .navigationTitle("Roadmap")
         .navigationBarTitleDisplayMode(.inline)
     }
