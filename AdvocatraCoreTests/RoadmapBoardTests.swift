@@ -27,8 +27,8 @@ import Testing
     @Test(arguments: MatterCategory.allCases)
     func everyStopIsOnALineAndOnlyTheLastIsTheEnd(_ category: MatterCategory) {
         let stops = Roadmap.stops(for: category)
-        #expect(stops.dropLast().allSatisfy { Roadmap.line(of: $0, in: category) != .done })
-        #expect(stops.last.map { Roadmap.line(of: $0, in: category) } == .done)
+        #expect(stops.dropLast().allSatisfy { $0.line != .done })
+        #expect(stops.last?.line == .done)
     }
 
     @Test func everyoneIsAtTheirStopInNameOrder() throws {
@@ -76,41 +76,40 @@ import Testing
         #expect(records.roadmapBoard(waitingOn: [.me]).withoutMatter.isEmpty, "a filter is about matters")
     }
 
-    @Test func aMattersWayShowsWhatIsBehindAndAhead() throws {
-        let lines = try records().roadmapJourney(matterId: "m2").lines
+    @Test func aMattersWayShowsWhatIsBehindAndTheUsualWayAhead() throws {
+        var records = try records()
+        for id in ["preparing", "review"] {
+            records.move(
+                matterId: "m2", to: try #require(Roadmap.stop(id, in: .returnPreparation)), entryId: id,
+                at: "2027-01-06T00:00:00Z")
+        }
+        let lines = records.roadmapJourney(matterId: "m2").lines
         #expect(lines.map(\.kind) == [.preparation, .processing, .done])
-        #expect(lines[0].stations.map(\.stop.id) == ["documents", "preparing", "questions", "review", "signature", "ready"])
-        #expect(lines[0].stations.map(\.isPassed) == [true, true, true, false, false, false])
-        #expect(lines[0].stations[3].entries.map(\.id) == ["m2"])
+        #expect(lines[0].stations.map(\.stop.id) == ["preparing", "review", "signature", "ready", "filed"])
+        #expect(lines[0].stations.map(\.isPassed) == [true, false, false, false, false])
+        #expect(lines[0].stations[1].entries.map(\.id) == ["m2"])
         #expect(lines.dropFirst().flatMap(\.stations).allSatisfy { $0.entries.isEmpty && !$0.isPassed })
     }
 
-    /// A hearing starts in Collection and is held by Appeals, so its way must
-    /// not follow the order of the lines on the map of everyone.
-    @Test func aWayIsInTheOrderItIsTravelled() throws {
-        let lines = try records().roadmapJourney(matterId: "m4").lines
-        #expect(lines.map(\.kind) == [.collection, .appeals, .done])
-        #expect(lines[0].stations.allSatisfy { $0.isPassed })
-    }
-
     @Test(arguments: MatterCategory.allCases)
-    func aWayHasEveryStopOnceAndLinesThatCanBeToldApart(_ category: MatterCategory) throws {
+    func aWayWithEveryStopHasEachOnceAndLinesThatCanBeToldApart(_ category: MatterCategory) throws {
         var records = PracticeRecords.empty
         records.save(try Taxpayer(id: "t", type: .individual, name: "Ada"))
         records.save(
             try Matter(
                 id: "m", taxpayerId: "t", category: category, matterType: "x", status: .open,
                 openedDate: "2027-01-05", taxCourtDetails: TaxCourtDetails()))
-        let lines = records.roadmapJourney(matterId: "m").lines
+        let lines = records.roadmapJourney(matterId: "m", everyStop: true).lines
         #expect(lines.flatMap(\.stations).map(\.stop) == Roadmap.stops(for: category))
         #expect(Set(lines.map(\.id)).count == lines.count)
+        #expect(records.roadmapJourney(matterId: "m").lines.last?.kind == .done || category == .returnPreparation)
     }
 
-    @Test func progressRunsFromStartToEnd() throws {
-        var matter = try #require(try records().matter("m2"))
-        #expect(Roadmap.progress(of: matter).index == 3)
-        #expect(Roadmap.progress(of: matter).count == 10)
-        matter.roadmapStop = nil
-        #expect(Roadmap.progress(of: matter).index == 0)
+    @Test func theWholeMapHasEveryStopEvenWhereNobodyStands() throws {
+        let board = try records().roadmapBoard(everyStop: true)
+        let count = MatterCategory.allCases.reduce(0) { $0 + Roadmap.stops(for: $1).count }
+        #expect(board.lines.reduce(0) { $0 + $1.stations.count } == count)
+        #expect(Set(board.lines.flatMap(\.stations).map(\.id)).count == count)
+        #expect(try board.count == records().roadmapBoard().count)
     }
 }

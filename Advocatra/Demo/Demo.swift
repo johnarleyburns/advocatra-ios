@@ -15,10 +15,12 @@ enum Demo {
         case clientRoadmap = "client-roadmap"
         case entries, filled, guide
         /// Shown as sheets, to look at them. They are not in the store.
-        case settings, sources, backup
+        case settings, sources, backup, stops
+        case matterRoadmap = "matter-roadmap"
+        case everyStop = "every-stop"
         case newMatter = "new-matter"
 
-        var isSheet: Bool { [.settings, .sources, .backup, .newMatter].contains(self) }
+        var isSheet: Bool { [.settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop].contains(self) }
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
@@ -107,6 +109,15 @@ private struct DemoScreens: ViewModifier {
                 switch Demo.screen {
                 case .settings: SettingsView(model: model)
                 case .backup: NavigationStack { BackupView(model: model) }
+                case .stops: NavigationStack { StopsView(category: .collection, current: "submitted") { _ in } }
+                case .matterRoadmap:
+                    NavigationStack {
+                        List {
+                            if let matter = model.records.matter("walter-exam") { RoadmapSection(model: model, matter: matter) { _ in } }
+                        }
+                    }
+                case .everyStop:
+                    NavigationStack { ClientRoadmapView(model: model, clientId: "tomas", everyStop: true) }
                 case .sources: NavigationStack { ClientSourcesView(model: model) }
                 default: MatterForm(model: model, clientId: DemoPractice.featuredClientId, matter: nil)
                 }
@@ -143,7 +154,7 @@ private struct DemoDestination: View {
         case .entries: FormEditorView(model: model, draftId: Demo.formDraftId)
         case .guide: MatterView(model: model, matterId: "tomas-ia")
         case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
-        case .home, .client, .matter, .settings, .sources, .backup, .newMatter: EmptyView()
+        case .home, .client, .matter, .settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop: EmptyView()
         }
     }
 

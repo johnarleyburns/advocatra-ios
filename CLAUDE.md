@@ -27,6 +27,8 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
   same PR, with a round-trip test.
 - Never state a legal deadline or IRS rule in the app without a source in the code beside it. The owner
   enters deadlines; the app does not work them out.
+- The roadmap follows IRS Publication 5341 stop by stop (owner, 2026-12-27): `docs/ROADMAP.md`. Stop ids are stored in
+  records, so add stops but never remove or rename an id.
 - Official IRS PDFs are used unchanged, and only the entries are drawn on them.
 - Forms take entries only. The app never adds up or works out an amount (owner, 2026-12-26).
 

@@ -43,7 +43,7 @@ public enum Help {
             let here = "This matter stands at \"\(Roadmap.current(of: matter).title)\"."
             if let need = guide.needs.first(where: { $0.state == .needed }) { return "\(here) \(need.paper.name) is needed next." }
             if guide.unanswered > 0 { return "\(here) Answer the questions under Forms to see which ones it needs." }
-            return "\(here) When that changes, tap its new stop under Roadmap."
+            return "\(here) When something happens, tap it under Roadmap."
         case .roadmap, .form, .settings:
             return nil
         }
@@ -78,7 +78,9 @@ public enum Help {
             ]
         case .matter:
             [
-                .init("How do I move it along?", "Under Roadmap, tap the stop where it is now. Going back is fine too."),
+                .init("How do I move it along?", "Under Roadmap, tap what happened. All Stops and Letters lists every stop, also to go back."),
+                .init("A letter came. Where does it belong?", "Tap All Stops and Letters and type its number, such as CP504, LT11 or 3172."),
+                .init("The case goes to Appeals, Tax Court or Collection.", "Tap that way under Roadmap. It opens a new matter for the same years, and closes this one if you like."),
                 .init("How do I change the tax years?", "Tap Edit at the top."),
                 .init("Which forms do I need?", "Answer the questions under Forms. Each yes adds the form, with the reason."),
                 .init("How do I note a call to the IRS?", "Under Calls and letters, tap Log a Call or Letter. The activity report is made from these."),
@@ -88,6 +90,7 @@ public enum Help {
         case .roadmap:
             [
                 .init("What am I looking at?", "Every open matter at its stop. A color is a kind of matter. Tap one to open it."),
+                .init("Where do the stops come from?", "From the Taxpayer Roadmap of the Taxpayer Advocate Service, IRS Publication 5341. Show every stop to see all of it."),
                 .init("What do You, Client and IRS do?", "They show only the matters that wait for that person."),
                 .init("A client is missing.", "Clients without an open matter are listed at the end. Open the client and add a matter."),
             ]

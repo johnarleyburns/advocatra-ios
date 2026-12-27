@@ -21,7 +21,11 @@ public enum MatterBrief {
             "Taxpayer: \(client.type == .individual ? "individual" : "business")\(matter.isJoint == true ? ", joint return" : "")",
             "Tax years: \(matter.taxYears.isEmpty ? "not entered" : TaxYears.text(matter.taxYears))",
             "Stands at: \(here.title)" + (here.waitingOn == .nobody ? "" : ", waiting on \(waiting(here.waitingOn))"),
-            "Its stops: " + Roadmap.stops(for: matter.category).map(\.title).joined(separator: " > "),
+            "What that means: \(here.about)",
+            "Ways on: "
+                + Roadmap.ways(from: here, in: matter.category).compactMap { way in
+                    Roadmap.stop(way.stop, in: way.category).map { "\(way.label) > \($0.title)" }
+                }.joined(separator: "; "),
         ]
         func list(_ title: String, _ items: [String]) {
             if !items.isEmpty { lines += ["", title + ":"] + items.map { "- \($0)" } }

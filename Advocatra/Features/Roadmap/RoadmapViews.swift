@@ -8,6 +8,7 @@ struct PracticeRoadmapView: View {
     let model: AppModel
     @State private var filter = Filter.everyone
     @State private var width: CGFloat = 0
+    @State private var everyStop = false
 
     private enum Filter: String, CaseIterable {
         case everyone = "All"
@@ -26,7 +27,7 @@ struct PracticeRoadmapView: View {
     }
 
     var body: some View {
-        let board = model.records.roadmapBoard(waitingOn: filter.waitingOn)
+        let board = model.records.roadmapBoard(waitingOn: filter.waitingOn, everyStop: everyStop)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Picker("Waiting on", selection: $filter) {
@@ -35,7 +36,9 @@ struct PracticeRoadmapView: View {
                 .pickerStyle(.segmented)
                 .frame(maxWidth: 480)
                 RoadmapOverview(board: board)
-                RoadmapMap(board: board, today: model.today, columns: max(1, min(3, Int(width / 340)))) { entry, label in
+                Toggle("Show every stop", isOn: $everyStop).frame(maxWidth: 480)
+                RoadmapMap(board: board, today: model.today, columns: max(1, min(3, Int(width / 340))),
+                    detail: everyStop ? .letters : .none) { entry, label in
                     NavigationLink(value: MatterRoute(id: entry.id)) { label }.buttonStyle(.plain)
                 }
                 if !board.withoutMatter.isEmpty {
@@ -60,9 +63,17 @@ struct PracticeRoadmapView: View {
 struct ClientRoadmapView: View {
     let model: AppModel
     let clientId: String
+    @State private var everyStop: Bool
+
+    init(model: AppModel, clientId: String, everyStop: Bool = false) {
+        self.model = model
+        self.clientId = clientId
+        _everyStop = State(initialValue: everyStop)
+    }
 
     var body: some View {
         ScrollView {
+            Toggle("Show every stop", isOn: $everyStop).frame(maxWidth: 480).padding([.horizontal, .top])
             LazyVGrid(
                 columns: [GridItem(.adaptive(minimum: 300), spacing: 32, alignment: .top)], alignment: .leading, spacing: 24
             ) {
@@ -70,8 +81,8 @@ struct ClientRoadmapView: View {
                     VStack(alignment: .leading, spacing: 24) {
                         Text(matter.heading).font(.title3.bold()).accessibilityAddTraits(.isHeader)
                         RoadmapMap(
-                            board: model.records.roadmapJourney(matterId: matter.id), today: model.today,
-                            isOneMatter: true
+                            board: model.records.roadmapJourney(matterId: matter.id, everyStop: everyStop),
+                            today: model.today, isOneMatter: true, detail: everyStop ? .ways : .letters
                         ) { entry, label in
                             NavigationLink(value: MatterRoute(id: entry.id)) { label }.buttonStyle(.plain)
                         }

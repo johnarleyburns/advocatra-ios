@@ -42,6 +42,7 @@ public struct RoadmapEntry: Sendable, Equatable, Identifiable {
 public struct RoadmapStation: Sendable, Equatable, Identifiable {
     public let id: String
     public let stop: RoadmapStop
+    public let category: MatterCategory
     public let entries: [RoadmapEntry]
     /// The matter is past it. Only on the way of one matter.
     public let isPassed: Bool
@@ -77,71 +78,53 @@ public struct RoadmapBoard: Sendable, Equatable {
     }
 }
 
-extension Roadmap {
-    public static func progress(of matter: Matter) -> (index: Int, count: Int) {
-        let stops = stops(for: matter.category)
-        return (stops.firstIndex(of: current(of: matter)) ?? 0, stops.count)
-    }
-
-    public static func line(of stop: RoadmapStop, in category: MatterCategory) -> RoadmapLine {
-        if stop.waitingOn == .nobody { return .done }
-        switch category {
-        case .returnPreparation: return ["filed", "processing", "letter"].contains(stop.id) ? .processing : .preparation
-        case .examination: return .exam
-        case .appeals: return .appeals
-        case .collection: return .collection
-        // The notice comes from Collection; the hearing is held by Appeals.
-        case .cdp: return ["notice", "request"].contains(stop.id) ? .collection : .appeals
-        case .taxCourt: return .litigation
-        case .innocentSpouse: return stop.id == "appeals" ? .appeals : .other
-        case .penalties, .employmentTax, .informationReporting, .other: return .other
-        }
-    }
-}
-
 extension PracticeRecords {
     /// Everyone: every line, with the stops where somebody stands.
-    public func roadmapBoard(waitingOn: Set<WaitingOn>? = nil) -> RoadmapBoard {
+    /// With `everyStop`, also the ones where nobody stands.
+    public func roadmapBoard(waitingOn: Set<WaitingOn>? = nil, everyStop: Bool = false) -> RoadmapBoard {
         let open = matters.filter { $0.status != .closed }
         let busy = Set(open.map(\.taxpayerId))
         let shown = open.filter { waitingOn?.contains(Roadmap.current(of: $0).waitingOn) ?? true }
         return RoadmapBoard(
             lines: RoadmapLine.allCases.map { kind in
-                RoadmapBoardLine(kind: kind, stations: stations(kind, of: shown))
+                RoadmapBoardLine(kind: kind, stations: stations(kind, of: shown, everyStop: everyStop))
             },
             withoutMatter: waitingOn == nil ? clients(matching: "").filter { !busy.contains($0.id) } : [])
     }
 
-    /// One matter's whole way, in the order it is travelled, stops ahead included.
-    public func roadmapJourney(matterId: String) -> RoadmapBoard {
+    /// One matter's way: the stops it was moved through, where it stands, and the usual way from there.
+    /// With `everyStop`, all stops of its kind in the order of the list.
+    public func roadmapJourney(matterId: String, everyStop: Bool = false) -> RoadmapBoard {
         guard let matter = matter(matterId) else { return RoadmapBoard(lines: [], withoutMatter: []) }
-        let here = Roadmap.progress(of: matter).index
+        let here = Roadmap.current(of: matter)
+        let passed = Roadmap.passed(by: matter)
+        let ahead = Roadmap.usualWay(from: here, in: matter.category).filter { !passed.contains($0) }
         var lines: [RoadmapBoardLine] = []
-        for (index, stop) in Roadmap.stops(for: matter.category).enumerated() {
-            let kind = Roadmap.line(of: stop, in: matter.category)
+        for stop in everyStop ? Roadmap.stops(for: matter.category) : passed + [here] + ahead {
             let station = RoadmapStation(
-                id: stop.id, stop: stop, entries: index == here ? entries([matter]) : [], isPassed: index < here)
-            if let last = lines.last, last.kind == kind {
-                lines[lines.count - 1] = RoadmapBoardLine(kind: kind, stations: last.stations + [station])
+                id: stop.id, stop: stop, category: matter.category, entries: stop == here ? entries([matter]) : [],
+                isPassed: passed.contains(stop))
+            if let last = lines.last, last.kind == stop.line {
+                lines[lines.count - 1] = RoadmapBoardLine(kind: stop.line, stations: last.stations + [station])
             } else {
-                lines.append(RoadmapBoardLine(kind: kind, stations: [station]))
+                lines.append(RoadmapBoardLine(kind: stop.line, stations: [station]))
             }
         }
         return RoadmapBoard(lines: lines, withoutMatter: [])
     }
 
     /// The stops of a line where somebody stands.
-    private func stations(_ kind: RoadmapLine, of shown: [Matter]) -> [RoadmapStation] {
+    private func stations(_ kind: RoadmapLine, of shown: [Matter], everyStop: Bool) -> [RoadmapStation] {
         MatterCategory.allCases.flatMap { category in
             let theirs = shown.filter { $0.category == category }
             return Roadmap.stops(for: category)
-                .filter { Roadmap.line(of: $0, in: category) == kind }
+                .filter { $0.line == kind }
                 .map { stop in
                     RoadmapStation(
-                        id: "\(category.rawValue)/\(stop.id)", stop: stop,
+                        id: "\(category.rawValue)/\(stop.id)", stop: stop, category: category,
                         entries: entries(theirs.filter { Roadmap.current(of: $0) == stop }), isPassed: false)
                 }
-                .filter { !$0.entries.isEmpty }
+                .filter { everyStop || !$0.entries.isEmpty }
         }
     }
 

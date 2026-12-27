@@ -74,7 +74,7 @@ public enum DemoPractice {
             ("priya-1040", "priya", .returnPreparation, "Form 1040 with Schedule C", [2026], "2027-02-03", "review"),
             ("bakery-1120", "bakery", .returnPreparation, "Form 1120-S", [2026], "2027-01-20", "signature"),
             ("rentals-1065", "rentals", .returnPreparation, "Form 1065", [2026], "2027-01-25", "preparing"),
-            ("noah-1040", "noah", .returnPreparation, "Form 1040", [2026], "2027-02-02", "filed"),
+            ("noah-1040", "noah", .returnPreparation, "Form 1040", [2026], "2027-02-02", "processing"),
             ("grace-cdp", "grace", .cdp, "Lien hearing", [2021, 2022], "2026-11-16", "preparing"),
             ("tomas-ia", "tomas", .collection, "Installment agreement", [2020, 2021, 2022], "2026-12-07", "submitted"),
             ("elena-court", "elena", .taxCourt, "Deficiency case", [2022], "2026-09-14", "appeals"),
@@ -89,7 +89,8 @@ public enum DemoPractice {
                     taxCourtDetails: category == .taxCourt ? TaxCourtDetails(docketNumber: "00000-26") : nil))
             // The history shows how each matter got to where it is.
             let stops = Roadmap.stops(for: category)
-            let passed = stops.prefix { $0.id != stop }.dropFirst() + stops.filter { $0.id == stop }
+            let way = stops.first { $0.id == stop }.map { Roadmap.shortestWay(from: stops[0], to: $0, in: category) } ?? []
+            let passed = way.dropFirst()
             for (index, next) in passed.enumerated() {
                 let day = index < 9 ? "0\(index + 1)" : "\(index + 1)"
                 records.move(

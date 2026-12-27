@@ -99,6 +99,8 @@ public struct Matter: Codable, Sendable, Equatable, Identifiable {
     public var taxCourtDetails: TaxCourtDetails?
     /// The id of a `RoadmapStop`. Nil means the first stop.
     public var roadmapStop: String?
+    /// The ids of the stops behind it, oldest first.
+    public var roadmapPassed: [String]?
     /// What the practitioner answered in the form guide, by the id of the rule.
     public var formAnswers: [String: Bool]?
     /// How far each form is, by its id. A form that is not here is needed or begun.
@@ -121,6 +123,7 @@ public struct Matter: Codable, Sendable, Equatable, Identifiable {
         notes: String? = nil,
         taxCourtDetails: TaxCourtDetails? = nil,
         roadmapStop: String? = nil,
+        roadmapPassed: [String]? = nil,
         formAnswers: [String: Bool]? = nil,
         formStates: [String: FormState]? = nil,
         isJoint: Bool? = nil
@@ -146,6 +149,7 @@ public struct Matter: Codable, Sendable, Equatable, Identifiable {
         self.notes = notes
         self.taxCourtDetails = taxCourtDetails
         self.roadmapStop = roadmapStop
+        self.roadmapPassed = roadmapPassed
         self.formAnswers = formAnswers
         self.formStates = formStates
         self.isJoint = isJoint

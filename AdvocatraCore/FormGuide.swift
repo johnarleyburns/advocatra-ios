@@ -111,8 +111,7 @@ extension PracticeRecords {
         guard let matter = matter(matterId), matter.status != .closed, let client = taxpayer(matter.taxpayerId) else {
             return FormGuide(needs: [], questions: [], anytime: [], unanswered: 0, open: 0)
         }
-        let stops = Roadmap.stops(for: matter.category).map(\.id)
-        let here = Roadmap.progress(of: matter).index
+        let here = Roadmap.current(of: matter).id
         let answers = matter.formAnswers ?? [:]
         let drafts = forms(matterId: matterId)
         let rules = FormGuide.rules.filter {
@@ -133,7 +132,7 @@ extension PracticeRecords {
                 papers = matter.category == .returnPreparation || onFile ? [] : rule.ifYes
             } else {
                 // Who moves on without having begun it here has made it elsewhere.
-                let isHere = rule.stops.contains(stops[here])
+                let isHere = rule.stops.contains(here)
                 papers = rule.ifYes.filter { paper in isHere || drafts.contains { $0.form == paper.id } }
             }
             for paper in papers where !needs.contains(where: { $0.id == paper.id }) {
@@ -146,7 +145,7 @@ extension PracticeRecords {
             }
         }
         let asked = rules.filter { $0.question != nil }
-        let questions = asked.filter { $0.category != nil && $0.stops.contains(stops[here]) }
+        let questions = asked.filter { $0.category != nil && $0.stops.contains(here) }
         return FormGuide(
             needs: needs, questions: questions, anytime: asked.filter { $0.category == nil },
             unanswered: questions.count { answers[$0.id] == nil }, open: needs.count { $0.state.isOpen })
