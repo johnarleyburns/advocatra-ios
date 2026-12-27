@@ -1,0 +1,20 @@
+{"id": "f4868", "revision": "2026", "pages": 4, "sha256": "e04fba59dd856bb8d430567053836f5c1d290749f7bc68d3e9e8848d660568b5", "fields": [
+{"id":"Page1.VoucherHeader.f1_1","label":"For calendar year 2026, or other tax year beginning. Month and day","kind":"text","boxes":[[0,295.2,169.0,43.2,11.0]]},
+{"id":"Page1.VoucherHeader.f1_2","label":", 2026, and ending. Month and day","kind":"text","boxes":[[0,403.2,169.0,43.2,11.0]]},
+{"id":"Page1.VoucherHeader.f1_3","label":", 20. 2 digit year","kind":"text","boxes":[[0,460.8,169.0,21.6,11.0]],"max":2},
+{"id":"Page1.PartI_ReadOrder.f1_4","label":"Part I. Identification. 1. Your name(s) (see instructions)","kind":"text","boxes":[[0,36.0,120.5,265.4,25.5]],"lines":true,"fill":"name"},
+{"id":"Page1.PartI_ReadOrder.f1_5","label":"1. Address (see instructions)","kind":"text","boxes":[[0,36.0,84.5,265.4,25.5]],"lines":true,"fill":"street"},
+{"id":"Page1.PartI_ReadOrder.f1_6","label":"1. City, town, or post office","kind":"text","boxes":[[0,36.0,60.5,164.6,13.5]],"fill":"city"},
+{"id":"Page1.PartI_ReadOrder.f1_7","label":"1. State","kind":"text","boxes":[[0,202.6,60.5,34.0,13.5]],"max":2,"comb":true,"fill":"state"},
+{"id":"Page1.PartI_ReadOrder.f1_8","label":"1. ZIP code","kind":"text","boxes":[[0,238.6,60.5,62.8,13.5]],"max":10,"fill":"zip"},
+{"id":"Page1.PartI_ReadOrder.f1_9","label":"2. Your social security number","kind":"text","boxes":[[0,36.0,36.5,128.6,13.5]],"max":11,"fill":"ssn"},
+{"id":"Page1.PartI_ReadOrder.f1_10","label":"3. Spouse's social security number","kind":"text","boxes":[[0,166.6,36.5,134.8,13.5]],"max":11},
+{"id":"Page1.f1_11","label":"Part II. Individual Income Tax. 4. Estimate of total tax liability for 2026. $","kind":"text","boxes":[[0,496.8,144.0,79.2,12.0]],"right":true},
+{"id":"Page1.f1_12","label":"5. Total 2026 payments","kind":"text","boxes":[[0,496.8,132.0,79.2,11.0]],"right":true},
+{"id":"Page1.f1_13","label":"6. Balance due. Subtract line 5 from line 4. If zero or less, enter 0","kind":"text","boxes":[[0,496.8,108.0,79.2,12.0]],"right":true},
+{"id":"Page1.f1_14","label":"7. Amount you're paying (see instructions)","kind":"text","boxes":[[0,496.8,96.0,79.2,11.0]],"right":true},
+{"id":"Page1.c1_1","label":"8. Check here if you’re \"out of the country\" and a U.S. citizen or resident. See instructions","kind":"check","boxes":[[0,565.0,76.0,8.0,8.0]]},
+{"id":"Page1.c1_2","label":"9. Check here if you file Form 1040-NR and didn't receive wages as an employee subject to U.S. income tax withholding","kind":"check","boxes":[[0,565.0,52.0,8.0,8.0]]},
+{"id":"Page1.c1_3","label":"10. Check here if you were affected by a state or federally declared disaster","kind":"check","boxes":[[0,565.0,38.5,8.0,8.0]]},
+{"id":"Page3.Col4.f3_1","label":"How To Make a Payment. Electronic Payments. Confirmation number. You’ll receive a confirmation number when you pay online or by phone. Enter the confirmation number below and keep it for your records. Enter confirmation number here:","kind":"text","boxes":[[2,441.8,222.0,134.2,12.0]]}
+]}

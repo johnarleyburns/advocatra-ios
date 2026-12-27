@@ -1,0 +1,13 @@
+{"id": "f8332", "revision": "December 2025", "pages": 2, "sha256": "527e99ce5812bfcb61cde80dcac3858f7dde5cfcbd74f894f6deb1a7472089f7", "fields": [
+{"id":"Page1.f1_1","label":"Name of noncustodial parent","kind":"text","boxes":[[0,36.0,684.0,323.2,12.0]]},
+{"id":"Page1.f1_2","label":"Noncustodial parent's social security number. (SSN)","kind":"text","boxes":[[0,475.2,684.0,100.8,12.0]],"max":11},
+{"id":"Page1.f1_3","label":"Part I. Release of Claim to Exemption for Current Year. I agree not to claim an exemption for. Name of child","kind":"text","boxes":[[0,187.2,624.0,388.8,12.0]]},
+{"id":"Page1.f1_4","label":"for the tax year 20. 2 digit year","kind":"text","boxes":[[0,115.2,600.0,21.6,12.0]],"max":2},
+{"id":"Page1.f1_5","label":"Custodial parent’s SSN","kind":"text","boxes":[[0,352.8,576.0,115.2,12.0]],"max":11},
+{"id":"Page1.f1_6","label":"Part II. Release of Claim to Exemption for Future Years (If completed, see Noncustodial Parent on page 2.) I agree not to claim an exemption for. Name of child","kind":"text","boxes":[[0,187.2,516.0,388.8,12.0]]},
+{"id":"Page1.f1_7","label":"for the tax year(s). (Specify. See instructions.)","kind":"text","boxes":[[0,108.0,492.0,187.2,12.0]]},
+{"id":"Page1.f1_8","label":"Custodial parent’s SSN","kind":"text","boxes":[[0,352.8,468.0,115.2,12.0]],"max":11},
+{"id":"Page1.f1_9","label":"Part III. Revocation of Release of Claim to Exemption for Future Year(s). I revoke the release of claim to an exemption for. Name of child","kind":"text","boxes":[[0,237.6,420.0,338.4,12.0]]},
+{"id":"Page1.f1_10","label":"for the tax year(s). (Specify. See instructions.)","kind":"text","boxes":[[0,108.0,396.0,187.2,12.0]]},
+{"id":"Page1.f1_11","label":"Custodial parent’s SSN","kind":"text","boxes":[[0,352.8,372.0,115.2,12.0]],"max":11}
+]}

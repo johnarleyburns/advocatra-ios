@@ -1,0 +1,11 @@
+{"id": "f13844", "revision": "February 2026", "pages": 2, "sha256": "075091c8d889341fe20230a2349791f25b05b94941a6640ad3f6f156e33467f8", "fields": [
+{"id":"page1.list.item1.CheckBox1","label":"1. If you are unable to make electronic payments through a debit instrument by entering into a direct debit installment agreement (DDIA) please check this box: I am unable to make electronic payments through a debit instrument by entering into a DDIA. Note: Not checking this box indicates that you are able but choosing not to make electronic payments through a debit instrument. The reduced user fee will not be reimbursed upon completion of your installment agreement","kind":"check","boxes":[[0,68.4,421.6,10.0,10.0]]},
+{"id":"page1.list.item2.familyUnit","label":"2. Family Unit Size. Enter the total number of dependents (including yourself and your spouse) claimed on your most recent income tax return","kind":"text","boxes":[[0,147.6,359.9,39.6,12.2]]},
+{"id":"page1.list.item3.totalIncome","label":"3. Adjusted Gross Income. Enter the amount of adjusted gross income from the most recent year for which such information is available. (Form 1040 and Form 1040-SR, Line 11a)","kind":"text","boxes":[[0,183.6,327.5,61.2,12.2]]},
+{"id":"page2.yourName","label":"Your name (Last, First, Middle Initial) (print)","kind":"text","boxes":[[1,36.2,529.2,266.4,19.4]],"fill":"lastFirst"},
+{"id":"page2.yourSSNTIN","label":"Social Security Number (SSN) or Taxpayer Identification Number (TIN)","kind":"text","boxes":[[1,309.6,529.2,266.4,19.4]],"fill":"ssn"},
+{"id":"page2.spouseName","label":"Spouse's name (Last, First, Middle Initial) (print)","kind":"text","boxes":[[1,36.2,496.8,266.4,19.4]]},
+{"id":"page2.spousesSSNTIN","label":"Social Security Number (SSN) or Taxpayer Identification Number (TIN)","kind":"text","boxes":[[1,309.6,496.8,266.4,19.4]]},
+{"id":"page2.yourDate","label":"Date","kind":"text","boxes":[[1,446.4,432.0,129.6,19.4]]},
+{"id":"page2.spouseDate","label":"Date","kind":"text","boxes":[[1,446.4,399.6,129.6,19.4]]}
+]}

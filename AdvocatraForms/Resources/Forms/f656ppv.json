@@ -1,0 +1,10 @@
+{"id": "f656ppv", "revision": "April 2020", "pages": 1, "sha256": "199fc8d5a3ca60d664f7b0c4a83de26c2306fc203cb187ddaac799560cc2524d", "fields": [
+{"id":"page_1.first_name","label":"Your first name and middle initial","kind":"text","boxes":[[0,36.0,532.8,309.6,15.8]],"fill":"first"},
+{"id":"page_1.last_name","label":"Your last name","kind":"text","boxes":[[0,352.8,532.8,223.2,15.8]],"fill":"last"},
+{"id":"page_1.your_address","label":"Your address (number, street, and room or suite no., city, state, ZIP code)","kind":"text","boxes":[[0,36.0,486.0,540.0,33.8]],"lines":true,"fill":"addressLine"},
+{"id":"page_1.ssn","label":"Your Social Security Number (SSN) or Employer Identification Number (EIN)","kind":"text","boxes":[[0,36.0,457.2,309.6,15.8]],"fill":"tin"},
+{"id":"page_1.offer_number","label":"Offer in Compromise Number","kind":"text","boxes":[[0,352.8,457.2,223.2,15.8]]},
+{"id":"page_1.amount.dollars_field","label":"Amount of Your Payment. Dollars","kind":"text","boxes":[[0,52.3,412.7,141.8,14.7]]},
+{"id":"page_1.form_name","label":"If you want your payment to be applied to a specific tax year and a specific tax debt, such as a Trust Fund Recovery Penalty, please tell us the form number or name (i.e., 1040 or Individual Tax Return) (enter form number or name) and tax year/quarter (tax year/ quarter). If you do not designate a preference, we will apply any money you send to the government's best interest","kind":"text","boxes":[[0,233.4,421.9,178.6,10.8]]},
+{"id":"page_1.tax_year","label":"If you want your payment to be applied to a specific tax year and a specific tax debt, such as a Trust Fund Recovery Penalty, please tell us the form number or name (i.e., 1040 or Individual Tax Return) (form number or name) and tax year/quarter (enter tax year/ quarter). If you do not designate a preference, we will apply any money you send to the government's best interest","kind":"text","boxes":[[0,496.8,421.2,69.8,10.8]]}
+]}

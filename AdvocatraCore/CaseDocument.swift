@@ -6,6 +6,7 @@ public enum CaseDocumentType: String, Codable, Sendable, CaseIterable {
     case identification
     case engagementLetter = "engagement-letter"
     case authorization
+    case form
     case incomeRecord = "income-record"
     case taxReturn = "tax-return"
     case notice
@@ -23,6 +24,7 @@ extension CaseDocumentType {
         case .identification: "Identification"
         case .engagementLetter: "Engagement letter"
         case .authorization: "Form 2848 or 8821"
+        case .form: "Other IRS form"
         case .incomeRecord: "W-2, 1099 or other income record"
         case .taxReturn: "Tax return"
         case .notice: "IRS notice or letter"

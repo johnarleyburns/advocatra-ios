@@ -1,0 +1,17 @@
+{"id": "f12661", "revision": "October 2015", "pages": 1, "sha256": "52b95a961fb37035bb7eca59b2e1763b914acfe2cc6d76fbf2952e452ad80d18", "fields": [
+{"id":"page_1.taxpayer_name","label":"Taxpayer name","kind":"text","boxes":[[0,36.0,673.2,540.0,15.8]],"fill":"name"},
+{"id":"page_1.tax_period","label":"Tax period","kind":"text","boxes":[[0,36.0,644.4,266.4,15.8]],"fill":"years"},
+{"id":"page_1.social_security","label":"Social security number","kind":"text","boxes":[[0,309.6,644.4,266.4,15.8]],"max":11,"fill":"tin"},
+{"id":"page_1.disputed_issue_1","label":"1. Disputed issue or adjustment","kind":"text","boxes":[[0,36.0,514.8,540.0,55.4]],"lines":true},
+{"id":"page_1.reason_why_1","label":"1. Reason why you disagree with the audit results","kind":"text","boxes":[[0,36.0,446.4,540.0,55.4]],"lines":true},
+{"id":"page_1.amount_claimed_1","label":"1. Amount claimed on original return","kind":"text","boxes":[[0,36.0,417.6,266.4,15.8]]},
+{"id":"page_1.amounts_allowed_1","label":"1. Amounts allowed on Audit report","kind":"text","boxes":[[0,309.6,417.6,266.4,15.8]]},
+{"id":"page_1.disputed_issue_2","label":"2. Disputed issue or adjustment","kind":"text","boxes":[[0,36.0,349.2,540.0,55.4]],"lines":true},
+{"id":"page_1.reason_why_2","label":"2. Reason why you disagree with the audit results","kind":"text","boxes":[[0,36.0,280.8,540.0,55.4]],"lines":true},
+{"id":"page_1.amount_claimed_2","label":"2. Amount claimed on original return","kind":"text","boxes":[[0,36.0,252.0,266.4,15.8]]},
+{"id":"page_1.amounts_allowed_2","label":"2. Amounts allowed on Audit report","kind":"text","boxes":[[0,309.6,252.0,266.4,15.8]]},
+{"id":"page_1.disputed_issue_3","label":"3. Disputed issue or adjustment","kind":"text","boxes":[[0,36.0,183.6,540.0,55.4]],"lines":true},
+{"id":"page_1.reason_why_3","label":"3. Reason why you disagree with the audit results","kind":"text","boxes":[[0,36.0,100.8,540.0,69.8]],"lines":true},
+{"id":"page_1.amount_claimed_3","label":"3. Amount claimed on original return","kind":"text","boxes":[[0,36.0,72.0,266.4,15.8]]},
+{"id":"page_1.amounts_allowed_3","label":"3. Amounts allowed on Audit report","kind":"text","boxes":[[0,309.6,72.0,266.4,15.8]]}
+]}

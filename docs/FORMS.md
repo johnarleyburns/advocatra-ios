@@ -17,11 +17,11 @@ Forms 2848 and 8821 were placed by hand, box by box. That does not scale: Form 4
 It is not needed either. All 46 PDFs carry the position of every field, and a spoken label for them, either
 on the field or in the form's embedded template. So:
 
-- [ ] F1 **Read any fillable PDF.** Fields, positions, limits and check boxes from the blank itself. A build
+- [x] F1 **Read any fillable PDF.** Fields, positions, limits and check boxes from the blank itself. A build
   script writes the labels into a small file for each form, and a person corrects them.
-- [ ] F2 **One screen for all forms.** Questions grouped by the form's own parts, with the page beside them.
+- [x] F2 **One screen for all forms.** Questions grouped by the form's own parts, with the page beside them.
   Known facts are filled in: client, practice, matter, years. Everything can be changed.
-- [ ] F3 **Drafts.** Saved encrypted in the vault and in the backup, with a round-trip test. A finished form is
+- [x] F3 **Drafts.** Saved encrypted in the vault and in the backup, with a round-trip test. A finished form is
   flattened and filed with the client's documents.
 - [ ] F4 **Client facts that forms ask for** and the app lacks: spouse, date of birth, separate first and last
   names, address in parts. All optional, so old vaults open.
@@ -38,7 +38,10 @@ Forms 2848 and 8821 keep their own screens.
 
 ## 2. The forms
 
-Each set is one or more PRs. "Fields" is the number of boxes to fill or tick, a guide to the work.
+**All 46 were built in at once on 2026-12-26**, because the engine reads each form's own fields. What is left for
+each set is to use it and correct it. To add or renew a blank: `scripts/forms/build.py`.
+
+"Fields" is the number of boxes to fill or tick, a guide to the work.
 
 ### Set 1: collection and advocacy
 
@@ -157,8 +160,8 @@ The 8879 needs more care: e-signing it remotely has identity rules of its own. H
 
 ## 6. Order and dates
 
-1. Until January 5: only the rehearsal and fixes. Work goes on in branches, and nothing that changes the app is
-   merged before the client is onboarded.
+1. The owner asked on 2026-12-26 to merge as the work passes, so that he can test it. The rehearsal of backup and
+   restore before January 5 is done on the newest build.
 2. January: the engine (F1 to F4), then the guide (F7 to F9), once the owner has reviewed its rules. The guide is
    useful at once: it also names forms that are not built in yet, to be filled elsewhere.
 3. Then set 1 and the Texas power of attorney.

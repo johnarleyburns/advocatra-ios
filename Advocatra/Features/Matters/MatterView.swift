@@ -28,6 +28,7 @@ struct MatterView: View {
                 summary(matter)
                 tasks
                 roadmap(matter)
+                FormsSection(model: model, matter: matter)
                 ContactLogSection(model: model, matterId: matterId)
                 DocumentsSection(model: model, clientId: matter.taxpayerId, matterId: matterId)
                 history

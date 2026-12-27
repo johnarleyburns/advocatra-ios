@@ -116,11 +116,13 @@ extension VaultRecords {
         correspondence.removeAll { $0.matterId == id }
         activity.removeAll { $0.matterId == id }
         for index in documents.indices where documents[index].matterId == id { documents[index].matterId = nil }
+        for index in forms.indices where forms[index].matterId == id { forms[index].matterId = nil }
     }
 
     public mutating func deleteClient(_ id: String) {
         for matter in matters(taxpayerId: id) { deleteMatter(matter.id) }
         documents.removeAll { $0.taxpayerId == id }
+        forms.removeAll { $0.taxpayerId == id }
         let invoices = Set(billing.invoices.filter { $0.taxpayerId == id }.map(\.id))
         let engagements = Set(billing.engagements.filter { $0.taxpayerId == id }.map(\.id))
         billing.payments.removeAll { invoices.contains($0.invoiceId) }

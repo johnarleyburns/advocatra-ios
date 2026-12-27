@@ -58,6 +58,7 @@ public struct VaultRecords: Codable, Sendable, Equatable {
     public var activity: [ActivityLogEntry]
     public var billing: VaultBilling
     public var practice: PracticeProfile
+    public var forms: [FormDraft]
 
     public static let empty = VaultRecords()
 
@@ -69,7 +70,8 @@ public struct VaultRecords: Codable, Sendable, Equatable {
         tasks: [CaseTask] = [],
         activity: [ActivityLogEntry] = [],
         billing: VaultBilling = .empty,
-        practice: PracticeProfile = .empty
+        practice: PracticeProfile = .empty,
+        forms: [FormDraft] = []
     ) {
         self.taxpayers = taxpayers
         self.matters = matters
@@ -79,10 +81,11 @@ public struct VaultRecords: Codable, Sendable, Equatable {
         self.activity = activity
         self.billing = billing
         self.practice = practice
+        self.forms = forms
     }
 
     private enum CodingKeys: String, CodingKey {
-        case taxpayers, matters, documents, correspondence, tasks, activity, billing, practice
+        case taxpayers, matters, documents, correspondence, tasks, activity, billing, practice, forms
     }
 
     public init(from decoder: Decoder) throws {
@@ -95,5 +98,6 @@ public struct VaultRecords: Codable, Sendable, Equatable {
         activity = try container.decodeIfPresent([ActivityLogEntry].self, forKey: .activity) ?? []
         billing = try container.decodeIfPresent(VaultBilling.self, forKey: .billing) ?? .empty
         practice = try container.decodeIfPresent(PracticeProfile.self, forKey: .practice) ?? .empty
+        forms = try container.decodeIfPresent([FormDraft].self, forKey: .forms) ?? []
     }
 }
