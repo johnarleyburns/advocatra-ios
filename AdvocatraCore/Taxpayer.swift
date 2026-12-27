@@ -50,6 +50,8 @@ public struct Taxpayer: Codable, Sendable, Equatable, Identifiable {
     /// Of a person only.
     public var birthDate: String?
     public var spouse: Spouse?
+    /// Of the `ClientSource` that sent them.
+    public var sourceId: String?
 
     public init(
         id: String,
@@ -63,7 +65,8 @@ public struct Taxpayer: Codable, Sendable, Equatable, Identifiable {
         representationAuthorization: RepresentationAuthorization? = nil,
         notes: String? = nil,
         birthDate: String? = nil,
-        spouse: Spouse? = nil
+        spouse: Spouse? = nil,
+        sourceId: String? = nil
     ) throws {
         guard !name.isEmpty else {
             throw CaseValidationError.invalidField("name", "must not be empty")
@@ -80,6 +83,7 @@ public struct Taxpayer: Codable, Sendable, Equatable, Identifiable {
         self.notes = notes
         self.birthDate = birthDate
         self.spouse = spouse
+        self.sourceId = sourceId
     }
 }
 

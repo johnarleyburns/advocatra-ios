@@ -14,6 +14,16 @@ Decided by the owner on 2026-12-25:
 - Some clients are **pro bono**, others pay **by the hour** or a **fixed fee** for a set of services from a
   catalog. He prefers cash, Zelle and the like to cards.
 
+Decided by the owner on 2026-12-26, after trying it on his phone:
+
+- The roadmap shows from the first client on, a matter can start at the stop where it already stands, and
+  each client has a **source** from a list he manages.
+- A **? button** on the main screens says what to do next there.
+- **Backups by themselves, of everything, kept for 7 years**, with a reminder.
+- **An assistant for matters**, as in Saldima: his own key, off until he connects one.
+- The app stays on the **iPad** and should use its space.
+- Encryption is described as what it is: Apple's own.
+
 "Prepares forms" is read as: practice and representation forms, one official IRS PDF at a time, with
 nothing calculated. A Form 1040 with computed tax is not in this plan.
 
@@ -44,9 +54,12 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
   [`STATE-FORMS.md`](STATE-FORMS.md).
 - [ ] 2.4 Billing, next steps: client retainers, the bank's own Zelle QR picture on invoices, a
   statement of account.
-- [ ] 2.5 Automatic backups into a chosen folder, as in Saldima.
-- [x] 2.6 Demo practice, App Store screenshots and text, and the website. See `marketing/README.md`.
-- [ ] 2.7 App Store release: publish the listing, choose a price, a final icon, and submit.
+- [x] 2.5 First steps: roadmap from the first client on, starting stop, tax years, client sources, ? help.
+- [ ] 2.6 Backups by themselves into a chosen folder, kept for 7 years, with a reminder.
+- [ ] 2.7 iPad: clients beside their matters, and entries beside the form.
+- [ ] 2.8 Assistant for matters with the owner's own key.
+- [x] 2.9 Demo practice, App Store screenshots and text, and the website. See `marketing/README.md`.
+- [ ] 2.10 App Store release: publish the listing, choose a price, a final icon, and submit.
 
 ## Owner's items
 

@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+/// The screen that a person asks about.
+public enum HelpTopic: Sendable, Equatable {
+    case home
+    case client(String)
+    case matter(String)
+    case roadmap
+    case form
+    case settings
+}
+
+public struct HelpEntry: Sendable, Equatable, Identifiable {
+    public let question: String
+    public let answer: String
+    public var id: String { question }
+
+    init(_ question: String, _ answer: String) {
+        self.question = question
+        self.answer = answer
+    }
+}
+
+/// What the ? button shows: the next step for what is on the screen, then how things are done.
+public enum Help {
+    public static func next(for topic: HelpTopic, in records: VaultRecords) -> String? {
+        switch topic {
+        case .home:
+            if records.taxpayers.isEmpty { return "Add your first client with + at the top right." }
+            if let client = records.taxpayers.first(where: { records.matters(taxpayerId: $0.id).isEmpty }) {
+                return "\(client.name) is not on the roadmap yet. Open the client and add a matter."
+            }
+            return records.openTasks().first.map { "Next is \"\($0.title)\". Tap it to open its matter." }
+        case let .client(id):
+            guard let client = records.taxpayer(id) else { return nil }
+            if records.matters(taxpayerId: id).isEmpty {
+                return "Tap New Matter. Say what you help \(client.name) with, for which tax years, and where it stands now."
+            }
+            return Onboarding.steps(for: id, in: records).first { !$0.isDone }.map { "Still missing: \($0.kind.rawValue.lowercased())." }
+        case let .matter(id):
+            guard let matter = records.matter(id), matter.status != .closed else { return nil }
+            let guide = records.formGuide(matterId: id)
+            let here = "This matter stands at \"\(Roadmap.current(of: matter).title)\"."
+            if let need = guide.needs.first(where: { $0.state == .needed }) { return "\(here) \(need.paper.name) is needed next." }
+            if guide.unanswered > 0 { return "\(here) Answer the questions under Forms to see which ones it needs." }
+            return "\(here) When that changes, tap its new stop under Roadmap."
+        case .roadmap, .form, .settings:
+            return nil
+        }
+    }
+
+    public static func entries(for topic: HelpTopic) -> [HelpEntry] {
+        switch topic {
+        case .home:
+            [
+                .init(
+                    "Where is the roadmap?",
+                    "Under Roadmap at the top of this screen, for all clients at once. Each client's own is on the client's page. "
+                        + "A client appears on it once you add a matter."),
+                .init("What is a matter?", "One job for a client: a return, an audit, a balance the IRS collects. A client can have several."),
+                .init("How do I find a client?", "Use the search field. Type a name, a kind of matter, or the source that sent them."),
+                .init("What comes under Next?", "Your deadlines and tasks from every matter, the soonest first."),
+            ]
+        case .client:
+            [
+                .init(
+                    "How do I enter tax years?",
+                    "On the matter. Tap New Matter and type them under Tax years, such as 2023, 2021-2023 or 2019, 2022."),
+                .init(
+                    "One matter or several?",
+                    "One for all years that move together, such as one collection case for 2019 to 2022. "
+                        + "One for each when they stand in different places, such as an audit of 2023 and a new return."),
+                .init(
+                    "They are in collection already. How do I say so?",
+                    "Add a matter of the kind Collection, then choose the stop under Where it is now, such as Notice of federal tax lien."),
+                .init("How do I note who sent them?", "Tap Edit and choose a source. Your list of sources is in Settings."),
+                .init("How do I get their signature?", "Under Letters and forms: the engagement letter and Form 2848 are signed on this phone."),
+            ]
+        case .matter:
+            [
+                .init("How do I move it along?", "Under Roadmap, tap the stop where it is now. Going back is fine too."),
+                .init("How do I change the tax years?", "Tap Edit at the top."),
+                .init("Which forms do I need?", "Answer the questions under Forms. Each yes adds the form, with the reason."),
+                .init("How do I note a call to the IRS?", "Under Calls and letters, tap Log a Call or Letter. The activity report is made from these."),
+                .init("How do I set a deadline?", "Add it under Deadlines and tasks, with the date from the letter. Advocatra does not work out dates."),
+            ]
+        case .roadmap:
+            [
+                .init("What am I looking at?", "Every open matter at its stop. A color is a kind of matter. Tap one to open it."),
+                .init("What do You, Client and IRS do?", "They show only the matters that wait for that person."),
+                .init("A client is missing.", "Clients without an open matter are listed at the end. Open the client and add a matter."),
+            ]
+        case .form:
+            [
+                .init("What is filled in already?", "Names, numbers, addresses and years from the client, the matter and your details. Check them, and change what is wrong."),
+                .init("Does it add up my numbers?", "No. Type every total yourself."),
+                .init("How do I finish it?", "Tap Form to see the page. Share or print it, or save it to the client's documents. Sign on paper."),
+                .init("How do both spouses get on it?", "Add the spouse to the client and mark the matter as joint, before you start the form."),
+            ]
+        case .settings:
+            [
+                .init("What should I set up first?", "Your Details: your name, CAF number and address go on letters and forms."),
+                .init("What if I lose this phone?", "A backup and your passphrase or recovery code bring everything back on a new one. Without a backup it is gone."),
+                .init("Who can read my clients' data?", "Only someone with your passphrase, your recovery code, or this phone unlocked by you."),
+            ]
+        }
+    }
+}

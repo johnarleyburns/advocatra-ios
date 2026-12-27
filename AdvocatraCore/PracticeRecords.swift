@@ -15,6 +15,7 @@ extension VaultRecords {
             .filter { client in
                 wanted.isEmpty || client.name.lowercased().contains(wanted)
                     || matters(taxpayerId: client.id).contains { $0.matterType.lowercased().contains(wanted) }
+                    || source(of: client.id)?.name.lowercased().contains(wanted) == true
             }
             .sorted { ($0.name.lowercased(), $0.id) < ($1.name.lowercased(), $1.id) }
     }

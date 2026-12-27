@@ -17,6 +17,7 @@ struct SettingsView: View {
                     NavigationLink("Your Details") { PracticeForm(model: model) }
                     NavigationLink("Engagement Letter Text") { LetterTemplateForm(model: model) }
                     NavigationLink("Services and Fees") { ServicesView(model: model) }
+                    NavigationLink("Client Sources") { ClientSourcesView(model: model) }
                     NavigationLink("Export for Saldima") { LedgerExportView(model: model) }
                 }
                 RemindersSection(model: model)
@@ -47,6 +48,7 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarLeading) { HelpButton(model: model, topic: .settings) } }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .fileExporter(
                 isPresented: $exporting, document: backup, contentType: .data,

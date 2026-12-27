@@ -9,6 +9,8 @@ struct MatterForm: View {
     @State private var category: MatterCategory
     @State private var title: String
     @State private var years: String
+    /// Only asked for a new matter. Later it is moved on the matter itself.
+    @State private var stop: String?
     @State private var docket: String
     @State private var notes: String
     @State private var joint: Bool
@@ -20,6 +22,7 @@ struct MatterForm: View {
         self.clientId = clientId
         self.matter = matter
         _category = State(initialValue: matter?.category ?? .returnPreparation)
+        _stop = State(initialValue: Roadmap.stops(for: matter?.category ?? .returnPreparation)[0].id)
         _title = State(initialValue: matter?.matterType ?? "")
         _years = State(initialValue: TaxYears.text(matter?.taxYears ?? []))
         _docket = State(initialValue: matter?.taxCourtDetails?.docketNumber ?? "")
@@ -35,10 +38,8 @@ struct MatterForm: View {
                         ForEach(MatterCategory.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                     TextField(
-                        category == .returnPreparation ? "Return, such as Form 1040" : "Title, such as Office audit",
+                        category == .returnPreparation ? "Return, such as Form 1040" : "Name, such as Office audit",
                         text: $title)
-                    TextField("Tax years, such as 2021-2023", text: $years)
-                        .keyboardType(.numbersAndPunctuation)
                     if category == .taxCourt { TextField("Docket number", text: $docket) }
                     if let spouse { Toggle("Joint with \(spouse.name)", isOn: $joint) }
                 } footer: {
@@ -48,18 +49,43 @@ struct MatterForm: View {
                         Text("New forms for a joint matter name both spouses. Forms already begun do not change.")
                     }
                 }
+                Section {
+                    TextField("Such as 2023, or 2019, 2021-2023", text: $years)
+                        .keyboardType(.numbersAndPunctuation)
+                        .accessibilityLabel("Tax years")
+                } header: {
+                    Text("Tax years")
+                } footer: {
+                    Text(
+                        TaxYears.parse(years) == nil
+                            ? "Write the years like 2023 or 2021-2023."
+                            : "Every year that moves together. Add another matter for years that stand somewhere else.")
+                }
+                if matter == nil {
+                    Section {
+                        Picker("Where it is now", selection: $stop) {
+                            ForEach(Roadmap.stops(for: category)) { Text($0.title).tag(String?.some($0.id)) }
+                        }
+                        .pickerStyle(.navigationLink)
+                    } header: {
+                        Text("Roadmap")
+                    } footer: {
+                        Text("The stop on the roadmap where this case stands today.")
+                    }
+                }
                 Section("Notes") {
                     TextField("Notes", text: $notes, axis: .vertical).lineLimit(3...10)
                 }
                 if let problem { Text(problem).foregroundStyle(.red) }
             }
+            .onChange(of: category) { stop = Roadmap.stops(for: category)[0].id }
             .navigationTitle(matter == nil ? "New Matter" : "Edit Matter")
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(!title.isEmpty)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save).disabled(title.trimmed.isEmpty)
+                    Button("Save", action: save).disabled(TaxYears.parse(years) == nil)
                 }
             }
         }
@@ -80,14 +106,20 @@ struct MatterForm: View {
             court?.docketNumber = docket.trimmed.nilIfEmpty
         }
         let saved = model.save { records in
+            guard let matter else {
+                return try records.open(
+                    NewMatter(category: category, title: title, years: years, stop: stop), id: model.newId(),
+                    clientId: clientId, on: model.today, entryId: model.newId(), at: model.timestamp,
+                    docket: docket.trimmed.nilIfEmpty, notes: notes.trimmed.nilIfEmpty, isJoint: joint)
+            }
             records.save(
                 try Matter(
-                    id: matter?.id ?? model.newId(), taxpayerId: clientId, category: category,
-                    matterType: title.trimmed, status: matter?.status ?? .open, taxYears: taxYears,
-                    openedDate: matter?.openedDate ?? model.today, closedDate: matter?.closedDate,
-                    assignedPractitioner: matter?.assignedPractitioner, notes: notes.trimmed.nilIfEmpty,
-                    taxCourtDetails: court, roadmapStop: matter?.roadmapStop,
-                    formAnswers: matter?.formAnswers, formStates: matter?.formStates,
+                    id: matter.id, taxpayerId: clientId, category: category,
+                    matterType: title.trimmed.nilIfEmpty ?? category.title, status: matter.status, taxYears: taxYears,
+                    openedDate: matter.openedDate, closedDate: matter.closedDate,
+                    assignedPractitioner: matter.assignedPractitioner, notes: notes.trimmed.nilIfEmpty,
+                    taxCourtDetails: court, roadmapStop: matter.roadmapStop,
+                    formAnswers: matter.formAnswers, formStates: matter.formStates,
                     isJoint: joint ? true : nil))
         }
         if saved {

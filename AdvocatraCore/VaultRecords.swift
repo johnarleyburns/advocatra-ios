@@ -59,6 +59,8 @@ public struct VaultRecords: Codable, Sendable, Equatable {
     public var billing: VaultBilling
     public var practice: PracticeProfile
     public var forms: [FormDraft]
+    /// Nil until the practitioner changes the list. Read it through `clientSources`.
+    public var sources: [ClientSource]?
 
     public static let empty = VaultRecords()
 
@@ -71,7 +73,8 @@ public struct VaultRecords: Codable, Sendable, Equatable {
         activity: [ActivityLogEntry] = [],
         billing: VaultBilling = .empty,
         practice: PracticeProfile = .empty,
-        forms: [FormDraft] = []
+        forms: [FormDraft] = [],
+        sources: [ClientSource]? = nil
     ) {
         self.taxpayers = taxpayers
         self.matters = matters
@@ -82,10 +85,11 @@ public struct VaultRecords: Codable, Sendable, Equatable {
         self.billing = billing
         self.practice = practice
         self.forms = forms
+        self.sources = sources
     }
 
     private enum CodingKeys: String, CodingKey {
-        case taxpayers, matters, documents, correspondence, tasks, activity, billing, practice, forms
+        case taxpayers, matters, documents, correspondence, tasks, activity, billing, practice, forms, sources
     }
 
     public init(from decoder: Decoder) throws {
@@ -99,5 +103,6 @@ public struct VaultRecords: Codable, Sendable, Equatable {
         billing = try container.decodeIfPresent(VaultBilling.self, forKey: .billing) ?? .empty
         practice = try container.decodeIfPresent(PracticeProfile.self, forKey: .practice) ?? .empty
         forms = try container.decodeIfPresent([FormDraft].self, forKey: .forms) ?? []
+        sources = try container.decodeIfPresent([ClientSource].self, forKey: .sources)
     }
 }

@@ -26,13 +26,7 @@ struct HomeView: View {
                             Text("This phone holds the only copy until you save a backup.")
                         }
                     }
-                    if !model.records.matters.isEmpty {
-                        Section("Roadmap") {
-                            NavigationLink { PracticeRoadmapView(model: model) } label: {
-                                RoadmapOverview(board: model.records.roadmapBoard())
-                            }
-                        }
-                    }
+                    roadmap
                     deadlines
                     let owed = model.records.outstandingCents()
                     if owed > 0 {
@@ -68,12 +62,16 @@ struct HomeView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Settings", systemImage: "gearshape") { showingSettings = true }
                 }
+                ToolbarItem(placement: .topBarTrailing) { HelpButton(model: model, topic: .home) }
                 ToolbarItem(placement: .primaryAction) {
                     Button("Add a Client", systemImage: "plus") { addingClient = true }
                 }
             }
             .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
-            .sheet(isPresented: $addingClient) { ClientForm(model: model, client: nil) }
+            .sheet(isPresented: $addingClient) { 
+                // Straight on to the client, where the next step is to add a matter.
+                ClientForm(model: model, client: nil) { path.append(ClientRoute(id: $0)) }
+            }
         }
         .alert(
             "Not saved",
@@ -82,6 +80,24 @@ struct HomeView: View {
             Button("OK") {}
         } message: {
             Text(model.saveError ?? "")
+        }
+    }
+
+    @ViewBuilder private var roadmap: some View {
+        if !model.records.taxpayers.isEmpty {
+            let board = model.records.roadmapBoard()
+            Section {
+                NavigationLink { PracticeRoadmapView(model: model) } label: { RoadmapOverview(board: board) }
+            } header: {
+                Text("Roadmap")
+            } footer: {
+                if !board.withoutMatter.isEmpty {
+                    Text(
+                        board.withoutMatter.count == 1
+                            ? "1 client has no open matter, so they are not on it."
+                            : "\(board.withoutMatter.count) clients have no open matter, so they are not on it.")
+                }
+            }
         }
     }
 
@@ -111,6 +127,9 @@ struct HomeView: View {
                             Text(client.name).font(.headline)
                             ForEach(model.records.matters(taxpayerId: client.id).filter { $0.status != .closed }) {
                                 StandingLabel(matter: $0)
+                            }
+                            if model.records.matters(taxpayerId: client.id).isEmpty {
+                                Text("No matter yet").font(.footnote).foregroundStyle(.secondary)
                             }
                         }
                     }
