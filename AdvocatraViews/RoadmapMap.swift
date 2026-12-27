@@ -26,31 +26,37 @@ public struct RoadmapMap<Row: View>: View {
     private let board: RoadmapBoard
     private let today: String
     private let isOneMatter: Bool
+    private let columns: Int
     private let row: (RoadmapEntry, RoadmapEntryLabel) -> Row
 
     /// `row` wraps each client's label, for example in a link.
     public init(
-        board: RoadmapBoard, today: String, isOneMatter: Bool = false,
+        board: RoadmapBoard, today: String, isOneMatter: Bool = false, columns: Int = 1,
         @ViewBuilder row: @escaping (RoadmapEntry, RoadmapEntryLabel) -> Row
     ) {
         self.board = board
         self.today = today
         self.isOneMatter = isOneMatter
+        self.columns = columns
         self.row = row
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            ForEach(board.lines) { line in
-                VStack(alignment: .leading, spacing: 0) {
-                    header(line)
-                    ForEach(line.stations) { station in
-                        stationRow(station, line, isLast: station.id == line.stations.last?.id)
+        HStack(alignment: .top, spacing: 32) {
+            ForEach(Array(board.columns(columns).enumerated()), id: \.offset) { _, lines in
+                VStack(alignment: .leading, spacing: 20) {
+                    ForEach(lines) { line in
+                        VStack(alignment: .leading, spacing: 0) {
+                            header(line)
+                            ForEach(line.stations) { station in
+                                stationRow(station, line, isLast: station.id == line.stations.last?.id)
+                            }
+                        }
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func header(_ line: RoadmapBoardLine) -> some View {

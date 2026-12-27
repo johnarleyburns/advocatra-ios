@@ -42,6 +42,17 @@ import Testing
         #expect(board.lines.first { $0.kind == .litigation }?.stations.isEmpty == true)
     }
 
+    @Test func aWideScreenGetsTheLinesInColumns() throws {
+        let board = try records().roadmapBoard()
+        #expect(board.columns(1) == [board.lines])
+        for count in 2...3 {
+            let columns = board.columns(count)
+            #expect(columns.count == count && columns.allSatisfy { !$0.isEmpty })
+            #expect(columns.flatMap { $0 } == board.lines, "none is lost and the order stays")
+        }
+        #expect(VaultRecords.empty.roadmapBoard().columns(2).flatMap { $0 }.count == RoadmapLine.allCases.count)
+    }
+
     @Test func theSoonestDeadlineTravelsWithTheClient() throws {
         let exam = try records().roadmapBoard().lines.first { $0.kind == .exam }
         #expect(exam?.stations.first?.entries.first?.nextDue == "2027-01-20")

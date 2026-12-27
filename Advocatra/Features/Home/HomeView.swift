@@ -10,68 +10,28 @@ struct HomeView: View {
     @State private var addingClient = false
     @State private var showingSettings = false
     @State private var path = NavigationPath()
+    @Environment(\.horizontalSizeClass) private var widthClass
+
+    /// Clients on the left, what they lead to on the right.
+    private var isWide: Bool { widthClass == .regular }
 
     var body: some View {
-        NavigationStack(path: $path) {
-            List {
-                if search.isEmpty {
-                    if let reminder = model.backupReminder {
-                        Section {
-                            Button {
-                                showingSettings = true
-                            } label: {
-                                Label(reminder, systemImage: "externaldrive.badge.exclamationmark")
-                            }
-                        } footer: {
-                            Text("This phone holds the only copy until you save a backup.")
-                        }
-                    }
-                    roadmap
-                    deadlines
-                    let owed = model.records.outstandingCents()
-                    if owed > 0 {
-                        NavigationLink { UnpaidView(model: model) } label: {
-                            LabeledContent("Unpaid invoices", value: Cents.text(owed))
-                        }
-                    }
+        // Not a Group: a sheet has to outlive the change from one layout to the other.
+        ZStack {
+            if isWide {
+                NavigationSplitView {
+                    front.navigationSplitViewColumnWidth(min: 300, ideal: 350, max: 420)
+                } detail: {
+                    NavigationStack(path: $path) { destinations(PracticeRoadmapView(model: model)) }
                 }
-                clients
+            } else {
+                NavigationStack(path: $path) { destinations(front) }
             }
-            .overlay {
-                if model.records.taxpayers.isEmpty {
-                    ContentUnavailableView {
-                        Label("No clients yet", systemImage: "person.crop.circle.badge.plus")
-                    } description: {
-                        Text("Add a client, then open a matter for a return or an IRS case.")
-                    } actions: {
-                        Button("Add a Client") { addingClient = true }.buttonStyle(.borderedProminent)
-                    }
-                }
-            }
-            .navigationTitle("Advocatra")
-            .searchable(text: $search, prompt: "Clients and matters")
-            .navigationDestination(for: ClientRoute.self) { ClientView(model: model, clientId: $0.id) }
-            .navigationDestination(for: MatterRoute.self) { MatterView(model: model, matterId: $0.id) }
-            #if DEBUG
-            .demoScreen(model: model, path: $path)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Lock", systemImage: "lock") { model.lock() }
-                }
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Settings", systemImage: "gearshape") { showingSettings = true }
-                }
-                ToolbarItem(placement: .topBarTrailing) { HelpButton(model: model, topic: .home) }
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Add a Client", systemImage: "plus") { addingClient = true }
-                }
-            }
-            .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
-            .sheet(isPresented: $addingClient) { 
-                // Straight on to the client, where the next step is to add a matter.
-                ClientForm(model: model, client: nil) { path.append(ClientRoute(id: $0)) }
-            }
+        }
+        .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
+        .sheet(isPresented: $addingClient) {
+            // Straight on to the client, where the next step is to add a matter.
+            ClientForm(model: model, client: nil) { open(ClientRoute(id: $0)) }
         }
         .alert(
             "Not saved",
@@ -83,11 +43,99 @@ struct HomeView: View {
         }
     }
 
+    private func destinations(_ root: some View) -> some View {
+        root
+            .navigationDestination(for: ClientRoute.self) { ClientView(model: model, clientId: $0.id) }
+            .navigationDestination(for: MatterRoute.self) { MatterView(model: model, matterId: $0.id) }
+            .navigationDestination(for: HomeRoute.self) { route in
+                switch route {
+                case .roadmap: PracticeRoadmapView(model: model)
+                case .tasks: AllTasksView(model: model)
+                case .unpaid: UnpaidView(model: model)
+                }
+            }
+            #if DEBUG
+            .demoScreen(model: model, path: $path)
+            #endif
+    }
+
+    /// From the front page, so beside it nothing is left of what was open before.
+    private func open(_ route: some Hashable) {
+        if isWide {
+            path = NavigationPath()
+            // It is what stands there when nothing else is open.
+            if route as? HomeRoute == .roadmap { return }
+        }
+        path.append(route)
+    }
+
+    /// A row that leads somewhere: a push on a phone, the right side on a wide screen.
+    @ViewBuilder private func link(_ route: some Hashable, @ViewBuilder label: () -> some View) -> some View {
+        if isWide {
+            Button { open(route) } label: { label().frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle()) }
+                .foregroundStyle(.primary)
+        } else {
+            NavigationLink(value: route, label: label)
+        }
+    }
+
+    private var front: some View {
+        List {
+            if search.isEmpty {
+                if let reminder = model.backupReminder {
+                    Section {
+                        Button {
+                            showingSettings = true
+                        } label: {
+                            Label(reminder, systemImage: "externaldrive.badge.exclamationmark")
+                        }
+                    } footer: {
+                        Text("This device holds the only copy of what has changed until there is a backup.")
+                    }
+                }
+                roadmap
+                deadlines
+                let owed = model.records.outstandingCents()
+                if owed > 0 {
+                    link(HomeRoute.unpaid) {
+                        LabeledContent("Unpaid invoices", value: Cents.text(owed))
+                    }
+                }
+            }
+            clients
+        }
+        .overlay {
+            if model.records.taxpayers.isEmpty {
+                ContentUnavailableView {
+                    Label("No clients yet", systemImage: "person.crop.circle.badge.plus")
+                } description: {
+                    Text("Add a client, then open a matter for a return or an IRS case.")
+                } actions: {
+                    Button("Add a Client") { addingClient = true }.buttonStyle(.borderedProminent)
+                }
+            }
+        }
+        .navigationTitle("Advocatra")
+        .searchable(text: $search, prompt: "Clients and matters")
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Lock", systemImage: "lock") { model.lock() }
+            }
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Settings", systemImage: "gearshape") { showingSettings = true }
+            }
+            ToolbarItem(placement: .topBarTrailing) { HelpButton(model: model, topic: .home) }
+            ToolbarItem(placement: .primaryAction) {
+                Button("Add a Client", systemImage: "plus") { addingClient = true }
+            }
+        }
+    }
+
     @ViewBuilder private var roadmap: some View {
         if !model.records.taxpayers.isEmpty {
             let board = model.records.roadmapBoard()
             Section {
-                NavigationLink { PracticeRoadmapView(model: model) } label: { RoadmapOverview(board: board) }
+                link(HomeRoute.roadmap) { RoadmapOverview(board: board) }
             } header: {
                 Text("Roadmap")
             } footer: {
@@ -106,12 +154,12 @@ struct HomeView: View {
         if !tasks.isEmpty {
             Section("Next") {
                 ForEach(tasks.prefix(5)) { task in
-                    NavigationLink(value: MatterRoute(id: task.matterId)) {
+                    link(MatterRoute(id: task.matterId)) {
                         TaskLabel(task: task, today: model.today, context: context(of: task))
                     }
                 }
                 if tasks.count > 5 {
-                    NavigationLink("All \(tasks.count) deadlines and tasks") { AllTasksView(model: model) }
+                    link(HomeRoute.tasks) { Text("All \(tasks.count) deadlines and tasks") }
                 }
             }
         }
@@ -122,7 +170,7 @@ struct HomeView: View {
         if !found.isEmpty {
             Section("Clients") {
                 ForEach(found) { client in
-                    NavigationLink(value: ClientRoute(id: client.id)) {
+                    link(ClientRoute(id: client.id)) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(client.name).font(.headline)
                             ForEach(model.records.matters(taxpayerId: client.id).filter { $0.status != .closed }) {
@@ -145,6 +193,7 @@ struct HomeView: View {
     }
 }
 
+enum HomeRoute: Hashable { case roadmap, tasks, unpaid }
 struct ClientRoute: Hashable { let id: String }
 struct MatterRoute: Hashable { let id: String }
 

@@ -7,6 +7,7 @@ import SwiftUI
 struct PracticeRoadmapView: View {
     let model: VaultFlowViewModel
     @State private var filter = Filter.everyone
+    @State private var width: CGFloat = 0
 
     private enum Filter: String, CaseIterable {
         case everyone = "All"
@@ -32,8 +33,9 @@ struct PracticeRoadmapView: View {
                     ForEach(Filter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                .frame(maxWidth: 480)
                 RoadmapOverview(board: board)
-                RoadmapMap(board: board, today: model.today) { entry, label in
+                RoadmapMap(board: board, today: model.today, columns: max(1, min(3, Int(width / 340)))) { entry, label in
                     NavigationLink(value: MatterRoute(id: entry.id)) { label }.buttonStyle(.plain)
                 }
                 if !board.withoutMatter.isEmpty {
@@ -47,6 +49,7 @@ struct PracticeRoadmapView: View {
             }
             .padding()
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { HelpButton(model: model, topic: .roadmap) } }
         .navigationTitle("Roadmap")
         .navigationBarTitleDisplayMode(.inline)
@@ -60,14 +63,18 @@ struct ClientRoadmapView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: 320), spacing: 32, alignment: .top)], alignment: .leading, spacing: 24
+            ) {
                 ForEach(model.records.matters(taxpayerId: clientId).filter { $0.status != .closed }) { matter in
-                    Text(matter.heading).font(.title3.bold()).accessibilityAddTraits(.isHeader)
-                    RoadmapMap(
-                        board: model.records.roadmapJourney(matterId: matter.id), today: model.today,
-                        isOneMatter: true
-                    ) { entry, label in
-                        NavigationLink(value: MatterRoute(id: entry.id)) { label }.buttonStyle(.plain)
+                    VStack(alignment: .leading, spacing: 24) {
+                        Text(matter.heading).font(.title3.bold()).accessibilityAddTraits(.isHeader)
+                        RoadmapMap(
+                            board: model.records.roadmapJourney(matterId: matter.id), today: model.today,
+                            isOneMatter: true
+                        ) { entry, label in
+                            NavigationLink(value: MatterRoute(id: entry.id)) { label }.buttonStyle(.plain)
+                        }
                     }
                 }
             }

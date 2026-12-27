@@ -60,6 +60,21 @@ public struct RoadmapBoard: Sendable, Equatable {
     /// Clients with no open matter, so that the map leaves nobody out.
     public let withoutMatter: [Taxpayer]
     public var count: Int { lines.reduce(0) { $0 + $1.count } }
+
+    /// The lines in their order, side by side in columns of about the same height.
+    public func columns(_ count: Int) -> [[RoadmapBoardLine]] {
+        guard count > 1 else { return [lines] }
+        // A heading, a stop and a client take about the same room.
+        let heights = lines.map { 1 + $0.stations.count + $0.count }
+        let total = heights.reduce(0, +)
+        var columns = Array(repeating: [RoadmapBoardLine](), count: count)
+        var above = 0
+        for (line, height) in zip(lines, heights) {
+            columns[min(count - 1, (2 * above + height) * count / (2 * total))].append(line)
+            above += height
+        }
+        return columns
+    }
 }
 
 extension Roadmap {

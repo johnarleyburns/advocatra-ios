@@ -18,7 +18,7 @@ in a temporary folder and never touches a real one. Its day is always March 8, 2
 ## Screenshots
 
 Three sizes: iPhone 6.3-inch, iPhone 6.9-inch and iPad 13-inch, which App Store Connect asks for because
-the app also runs on iPad. Each has ten screens in light and dark. The store gets ten for each size: eight
+the app also runs on iPad. Each has every demo screen in light and dark. The store gets ten for each size: eight
 light and two dark, listed in `SCREENS` and `DARK_SCREENS`.
 
 A pull request that changes the demo practice captures them again. To do it by hand:

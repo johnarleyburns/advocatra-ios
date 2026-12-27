@@ -16,6 +16,7 @@ struct FormEditorView: View {
     @State private var search = ""
     @State private var result: FormFiller.Result?
     @State private var notice: String?
+    @State private var width: CGFloat = 0
     @FocusState private var focus: String?
     @Environment(\.scenePhase) private var scenePhase
 
@@ -45,37 +46,50 @@ struct FormEditorView: View {
         _shows = State(initialValue: .entries)
     }
 
+    /// Room for the entries and the page at once.
+    private var isWide: Bool { width >= 760 }
+    private var showsPage: Bool { isWide || shows == .page }
+
     private var draft: FormDraft? { draftId.flatMap { model.records.form($0) } }
     private var info: FormInfo? { draft.flatMap { FormCatalog.form($0.form) } }
 
     var body: some View {
         Group {
             if let map, let info {
-                if shows == .entries {
-                    entries(map, info)
-                } else if let result {
-                    PDFPreview(data: result.pdf)
-                } else {
-                    ContentUnavailableView("The form could not be made", systemImage: "doc")
+                HStack(spacing: 0) {
+                    if isWide || shows == .entries {
+                        entries(map, info).frame(maxWidth: isWide ? 400 : .infinity)
+                    }
+                    if showsPage {
+                        if let result {
+                            PDFPreview(data: result.pdf)
+                        } else {
+                            ContentUnavailableView("The form could not be made", systemImage: "doc")
+                        }
+                    }
                 }
             } else {
                 ContentUnavailableView("This form could not be opened", systemImage: "doc")
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            Picker("Show", selection: $shows) {
-                ForEach(Side.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            if !isWide {
+                Picker("Show", selection: $shows) {
+                    ForEach(Side.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+                .background(.bar)
             }
-            .pickerStyle(.segmented)
-            .padding(.horizontal)
-            .padding(.vertical, 8)
-            .background(.bar)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .navigationTitle(info?.name ?? "Form")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { HelpButton(model: model, topic: .form) }
-            if let result, let info, shows == .page {
+            if let result, let info, showsPage {
                 ToolbarItem(placement: .primaryAction) { SharePDFButton(pdf: result.pdf, name: info.name) }
                 ToolbarItem(placement: .bottomBar) { Button("Save to Documents") { file(result.pdf, info) } }
             }
@@ -89,7 +103,11 @@ struct FormEditorView: View {
             save()
             make(map, info)
         }
-        .onChange(of: focus) { save() }
+        .onChange(of: focus) {
+            save()
+            // Beside the entries, the page follows as soon as one is finished.
+            if isWide { make(map, info) }
+        }
         .onChange(of: scenePhase) { save() }
         .onDisappear(perform: save)
     }
@@ -158,6 +176,7 @@ struct FormEditorView: View {
                     set: {
                         map.set(field.id, $0 ? "1" : "", in: &values)
                         save()
+                        if isWide { make(map, info) }
                     }))
         case .choice:
             Picker(field.label, selection: binding(field, map)) {
