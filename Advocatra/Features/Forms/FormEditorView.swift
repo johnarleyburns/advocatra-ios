@@ -98,13 +98,22 @@ struct FormEditorView: View {
             } footer: {
                 Text("Advocatra adds nothing up and sends nothing. Sign on paper unless the IRS accepts something else.")
             }
+            Section {
+                HStack {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                    TextField("Find an entry", text: $search).autocorrectionDisabled()
+                    if !search.isEmpty {
+                        Button("Clear", systemImage: "xmark.circle.fill") { search = "" }
+                            .labelStyle(.iconOnly).buttonStyle(.borderless).foregroundStyle(.secondary)
+                    }
+                }
+            }
             ForEach(blocks(map)) { block in
                 Section(block.title) {
                     ForEach(block.fields) { field in row(field, map) }
                 }
             }
         }
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find an entry")
         .scrollDismissesKeyboard(.interactively)
     }
 
