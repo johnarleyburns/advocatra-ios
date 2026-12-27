@@ -9,6 +9,7 @@ struct MatterView: View {
     @State private var editing = false
     @State private var taskSheet: TaskSheet?
     @State private var confirmingDelete = false
+    @State private var asking = false
     @Environment(\.dismiss) private var dismiss
 
     private enum TaskSheet: Identifiable {
@@ -58,6 +59,7 @@ struct MatterView: View {
             .sheet(isPresented: $editing) {
                 MatterForm(model: model, clientId: matter.taxpayerId, matter: matter)
             }
+            .sheet(isPresented: $asking) { AskAssistantView(model: model, matterId: matterId) }
             .sheet(item: $taskSheet) { sheet in
                 switch sheet {
                 case .new: TaskForm(model: model, matterId: matterId, task: nil)
@@ -92,6 +94,7 @@ struct MatterView: View {
             if let docket = matter.taxCourtDetails?.docketNumber { LabeledContent("Docket", value: docket) }
             LabeledContent("Opened", value: DayText.text(matter.openedDate))
             if let closed = matter.closedDate { LabeledContent("Closed", value: DayText.text(closed)) }
+            Button("Ask an Assistant", systemImage: "sparkles") { asking = true }
             if let notes = matter.notes { Text(notes).textSelection(.enabled) }
         }
     }

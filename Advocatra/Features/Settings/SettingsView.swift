@@ -21,6 +21,7 @@ struct SettingsView: View {
                     NavigationLink("Engagement Letter Text") { LetterTemplateForm(model: model) }
                     NavigationLink("Services and Fees") { ServicesView(model: model) }
                     NavigationLink("Client Sources") { ClientSourcesView(model: model) }
+                    NavigationLink("Assistant") { AssistantSettingsView() }
                     NavigationLink("Export for Saldima") { LedgerExportView(model: model) }
                 }
                 RemindersSection(model: model)
@@ -32,7 +33,7 @@ struct SettingsView: View {
                 } header: {
                     Text("About")
                 } footer: {
-                    Text("Advocatra never files or sends anything. It is not affiliated with the IRS.")
+                    Text("Advocatra never files anything or sends anything to the IRS, and is not affiliated with it.")
                 }
             }
             .navigationTitle("Settings")

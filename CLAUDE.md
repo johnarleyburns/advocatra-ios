@@ -17,7 +17,10 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
 ## Product rules
 
 - **Never file, transmit or e-file.** Forms are prepared; a person files them elsewhere.
-- No networking code, sign-in, analytics, ads or third-party packages. `check-offline.sh` enforces it.
+- **Only `AssistantTransport.swift` may use the network** (owner, 2026-12-26). It reaches the assistant whose
+  key the owner put in, only when he taps Send, and refuses every other address. `MatterBrief` decides what
+  goes out, and the screen shows it word for word first. Notes and the log are left out unless he adds them.
+- No other networking code, no sign-in, analytics, ads or third-party packages. `check-offline.sh` enforces it.
 - Everything a client gives us is encrypted before it reaches the disk.
 - Whatever goes in can come out: a feature that keeps a new kind of file adds it to the backup in the
   same PR, with a round-trip test.

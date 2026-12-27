@@ -50,6 +50,13 @@ Application Support/Vault/
 The format was once shared with a web version. `CrossPlatformFixtureTests` keeps its vectors, because
 they prove that vaults written by older builds still open.
 
+## The assistant
+
+`AdvocatraCore/Assistant` holds the services (the same code as in Saldima), `MatterBrief`, which writes what is
+sent, and `Redaction`, which takes out names, addresses, numbers and the docket as far as the vault knows them.
+The key is in the Keychain (`AssistantKey`), on this device only and in no backup. An answer is shown and not
+kept. A suggested task is added only by a tap.
+
 ## Rules for the format
 
 - A new field is optional, or has a default when it is missing. Old vaults must open for ever.
