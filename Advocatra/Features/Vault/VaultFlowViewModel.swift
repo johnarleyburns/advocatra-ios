@@ -201,6 +201,7 @@ final class VaultFlowViewModel {
         let demo = try DemoPractice.records()
         save { $0 = demo }
         try Demo.addPapers(to: self)
+        try Demo.addForm(to: self)
     }
     #endif
 

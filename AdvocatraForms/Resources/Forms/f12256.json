@@ -1,0 +1,17 @@
+{"id": "f12256", "revision": "May 2020", "pages": 1, "sha256": "e2d0a89790bf71af3b149c8f4cacb02ba49d7e3f4c1a24ce8493e77fb3ae4e40", "fields": [
+{"id":"page_1.taxpayerinfo.taxpayerName","label":"Taxpayer name(s)","kind":"text","boxes":[[0,36.0,673.2,540.0,15.8]],"fill":"name"},
+{"id":"page_1.taxpayerinfo.address","label":"Taxpayer address","kind":"text","boxes":[[0,36.0,644.4,540.0,15.8]],"fill":"street"},
+{"id":"page_1.taxpayerinfo.city","label":"City","kind":"text","boxes":[[0,36.0,615.6,266.4,15.8]],"fill":"city"},
+{"id":"page_1.taxpayerinfo.state","label":"State","kind":"text","boxes":[[0,309.6,615.6,140.4,15.8]],"fill":"state"},
+{"id":"page_1.taxpayerinfo.zipCode","label":"Zip code","kind":"text","boxes":[[0,453.6,615.6,122.4,15.8]],"fill":"zip"},
+{"id":"page_1.taxpayerinfo.typeTax","label":"Type of tax / tax form. Note: You may attach a copy of your Collection Due Process notice to this form instead of listing the tax type / form number / period and identification number in the spaces above","kind":"text","boxes":[[0,36.0,586.8,540.0,15.8]]},
+{"id":"page_1.taxpayerinfo.taxPeriod","label":"Tax period(s). Note: You may attach a copy of your Collection Due Process notice to this form instead of listing the tax type / form number / period and identification number in the spaces above","kind":"text","boxes":[[0,36.0,550.8,540.0,23.0]],"lines":true,"fill":"years"},
+{"id":"page_1.taxpayerinfo.SSN","label":"Social Security / Employer Identification Number(s). Note: You may attach a copy of your Collection Due Process notice to this form instead of listing the tax type / form number / period and identification number in the spaces above","kind":"text","boxes":[[0,36.0,522.0,540.0,15.8]],"fill":"tin"},
+{"id":"page_1.resolutions.ircSection6320","label":"I've reached a resolution with the Internal Revenue Service (IRS) regarding the tax and tax periods that my hearing request concerned or I am otherwise satisfied that I no longer need a hearing with the Independent Office of Appeals (Appeals). Therefore, I withdraw my hearing request under (check all that apply): IRC Section 6320, notice and opportunity for a hearing upon the filing of a Notice of Federal Tax Lien","kind":"check","boxes":[[0,36.0,439.6,10.0,10.0]]},
+{"id":"page_1.resolutions.ircSection6330","label":"IRC Section 6330, notice and opportunity for a hearing before a levy","kind":"check","boxes":[[0,36.0,421.6,10.0,10.0]]},
+{"id":"page_1.resolutions.bothIRCSection","label":"Both IRC Section 6320 and 6330 notices","kind":"check","boxes":[[0,36.0,403.6,10.0,10.0]]},
+{"id":"page_1.resolutions.equivalentHearing","label":"Equivalent Hearing","kind":"check","boxes":[[0,36.0,385.6,10.0,10.0]]},
+{"id":"page_1.taxsig.date","label":"Date","kind":"text","boxes":[[0,471.6,126.0,104.4,23.0]]},
+{"id":"page_1.spousesig.date","label":"Date","kind":"text","boxes":[[0,471.6,90.0,104.4,23.0]]},
+{"id":"page_1.authorizedsig.date","label":"Date","kind":"text","boxes":[[0,471.6,54.0,104.4,23.0]]}
+]}

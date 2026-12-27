@@ -1,0 +1,21 @@
+{"id": "f1127", "revision": "December 2024", "pages": 4, "sha256": "cbf98841dd38262669f29d281973f9c4de86e6fb325e5810ef6771774f5bbab4", "fields": [
+{"id":"Page1.f1_1","label":"Before you begin: Use the Determination Chart later in the instructions to see if you should file this form. Name(s) shown on return","kind":"text","boxes":[[0,36.0,660.0,337.6,14.0]],"fill":"name"},
+{"id":"Page1.f1_2","label":"Identifying number","kind":"text","boxes":[[0,374.4,660.0,201.6,14.0]],"max":11,"fill":"tin"},
+{"id":"Page1.f1_3","label":"Number; street; and apt., room, or suite no. If you have a P.O. box, see instructions","kind":"text","boxes":[[0,36.0,636.0,540.0,14.0]],"fill":"street"},
+{"id":"Page1.f1_4","label":"City, town, or post office; state; and ZIP code. If you have a foreign address, see instructions","kind":"text","boxes":[[0,36.0,612.0,540.0,14.0]],"fill":"cityStateZip"},
+{"id":"Page1.f1_5","label":"Part I. Request for Extension. I request an extension from. Month and day","kind":"text","boxes":[[0,151.2,588.0,86.4,12.0]]},
+{"id":"Page1.f1_6","label":", 20. 2 digit year","kind":"text","boxes":[[0,259.2,588.0,28.8,12.0]],"max":2},
+{"id":"Page1.f1_7","label":", to. Month and day","kind":"text","boxes":[[0,309.6,588.0,86.4,12.0]]},
+{"id":"Page1.f1_8","label":", 20. 2 digit year","kind":"text","boxes":[[0,417.6,588.0,21.6,12.0]],"max":2},
+{"id":"Page1.f1_9","label":", to pay tax of $","kind":"text","boxes":[[0,511.2,588.0,57.6,12.0]],"right":true},
+{"id":"Page1.c1_1","label":"Check only one box. This request is for: The tax shown or required to be shown on Form","kind":"check","boxes":[[0,36.4,565.5,9.0,9.0]],"group":0},
+{"id":"Page1.f1_10","label":"Form number","kind":"text","boxes":[[0,259.2,564.0,64.8,12.0]]},
+{"id":"Page1.c1_1[1]","label":"An amount determined as a deficiency on Form","kind":"check","boxes":[[0,36.4,553.5,9.0,9.0]],"group":0},
+{"id":"Page1.f1_11","label":"Form number","kind":"text","boxes":[[0,259.2,552.0,64.8,12.0]]},
+{"id":"Page1.f1_12","label":"This request is for calendar year 20. 2 digit year","kind":"text","boxes":[[0,180.0,540.0,28.8,12.0]],"max":2},
+{"id":"Page1.f1_13","label":", or fiscal year ending. Month and day","kind":"text","boxes":[[0,302.4,540.0,93.6,12.0]]},
+{"id":"Page1.f1_14","label":", 20. 2 digit year","kind":"text","boxes":[[0,417.6,540.0,28.8,12.0]],"max":2},
+{"id":"Page1.PartIIField.f1_15","label":"Part II. Reason for Extension. Undue hardship. Enter below a detailed explanation of the undue hardship that will result if your application is denied. (If more space is required, please attach a separate sheet.). To establish undue hardship, you must show that you would sustain a substantial financial loss if forced to pay a tax or deficiency on the due date. For a complete definition of “undue hardship,” see Who Should File, later, in the instructions","kind":"text","boxes":[[0,36.0,360.0,540.0,108.0]],"lines":true},
+{"id":"Page1.c1_2","label":"Part III. Supporting Documentation. (You must check both boxes, or your application will not be accepted.). To support my application, I certify that I have attached: A statement of my assets and liabilities at the end of last month (showing book and market values of assets and whether securities are listed or unlisted), and","kind":"check","boxes":[[0,36.4,325.5,9.0,9.0]]},
+{"id":"Page1.c1_3","label":"An itemized list of my income and expenses for each of the 3 months prior to the due date of the tax","kind":"check","boxes":[[0,36.4,302.5,9.0,9.0]]}
+]}

@@ -1,0 +1,22 @@
+{"id": "f8879", "revision": "December 2026", "pages": 2, "sha256": "37eef83ab02392f24de8ceaa7a572349a34036393476e0dc65e9a130a290af58", "fields": [
+{"id":"Page1.f1_1","label":"Submission Identification Number (SID)","kind":"text","boxes":[[0,208.8,672.0,367.2,12.0]],"max":20},
+{"id":"Page1.f1_2","label":"Taxpayer’s name","kind":"text","boxes":[[0,36.0,648.0,395.2,14.0]],"fill":"name"},
+{"id":"Page1.f1_3","label":"Taxpayer’s social security number","kind":"text","boxes":[[0,432.0,648.0,144.0,14.0]],"max":11,"fill":"ssn"},
+{"id":"Page1.f1_4","label":"Spouse’s name","kind":"text","boxes":[[0,36.0,624.0,395.2,14.0]]},
+{"id":"Page1.f1_5","label":"Spouse’s social security number","kind":"text","boxes":[[0,432.0,624.0,144.0,14.0]],"max":11},
+{"id":"Page1.PartI.f1_6","label":"Part I. Tax Return Information — Tax Year Ending December 31, (Enter year you are authorizing.)","kind":"text","boxes":[[0,360.0,612.0,43.2,12.0]],"max":4,"fill":"year"},
+{"id":"Page1.f1_7","label":"Enter whole dollars only on lines 1 through 5. Note: Form 1040-SS filers use line 4 only. Leave lines 1, 2, 3, and 5 blank. 1. Adjusted gross income","kind":"text","boxes":[[0,504.0,576.0,72.0,12.0]],"right":true},
+{"id":"Page1.f1_8","label":"2. Total tax","kind":"text","boxes":[[0,504.0,564.0,72.0,12.0]],"right":true},
+{"id":"Page1.f1_9","label":"3. Federal income tax withheld from Form(s) W-2 and Form(s) 1099","kind":"text","boxes":[[0,504.0,552.0,72.0,12.0]],"right":true},
+{"id":"Page1.f1_10","label":"4. Amount you want refunded to you","kind":"text","boxes":[[0,504.0,540.0,72.0,12.0]],"right":true},
+{"id":"Page1.f1_11","label":"5. Amount you owe","kind":"text","boxes":[[0,504.0,528.0,72.0,12.0]],"right":true},
+{"id":"Page1.c1_1","label":"Part II. Taxpayer Declaration and Signature Authorization (Be sure you get and keep a copy of your return). Taxpayer’s PIN: check one box only. I authorize (ERO firm) to enter or generate my PIN (five digits, not all zeros) as my signature on the income tax return (original or amended) I am now authorizing","kind":"check","boxes":[[0,53.8,343.5,9.0,9.0]],"group":0},
+{"id":"Page1.f1_12","label":"ERO firm name","kind":"text","boxes":[[0,158.4,342.0,144.0,12.0]]},
+{"id":"Page1.PIN1.f1_13","label":"PIN (five digits, not all zeros)","kind":"text","boxes":[[0,504.0,336.0,72.0,18.0]],"max":5,"comb":true},
+{"id":"Page1.c1_1[1]","label":"I will enter my PIN as my signature on the income tax return (original or amended) I am now authorizing. Check this box only if you are entering your own PIN and your return is filed using the Practitioner PIN method. The ERO must complete Part III below","kind":"check","boxes":[[0,53.8,313.5,9.0,9.0]],"group":0},
+{"id":"Page1.c1_2","label":"Spouse’s PIN: check one box only. I authorize (ERO firm) to enter or generate my PIN (five digits, not all zeros) as my signature on the income tax return (original or amended) I am now authorizing","kind":"check","boxes":[[0,53.8,241.5,9.0,9.0]],"group":1},
+{"id":"Page1.f1_14","label":"ERO firm name","kind":"text","boxes":[[0,158.4,240.0,144.0,12.0]]},
+{"id":"Page1.PIN2.f1_15","label":"PIN (five digits, not all zeros)","kind":"text","boxes":[[0,504.0,234.0,72.0,18.0]],"max":5,"comb":true},
+{"id":"Page1.c1_2[1]","label":"I will enter my PIN as my signature on the income tax return (original or amended) I am now authorizing. Check this box only if you are entering your own PIN and your return is filed using the Practitioner PIN method. The ERO must complete Part III below","kind":"check","boxes":[[0,53.8,205.5,9.0,9.0]],"group":1},
+{"id":"Page1.EROPIN.f1_16","label":"Part III. Certification and Authentication — Practitioner PIN Method Only. ERO’s EFIN/PIN. Enter your six-digit EFIN followed by your five-digit self-selected PIN (not all zeros)","kind":"text","boxes":[[0,417.6,126.0,158.4,18.0]],"max":11,"comb":true}
+]}

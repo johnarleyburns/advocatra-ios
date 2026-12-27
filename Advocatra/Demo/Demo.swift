@@ -13,6 +13,7 @@ enum Demo {
     enum Screen: String, Hashable {
         case home, roadmap, client, matter, form, letter, agreement, invoice, services
         case clientRoadmap = "client-roadmap"
+        case entries, filled
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
@@ -51,6 +52,22 @@ enum Demo {
             model.addDocument(
                 pdf: pdf, title: title, type: type, clientId: DemoPractice.featuredClientId,
                 matterId: type == .identification ? nil : DemoPractice.featuredMatterId, taxYear: nil)
+        }
+    }
+
+    static let formDraftId = "demo-form"
+
+    /// A payment plan request for the first client in collection.
+    @MainActor static func addForm(to model: VaultFlowViewModel) throws {
+        guard let matter = model.records.matters.first(where: { $0.category == .collection }),
+            let client = model.records.taxpayer(matter.taxpayerId), let map = FormCatalog.form("f9465")?.map()
+        else { throw CaseValidationError.invalidField("demo", "no form to begin") }
+        let facts = FormFacts(client: client, matter: matter, practice: model.records.practice)
+        model.save {
+            $0.save(
+                FormDraft(
+                    id: formDraftId, taxpayerId: client.id, matterId: matter.id, form: map.id, revision: map.revision,
+                    values: map.prefilled(facts), changedAt: model.timestamp))
         }
     }
 
@@ -96,6 +113,8 @@ private struct DemoDestination: View {
         case .agreement: AgreementView(model: model, agreementId: DemoPractice.featuredAgreementId)
         case .invoice: InvoiceView(model: model, invoiceId: DemoPractice.featuredInvoiceId)
         case .services: ServicesView(model: model)
+        case .entries: FormEditorView(model: model, draftId: Demo.formDraftId)
+        case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
         case .home, .client, .matter: EmptyView()
         }
     }

@@ -102,10 +102,10 @@ public enum InvoiceRenderer {
         return text + (text == "1" ? " hour" : " hours")
     }
 
-    static func wrap(_ text: String, width: CGFloat = rowLimit) -> [String] {
+    static func wrap(_ text: String, width: CGFloat = rowLimit, size: CGFloat = 10) -> [String] {
         var rows: [String] = []
         for word in text.split(separator: " ") {
-            if let last = rows.last, PDFWriter.width(PDFWriter.line(last + " " + word, size: 10)) <= width {
+            if let last = rows.last, PDFWriter.width(PDFWriter.line(last + " " + word, size: size)) <= width {
                 rows[rows.count - 1] = last + " " + word
             } else {
                 rows.append(String(word))

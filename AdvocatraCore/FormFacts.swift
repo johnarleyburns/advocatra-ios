@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+/// What the vault already knows and forms ask for. A fact that is missing or
+/// cannot be read with certainty is nil, and the box stays empty.
+public struct FormFacts: Sendable, Equatable {
+    public static let keys: Set<String> = [
+        "name", "first", "last", "lastFirst", "person", "business", "tin", "ssn", "ssn1", "ssn2", "ssn3", "ein", "personEin",
+        "businessEin", "street", "city", "state", "zip", "cityStateZip", "addressLine", "personAddress", "businessAddress",
+        "nameAddress", "nameAddressLine", "phone", "phoneArea", "phoneNumber", "email", "years", "year", "year2", "rep.name",
+        "rep.street", "rep.city", "rep.state", "rep.zip", "rep.phone", "rep.caf", "rep.ptin",
+    ]
+
+    private var facts: [String: String] = [:]
+
+    public subscript(key: String) -> String? { facts[key].flatMap { $0.isBlankText ? nil : $0 } }
+
+    public init(client: Taxpayer, matter: Matter?, practice: PracticeProfile) {
+        let individual = client.type == .individual
+        let address = Address(client.address ?? "")
+        facts["name"] = client.name
+        facts["street"] = address.street
+        facts["city"] = address.city
+        facts["state"] = address.state
+        facts["zip"] = address.zip
+        facts["cityStateZip"] = address.last
+        facts["addressLine"] = address.rows.joined(separator: ", ")
+        facts["nameAddress"] = ([client.name] + address.rows).joined(separator: "\n")
+        facts["nameAddressLine"] = ([client.name] + address.rows).joined(separator: ", ")
+        facts["email"] = client.emails.first
+
+        let number = client.taxpayerIdNumber.flatMap { TaxIdentifier($0, for: client.type) }
+        let employer = client.employerIdNumber.flatMap { TaxIdentifier($0, for: .business) }
+        facts["tin"] = number?.formatted
+        facts["ein"] = individual ? employer?.formatted : number?.formatted
+        if individual {
+            facts["person"] = client.name
+            facts["personAddress"] = facts["addressLine"]
+            facts["personEin"] = employer?.formatted
+            facts["ssn"] = number?.formatted
+            if let digits = number?.digits {
+                facts["ssn1"] = String(digits.prefix(3))
+                facts["ssn2"] = String(digits.dropFirst(3).prefix(2))
+                facts["ssn3"] = String(digits.suffix(4))
+            }
+            // The last word is taken as the last name. The person can change it.
+            let words = client.name.split(separator: " ").map(String.init)
+            if words.count > 1, let last = words.last {
+                facts["first"] = words.dropLast().joined(separator: " ")
+                facts["last"] = last
+                facts["lastFirst"] = "\(last), \(words.dropLast().joined(separator: " "))"
+            }
+        } else {
+            facts["business"] = client.name
+            facts["businessAddress"] = facts["addressLine"]
+            facts["businessEin"] = number?.formatted
+        }
+
+        if let phone = client.phones.first {
+            facts["phone"] = phone
+            let digits = phone.filter { $0.isASCII && $0.isNumber }
+            if digits.count == 10 {
+                facts["phoneArea"] = String(digits.prefix(3))
+                facts["phoneNumber"] = "\(digits.dropFirst(3).prefix(3))-\(digits.suffix(4))"
+            }
+        }
+        let years = matter?.taxYears.sorted() ?? []
+        facts["years"] = TaxYears.text(years)
+        if years.count == 1 {
+            facts["year"] = String(years[0])
+            facts["year2"] = String(String(years[0]).suffix(2))
+        }
+
+        let office = Address(practice.address)
+        facts["rep.name"] = practice.name
+        facts["rep.street"] = office.street
+        facts["rep.city"] = office.city
+        facts["rep.state"] = office.state
+        facts["rep.zip"] = office.zip
+        facts["rep.phone"] = practice.phone
+        facts["rep.caf"] = practice.cafNumber
+        facts["rep.ptin"] = practice.ptin
+    }
+
+    /// "2 Oak Avenue / Dallas, TX 75201" in its parts.
+    private struct Address {
+        var rows: [String]
+        var street: String?
+        var city: String?
+        var state: String?
+        var zip: String?
+        var last: String?
+
+        init(_ text: String) {
+            rows = text.split(whereSeparator: \.isNewline).map { String($0).tidied }.filter { !$0.isEmpty }
+            guard rows.count > 1, let end = rows.last, let comma = end.lastIndex(of: ",") else { return }
+            let parts = end[end.index(after: comma)...].split(separator: " ")
+            guard parts.count == 2, parts[0].count == 2, parts[0].allSatisfy(\.isLetter),
+                parts[1].count == 5 || parts[1].count == 10, parts[1].allSatisfy({ $0.isNumber || $0 == "-" })
+            else { return }
+            street = rows.dropLast().joined(separator: ", ")
+            city = String(end[..<comma]).tidied
+            state = parts[0].uppercased()
+            zip = String(parts[1])
+            last = end
+        }
+    }
+}
