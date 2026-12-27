@@ -10,7 +10,7 @@ struct ServicesView: View {
     @State private var confirmingPublish = false
 
     var body: some View {
-        List {
+        ListColumns {
             Section {
                 ForEach(model.records.billing.services) { service in
                     Button {
@@ -29,6 +29,7 @@ struct ServicesView: View {
             } footer: {
                 Text("Changing a price here never changes what was agreed with a client.")
             }
+        } trailing: {
             Section {
                 LabeledContent(
                     "Last published", value: model.records.billing.feesLastPublished.map(DayText.text) ?? "Never")

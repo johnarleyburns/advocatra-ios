@@ -10,6 +10,7 @@ struct HomeView: View {
     @State private var addingClient = false
     @State private var showingSettings = false
     @State private var path = NavigationPath()
+    @State private var columns = NavigationSplitViewVisibility.automatic
     @Environment(\.horizontalSizeClass) private var widthClass
 
     /// Clients on the left, what they lead to on the right.
@@ -19,19 +20,21 @@ struct HomeView: View {
         // Not a Group: a sheet has to outlive the change from one layout to the other.
         ZStack {
             if isWide {
-                NavigationSplitView {
+                NavigationSplitView(columnVisibility: $columns) {
                     front.navigationSplitViewColumnWidth(min: 300, ideal: 350, max: 420)
                 } detail: {
                     NavigationStack(path: $path) { destinations(PracticeRoadmapView(model: model)) }
                 }
+                .environment(\.clientList, $columns)
             } else {
                 NavigationStack(path: $path) { destinations(front) }
             }
         }
-        .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
+        .sheet(isPresented: $showingSettings) { SettingsView(model: model).presentationSizing(.page) }
         .sheet(isPresented: $addingClient) {
             // Straight on to the client, where the next step is to add a matter.
             ClientForm(model: model, client: nil) { open(ClientRoute(id: $0)) }
+                .presentationSizing(.page)
         }
         .alert(
             "Not saved",

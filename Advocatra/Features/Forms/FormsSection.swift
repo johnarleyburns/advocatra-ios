@@ -56,7 +56,7 @@ struct FormsSection: View {
         } header: {
             Text("Forms")
         }
-        .sheet(isPresented: $choosing) { FormPicker(model: model, matter: matter) }
+        .sheet(isPresented: $choosing) { FormPicker(model: model, matter: matter).presentationSizing(.page) }
         .sheet(isPresented: $authorizing) {
             if let client = model.records.taxpayer(matter.taxpayerId) {
                 AuthorizationFormView(model: model, client: client, kind: .form2848)

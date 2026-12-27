@@ -90,9 +90,19 @@ enum Demo {
     }
 
     /// Tells the screenshot script that the screen is up.
-    static func markReady() {
+    @MainActor static func markReady() {
         let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        try? Data().write(to: folder.appendingPathComponent("demo-ready"))
+        // The size of the window, so that the script can tell which way up it is.
+        let size = scene?.effectiveGeometry.coordinateSpace.bounds.size ?? .zero
+        try? Data("\(Int(size.width))x\(Int(size.height))".utf8).write(to: folder.appendingPathComponent("demo-ready"))
+    }
+
+    @MainActor private static var scene: UIWindowScene? { UIApplication.shared.connectedScenes.first as? UIWindowScene }
+
+    /// Sideways, for looking at the iPad layout that way.
+    @MainActor static func turn() {
+        guard UserDefaults.standard.bool(forKey: "AdvocatraDemoLandscape") else { return }
+        scene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
     }
 }
 
@@ -111,25 +121,29 @@ private struct DemoScreens: ViewModifier {
         content
             .navigationDestination(for: Demo.Screen.self) { DemoDestination(model: model, screen: $0) }
             .sheet(isPresented: $isShown) {
-                switch Demo.screen {
-                case .settings: SettingsView(model: model)
-                case .backup: NavigationStack { BackupView(model: model) }
-                case .stops: NavigationStack { StopsView(category: .collection, current: "submitted") { _ in } }
-                case .matterRoadmap:
-                    NavigationStack {
-                        List {
-                            if let matter = model.records.matter("walter-exam") { RoadmapSection(model: model, matter: matter) { _ in } }
+                Group {
+                    switch Demo.screen {
+                    case .settings: SettingsView(model: model)
+                    case .backup: NavigationStack { BackupView(model: model) }
+                    case .stops: NavigationStack { StopsView(category: .collection, current: "submitted") { _ in } }
+                    case .matterRoadmap:
+                        NavigationStack {
+                            List {
+                                if let matter = model.records.matter("walter-exam") { RoadmapSection(model: model, matter: matter) { _ in } }
+                            }
                         }
+                    case .everyStop:
+                        NavigationStack { ClientRoadmapView(model: model, clientId: "tomas", everyStop: true) }
+                    case .course: CourseForm(model: model, course: model.records.education?.newestCourses.first)
+                    case .sources: NavigationStack { ClientSourcesView(model: model) }
+                    default: MatterForm(model: model, clientId: DemoPractice.featuredClientId, matter: nil)
                     }
-                case .everyStop:
-                    NavigationStack { ClientRoadmapView(model: model, clientId: "tomas", everyStop: true) }
-                case .course: CourseForm(model: model, course: model.records.education?.newestCourses.first)
-                case .sources: NavigationStack { ClientSourcesView(model: model) }
-                default: MatterForm(model: model, clientId: DemoPractice.featuredClientId, matter: nil)
                 }
+                .presentationSizing(.page)
             }
             .task {
                 guard let screen = Demo.screen else { return }
+                Demo.turn()
                 switch screen {
                 case .home: break
                 case _ where screen.isSheet: isShown = true

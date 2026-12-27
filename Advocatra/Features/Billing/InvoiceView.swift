@@ -50,6 +50,12 @@ struct InvoiceView: View {
     let invoiceId: String
     @State private var paying = false
     @State private var confirmingVoid = false
+    @State private var width: CGFloat = 0
+
+    /// Room for the rows and the paper side by side.
+    private var isWide: Bool { width >= 860 }
+    /// Under the rows, a letter-size page shows from top to bottom.
+    private var paperHeight: CGFloat { max(460, (width - 72) * 11 / 8.5) }
 
     var body: some View {
         if let invoice = model.records.invoice(invoiceId),
@@ -60,46 +66,52 @@ struct InvoiceView: View {
             let left = model.records.outstandingCents(invoice)
             let pdf = InvoiceRenderer.pdf(
                 invoice: invoice, payments: payments, client: client, practice: model.records.practice)
-            List {
-                Section {
-                    LabeledContent("Status", value: state.rawValue)
-                    LabeledContent("Total", value: Cents.text(invoiceSubtotalCents(invoice)))
-                    if state != .void { LabeledContent("Left to pay", value: Cents.text(left)) }
-                    LabeledContent("Due", value: DayText.text(invoice.dueDate))
-                }
-                if state != .void {
-                    Section("Payments") {
-                        ForEach(payments) { payment in
-                            LabeledContent {
-                                Text(Cents.text(payment.amountCents))
-                            } label: {
-                                Text(payment.method.title)
-                                Text([DayText.text(payment.date), payment.reference].compactMap(\.self).joined(separator: " · "))
+            HStack(spacing: 0) {
+                List {
+                    Section {
+                        LabeledContent("Status", value: state.rawValue)
+                        LabeledContent("Total", value: Cents.text(invoiceSubtotalCents(invoice)))
+                        if state != .void { LabeledContent("Left to pay", value: Cents.text(left)) }
+                        LabeledContent("Due", value: DayText.text(invoice.dueDate))
+                    }
+                    if state != .void {
+                        Section("Payments") {
+                            ForEach(payments) { payment in
+                                LabeledContent {
+                                    Text(Cents.text(payment.amountCents))
+                                } label: {
+                                    Text(payment.method.title)
+                                    Text([DayText.text(payment.date), payment.reference].compactMap(\.self).joined(separator: " · "))
+                                }
+                                .swipeActions {
+                                    Button("Delete", role: .destructive) { model.save { $0.deletePayment(payment.id) } }
+                                }
                             }
-                            .swipeActions {
-                                Button("Delete", role: .destructive) { model.save { $0.deletePayment(payment.id) } }
+                            if left > 0 { Button("Record a Payment", systemImage: "plus") { paying = true } }
+                        }
+                        if model.records.mayNeedForm8300(taxpayerId: client.id, today: model.today) {
+                            Section {
+                                Label("Check whether Form 8300 is due", systemImage: "exclamationmark.triangle")
+                            } footer: {
+                                // IRS, Instructions for Form 8300 and Publication 1544.
+                                Text(
+                                    "This client paid more than $10,000 in cash within 12 months. If the payments are "
+                                        + "related, Form 8300 is due within 15 days of the payment that passed $10,000.")
                             }
                         }
-                        if left > 0 { Button("Record a Payment", systemImage: "plus") { paying = true } }
                     }
-                    if model.records.mayNeedForm8300(taxpayerId: client.id, today: model.today) {
-                        Section {
-                            Label("Check whether Form 8300 is due", systemImage: "exclamationmark.triangle")
-                        } footer: {
-                            // IRS, Instructions for Form 8300 and Publication 1544.
-                            Text(
-                                "This client paid more than $10,000 in cash within 12 months. If the payments are "
-                                    + "related, Form 8300 is due within 15 days of the payment that passed $10,000.")
-                        }
+                    if let pdf, !isWide {
+                        Section { PDFPreview(data: pdf).frame(height: paperHeight) }
+                    }
+                    if state == .open || state == .overdue, payments.isEmpty {
+                        Button("Void This Invoice", role: .destructive) { confirmingVoid = true }
                     }
                 }
-                if let pdf {
-                    Section { PDFPreview(data: pdf).frame(height: 460) }
-                }
-                if state == .open || state == .overdue, payments.isEmpty {
-                    Button("Void This Invoice", role: .destructive) { confirmingVoid = true }
-                }
+                .frame(maxWidth: isWide ? 400 : .infinity)
+                if let pdf, isWide { PDFPreview(data: pdf) }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .navigationTitle("Invoice \(String(invoice.invoiceNumber))")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

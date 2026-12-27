@@ -31,7 +31,7 @@ struct ClientView: View {
                 paperwork
             } trailing: {
                 DocumentsSection(model: model, clientId: clientId, matterId: nil)
-                details(client)
+                if Self.hasDetails(client) { details(client) }
                 if let notes = client.notes, !notes.isEmpty {
                     Section("Notes") { Text(notes).textSelection(.enabled) }
                 }
@@ -45,13 +45,17 @@ struct ClientView: View {
                 ToolbarItem(placement: .topBarTrailing) { HelpButton(model: model, topic: .client(clientId)) }
                 ToolbarItem(placement: .primaryAction) { Button("Edit") { editing = true } }
             }
-            .sheet(isPresented: $editing) { ClientForm(model: model, client: client) }
+            .sheet(isPresented: $editing) { ClientForm(model: model, client: client).presentationSizing(.page) }
             .sheet(isPresented: $addingAgreement) {
-                AgreementForm(model: model, clientId: clientId, agreement: nil)
+                AgreementForm(model: model, clientId: clientId, agreement: nil).presentationSizing(.page)
             }
-            .sheet(isPresented: $writingLetter) { LetterForm(model: model, client: client) }
-            .sheet(item: $authorization) { AuthorizationFormView(model: model, client: client, kind: $0) }
-            .sheet(isPresented: $addingMatter) { MatterForm(model: model, clientId: clientId, matter: nil) }
+            .sheet(isPresented: $writingLetter) { LetterForm(model: model, client: client).presentationSizing(.page) }
+            .sheet(item: $authorization) {
+                AuthorizationFormView(model: model, client: client, kind: $0).presentationSizing(.page)
+            }
+            .sheet(isPresented: $addingMatter) {
+                MatterForm(model: model, clientId: clientId, matter: nil).presentationSizing(.page)
+            }
             .confirmationDialog(
                 "Delete \(client.name)?", isPresented: $confirmingDelete, titleVisibility: .visible
             ) {
@@ -155,6 +159,12 @@ struct ClientView: View {
                         + "tax years and puts the client on the roadmap.")
             }
         }
+    }
+
+    /// An empty section would be a heading over nothing.
+    private static func hasDetails(_ client: Taxpayer) -> Bool {
+        client.taxpayerIdNumber != nil || client.employerIdNumber != nil || client.sourceId != nil || client.birthDate != nil
+            || client.spouse != nil || !client.phones.isEmpty || !client.emails.isEmpty || client.address?.isEmpty == false
     }
 
     @ViewBuilder private func details(_ client: Taxpayer) -> some View {

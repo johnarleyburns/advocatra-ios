@@ -60,9 +60,11 @@ struct MatterView: View {
             }
             .navigationDestination(item: $next) { MatterView(model: model, matterId: $0) }
             .sheet(isPresented: $editing) {
-                MatterForm(model: model, clientId: matter.taxpayerId, matter: matter)
+                MatterForm(model: model, clientId: matter.taxpayerId, matter: matter).presentationSizing(.page)
             }
-            .sheet(isPresented: $asking) { AskAssistantView(model: model, matterId: matterId) }
+            .sheet(isPresented: $asking) {
+                AskAssistantView(model: model, matterId: matterId).presentationSizing(.page)
+            }
             .sheet(item: $taskSheet) { sheet in
                 switch sheet {
                 case .new: TaskForm(model: model, matterId: matterId, task: nil)
@@ -82,7 +84,7 @@ struct MatterView: View {
     }
 
     private func summary(_ matter: Matter) -> some View {
-        Section {
+        Section("Matter") {
             if let client = model.records.taxpayer(matter.taxpayerId) {
                 LabeledContent("Client", value: client.name)
             }

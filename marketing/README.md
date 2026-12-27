@@ -21,6 +21,8 @@ Three sizes: iPhone 6.3-inch, iPhone 6.9-inch and iPad 13-inch, which App Store 
 the app also runs on iPad. Each has every demo screen in light and dark. The store gets ten for each size: eight
 light and two dark, listed in `SCREENS` and `DARK_SCREENS`.
 
+The iPad is captured sideways too (`ipad-landscape`), only to look at the layout. The store does not get those.
+
 A pull request that changes the demo practice captures them again. To do it by hand:
 
 ```sh
