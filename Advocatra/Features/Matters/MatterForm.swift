@@ -77,7 +77,8 @@ struct MatterForm: View {
                     matterType: title.trimmed, status: matter?.status ?? .open, taxYears: taxYears,
                     openedDate: matter?.openedDate ?? model.today, closedDate: matter?.closedDate,
                     assignedPractitioner: matter?.assignedPractitioner, notes: notes.trimmed.nilIfEmpty,
-                    taxCourtDetails: court, roadmapStop: matter?.roadmapStop))
+                    taxCourtDetails: court, roadmapStop: matter?.roadmapStop,
+                    formAnswers: matter?.formAnswers, formStates: matter?.formStates))
         }
         if saved {
             dismiss()

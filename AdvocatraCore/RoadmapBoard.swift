@@ -35,6 +35,8 @@ public struct RoadmapEntry: Sendable, Equatable, Identifiable {
     public let clientName: String
     public let heading: String
     public let nextDue: String?
+    /// Forms that the guide says are needed and that are not done.
+    public let openForms: Int
 }
 
 public struct RoadmapStation: Sendable, Equatable, Identifiable {
@@ -133,7 +135,8 @@ extension VaultRecords {
             taxpayer(matter.taxpayerId).map {
                 RoadmapEntry(
                     id: matter.id, clientId: $0.id, clientName: $0.name, heading: matter.heading,
-                    nextDue: openTasks(matterId: matter.id).first?.dueDate)
+                    nextDue: openTasks(matterId: matter.id).first?.dueDate,
+                    openForms: formGuide(matterId: matter.id).open)
             }
         }.sorted { ($0.clientName.lowercased(), $0.heading, $0.id) < ($1.clientName.lowercased(), $1.heading, $1.id) }
     }

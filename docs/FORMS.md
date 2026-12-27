@@ -28,7 +28,7 @@ on the field or in the form's embedded template. So:
 - [ ] F5 **Any other PDF.** Import a fillable PDF, such as a state form, and fill it on the same screen.
 - [ ] F6 **Revision watch.** A weekly CI job compares the blanks with irs.gov and fails when one has changed. The
   app shows each form's revision date. A draft on an old revision says so.
-- [ ] F7 **Form guide.** Forms tied to roadmap stops, with questions, reasons and sources, on each matter and on
+- [x] F7 **Form guide.** Forms tied to roadmap stops, with questions, reasons and sources, on each matter and on
   the map of all clients.
 - [ ] F8 **Associates.** Name, credential, states and Tax Court admission for each, so that the right person is on
   the right form. The app knows one practitioner today.

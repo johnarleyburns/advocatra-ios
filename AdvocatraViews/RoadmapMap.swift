@@ -132,6 +132,10 @@ public struct RoadmapEntryLabel: View {
                         .font(.footnote)
                         .foregroundStyle(due < today ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                 }
+                if entry.openForms > 0 {
+                    Text(entry.openForms == 1 ? "1 form to finish" : "\(entry.openForms) forms to finish")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)

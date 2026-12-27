@@ -2,17 +2,22 @@
 # Form guide: which forms a client needs, by roadmap stop
 
 Asked for by the owner on 2026-12-26: forms tied to the taxpayer roadmap, "like an expert system".
-**These rules are a draft for his professional review.** Nothing here is in the app yet.
+**These rules are a draft for his professional review.** They have been in the app since 2026-12-26
+(`AdvocatraCore/FormGuideRules.swift`), so that he can judge them in use. Not in the app yet: the four rules that
+wait for a source, state forms, and associates.
+
+Changed while building: Form 9465 is suggested for persons only, because the form itself is for people (a business
+no longer operating can be named on it). For a business that needs time, start 433-B or 433-D by hand.
 
 ## How it works
 
 1. Each matter stands at a stop on its roadmap. The stop brings up its forms.
 2. Where a form depends on a fact, the guide asks one yes-or-no question. The answer is saved with the matter
-   and asked again only if he changes it. No answer means the form shows as "maybe".
+   and asked again only if he changes it. Until then the form is not listed, only the question.
 3. Every suggestion says **why**, and links to its source, normally the form's own text.
-4. Each form on a matter has a state: **needed, maybe, started, signed, sent, not needed**. The owner marks "sent"
-   himself, because the app sends nothing. "Not needed" keeps his reason.
-5. On the map of all clients, a stop shows how many needed forms are not done. Tapping it lists them by client.
+4. Each form on a matter has a state: **needed, started, signed, sent, not needed**. The owner marks the last
+   three himself, because the app sends nothing.
+5. On the map of all clients, each client shows how many forms are still to finish.
 
 The guide is a fixed list of rules, the same every time. It does no arithmetic and works out no deadline: a
 limit is asked as a question ("Is it $25,000 or less for each year?"), and he enters dates from the letter.
