@@ -108,7 +108,7 @@ import Testing
         #expect(status.needs.contains { $0.kind == .shortYear(2025) && $0.text == "2025 ended 16 hours short, 2 of them ethics" })
         #expect(status.needs.contains { $0.kind == .enrollment(2027) })
         // The front page says what is wrong, then what can be done about something next.
-        #expect(status.headline == "2025 ended 16 hours short, 2 of them ethics")
+        #expect(status.headline == "2024 ended 2 hours of ethics short")
         #expect(status.next?.kind == .enrollment(2027))
         var filed = short
         filed.renewalsFiled = [2027]
