@@ -7,13 +7,9 @@ import SwiftUI
 /// Nothing is added up. Every total is typed in.
 struct FormEditorView: View {
     let model: VaultFlowViewModel
-<<<<<<< HEAD
     @State private var draftId: String?
     /// Set when the form is begun as this screen opens.
     private let starting: (form: FormInfo, matterId: String)?
-=======
-    let draftId: String
->>>>>>> origin/main
     @State private var map: FormMap?
     @State private var values: [String: String] = [:]
     @State private var shows = Side.entries
@@ -37,7 +33,6 @@ struct FormEditorView: View {
 
     init(model: VaultFlowViewModel, draftId: String, shows: Side = .entries) {
         self.model = model
-<<<<<<< HEAD
         starting = nil
         _draftId = State(initialValue: draftId)
         _shows = State(initialValue: shows)
@@ -51,13 +46,6 @@ struct FormEditorView: View {
     }
 
     private var draft: FormDraft? { draftId.flatMap { model.records.form($0) } }
-=======
-        self.draftId = draftId
-        _shows = State(initialValue: shows)
-    }
-
-    private var draft: FormDraft? { model.records.form(draftId) }
->>>>>>> origin/main
     private var info: FormInfo? { draft.flatMap { FormCatalog.form($0.form) } }
 
     var body: some View {
@@ -98,11 +86,7 @@ struct FormEditorView: View {
         .onChange(of: shows) {
             focus = nil
             save()
-<<<<<<< HEAD
             make(map, info)
-=======
-            make()
->>>>>>> origin/main
         }
         .onChange(of: focus) { save() }
         .onChange(of: scenePhase) { save() }
@@ -198,7 +182,6 @@ struct FormEditorView: View {
     }
 
     private func load() {
-<<<<<<< HEAD
         guard map == nil else { return }
         if draftId == nil, let starting { draftId = model.startForm(starting.form, matterId: starting.matterId) }
         guard let draft = draftId.flatMap({ model.records.form($0) }), let info = FormCatalog.form(draft.form) else { return }
@@ -208,15 +191,6 @@ struct FormEditorView: View {
     }
 
     private func make(_ map: FormMap?, _ info: FormInfo?) {
-=======
-        guard map == nil, let draft, let info else { return }
-        values = draft.values
-        map = info.map()
-        make()
-    }
-
-    private func make() {
->>>>>>> origin/main
         guard let map, let info, let blank = info.blank else { return }
         result = FormFiller.fill(map, values: values, title: info.name, blank: blank)
     }

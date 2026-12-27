@@ -11,7 +11,6 @@ extension FormInfo {
     }
 }
 
-<<<<<<< HEAD
 extension VaultFlowViewModel {
     /// Begins a form with what the vault knows. Nil when it could not be saved.
     func startForm(_ form: FormInfo, matterId: String) -> String? {
@@ -30,14 +29,10 @@ extension VaultFlowViewModel {
 }
 
 /// The forms that a matter needs at its stop, and those begun for it.
-=======
-/// The forms begun for one matter.
->>>>>>> origin/main
 struct FormsSection: View {
     let model: VaultFlowViewModel
     let matter: Matter
     @State private var choosing = false
-<<<<<<< HEAD
     @State private var authorizing = false
 
     var body: some View {
@@ -52,26 +47,12 @@ struct FormsSection: View {
                     FormLabel(
                         name: FormCatalog.form(draft.form)?.name ?? draft.form,
                         detail: FormCatalog.form(draft.form)?.title ?? "")
-=======
-
-    var body: some View {
-        Section("Forms") {
-            ForEach(model.records.forms(matterId: matter.id)) { draft in
-                NavigationLink {
-                    FormEditorView(model: model, draftId: draft.id)
-                } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(FormCatalog.form(draft.form)?.name ?? draft.form)
-                        Text(FormCatalog.form(draft.form)?.title ?? "").font(.footnote).foregroundStyle(.secondary)
-                    }
->>>>>>> origin/main
                 }
                 .swipeActions {
                     Button("Delete", role: .destructive) { model.save { $0.deleteForm(draft.id) } }
                 }
             }
             Button("Start a Form", systemImage: "plus") { choosing = true }
-<<<<<<< HEAD
         } header: {
             Text("Forms")
         }
@@ -176,10 +157,6 @@ private struct FormLabel: View {
             Text(detail).font(.footnote).foregroundStyle(Color.secondary)
         }
         .multilineTextAlignment(.leading)
-=======
-        }
-        .sheet(isPresented: $choosing) { FormPicker(model: model, matter: matter) }
->>>>>>> origin/main
     }
 }
 
@@ -202,14 +179,7 @@ private struct FormPicker: View {
                                 Button {
                                     start(form)
                                 } label: {
-<<<<<<< HEAD
                                     FormLabel(name: form.name, detail: form.use)
-=======
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(form.name).foregroundStyle(Color.primary)
-                                        Text(form.use).font(.footnote).foregroundStyle(Color.secondary)
-                                    }
->>>>>>> origin/main
                                 }
                             }
                         }
@@ -224,21 +194,6 @@ private struct FormPicker: View {
     }
 
     private func start(_ form: FormInfo) {
-<<<<<<< HEAD
         if model.startForm(form, matterId: matter.id) != nil { dismiss() } else { problem = "The form could not be begun." }
-=======
-        guard let map = form.map(), let client = model.records.taxpayer(matter.taxpayerId) else {
-            problem = "The form could not be opened."
-            return
-        }
-        let facts = FormFacts(client: client, matter: matter, practice: model.records.practice)
-        let saved = model.save { records in
-            records.save(
-                FormDraft(
-                    id: model.newId(), taxpayerId: client.id, matterId: matter.id, form: form.id, revision: map.revision,
-                    values: map.prefilled(facts), changedAt: model.timestamp))
-        }
-        if saved { dismiss() } else { problem = "The form could not be saved." }
->>>>>>> origin/main
     }
 }
