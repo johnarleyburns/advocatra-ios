@@ -132,7 +132,7 @@ struct HomeView: View {
     }
 
     @ViewBuilder private var roadmap: some View {
-        if !model.records.taxpayers.isEmpty {
+        if !model.records.clients(matching: "").isEmpty {
             let board = model.records.roadmapBoard()
             Section {
                 link(HomeRoute.roadmap) { RoadmapOverview(board: board) }
@@ -167,24 +167,35 @@ struct HomeView: View {
 
     @ViewBuilder private var clients: some View {
         let found = model.records.clients(matching: search)
+        let study = model.records.studyClients(matching: search)
         if !found.isEmpty {
-            Section("Clients") {
-                ForEach(found) { client in
-                    link(ClientRoute(id: client.id)) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(client.name).font(.headline)
-                            ForEach(model.records.matters(taxpayerId: client.id).filter { $0.status != .closed }) {
-                                StandingLabel(matter: $0)
-                            }
-                            if model.records.matters(taxpayerId: client.id).isEmpty {
-                                Text("No matter yet").font(.footnote).foregroundStyle(.secondary)
-                            }
-                        }
+            Section("Clients") { rows(found) }
+        }
+        if !study.isEmpty {
+            Section {
+                rows(study)
+            } header: {
+                Label("Study", systemImage: "graduationcap")
+            }
+        }
+        if found.isEmpty, study.isEmpty, !search.isEmpty {
+            ContentUnavailableView.search(text: search)
+        }
+    }
+
+    private func rows(_ clients: [Taxpayer]) -> some View {
+        ForEach(clients) { client in
+            link(ClientRoute(id: client.id)) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(client.name).font(.headline)
+                    ForEach(model.records.matters(taxpayerId: client.id).filter { $0.status != .closed }) {
+                        StandingLabel(matter: $0)
+                    }
+                    if model.records.matters(taxpayerId: client.id).isEmpty {
+                        Text("No matter yet").font(.footnote).foregroundStyle(.secondary)
                     }
                 }
             }
-        } else if !search.isEmpty {
-            ContentUnavailableView.search(text: search)
         }
     }
 

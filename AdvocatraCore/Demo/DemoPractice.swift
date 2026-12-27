@@ -28,6 +28,15 @@ public enum DemoPractice {
         return records
     }
 
+    /// For looking at the study client's screens. It is not in the store pictures.
+    public static func addStudyClient(to records: inout PracticeRecords) throws {
+        records.save(try Taxpayer(id: "study", type: .individual, name: "Casey Invented", study: true))
+        records.save(
+            try Matter(
+                id: "study-lien", taxpayerId: "study", category: .collection, matterType: "Lien exercise", status: .open,
+                taxYears: [2022, 2023], openedDate: "2027-03-01"))
+    }
+
     private static func addServices(_ records: inout PracticeRecords) throws {
         let services: [(String, String, ServicePricing, Int)] = [
             ("s1", "Form 1040, simple return", .flat, 25_000),

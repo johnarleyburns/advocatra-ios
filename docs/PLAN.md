@@ -68,6 +68,7 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 - [x] 2.7 iPad: clients beside their matters, and entries beside the form.
 - [x] 2.8 Assistant for matters with the owner's own key.
 - [x] 2.8b Roadmap in the detail of Publication 5341, with ways on and search by letter number.
+- [x] 2.8c Study clients: invented, to practice on, and never mixed with the practice.
 - [x] 2.9 Demo practice, App Store screenshots and text, and the website. See `marketing/README.md`.
 - [ ] 2.10 App Store release: publish the listing, choose a price, a final icon, and submit.
 

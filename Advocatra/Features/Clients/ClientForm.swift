@@ -8,6 +8,7 @@ struct ClientForm: View {
     /// Gets the id of a client that was just added.
     let added: (String) -> Void
     @State private var type: TaxpayerType
+    @State private var isStudy: Bool
     @State private var name: String
     @State private var number: String
     @State private var employerNumber: String
@@ -29,6 +30,7 @@ struct ClientForm: View {
         self.added = added
         self.client = client
         _type = State(initialValue: client?.type ?? .individual)
+        _isStudy = State(initialValue: client?.isStudy ?? false)
         _name = State(initialValue: client?.name ?? "")
         _number = State(initialValue: client?.taxpayerIdNumber ?? "")
         _employerNumber = State(initialValue: client?.employerIdNumber ?? "")
@@ -60,13 +62,24 @@ struct ClientForm: View {
                     }
                 }
                 Section {
-                    Picker("Source", selection: $sourceId) {
-                        Text("Not set").tag(String?.none)
-                        ForEach(model.records.clientSources) { Text($0.name).tag(String?.some($0.id)) }
-                    }
-                    NavigationLink("Edit the List of Sources") { ClientSourcesView(model: model) }
+                    Toggle("Study Client", isOn: $isStudy).disabled(!mayBeStudy)
                 } footer: {
-                    Text("Who sent them to you.")
+                    Text(
+                        mayBeStudy
+                            ? "An invented client to practice on. It has matters, a roadmap and forms like any other, and stays out of "
+                                + "your deadlines, the practice roadmap and billing. Use made-up names and numbers."
+                            : "This client has fees, so they are a real client.")
+                }
+                if !isStudy {
+                    Section {
+                        Picker("Source", selection: $sourceId) {
+                            Text("Not set").tag(String?.none)
+                            ForEach(model.records.clientSources) { Text($0.name).tag(String?.some($0.id)) }
+                        }
+                        NavigationLink("Edit the List of Sources") { ClientSourcesView(model: model) }
+                    } footer: {
+                        Text("Who sent them to you.")
+                    }
                 }
                 Section("Taxpayer number") {
                     TextField(type == .individual ? "SSN or ITIN" : "EIN", text: $number)
@@ -116,6 +129,8 @@ struct ClientForm: View {
             }
         }
     }
+
+    private var mayBeStudy: Bool { client.map { model.records.canBeStudy(clientId: $0.id) } ?? true }
 
     private func save() {
         problem = nil
@@ -167,7 +182,8 @@ struct ClientForm: View {
                     phones: [phone.trimmed].filter { !$0.isEmpty } + (client?.phones.dropFirst() ?? []),
                     emails: [email.trimmed].filter { !$0.isEmpty } + (client?.emails.dropFirst() ?? []),
                     representationAuthorization: client?.representationAuthorization, notes: notes.trimmed.nilIfEmpty,
-                    birthDate: born, spouse: spouse, sourceId: sourceId))
+                    birthDate: born, spouse: spouse, sourceId: isStudy ? nil : sourceId,
+                    study: isStudy ? true : nil))
         }
         if saved {
             dismiss()

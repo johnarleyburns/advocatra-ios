@@ -79,10 +79,10 @@ public struct RoadmapBoard: Sendable, Equatable {
 }
 
 extension PracticeRecords {
-    /// Everyone: every line, with the stops where somebody stands.
+    /// Every real client: every line, with the stops where somebody stands.
     /// With `everyStop`, also the ones where nobody stands.
     public func roadmapBoard(waitingOn: Set<WaitingOn>? = nil, everyStop: Bool = false) -> RoadmapBoard {
-        let open = matters.filter { $0.status != .closed }
+        let open = matters.filter { $0.status != .closed && !isStudy($0.taxpayerId) }
         let busy = Set(open.map(\.taxpayerId))
         let shown = open.filter { waitingOn?.contains(Roadmap.current(of: $0).waitingOn) ?? true }
         return RoadmapBoard(

@@ -15,7 +15,7 @@ enum Demo {
         case clientRoadmap = "client-roadmap"
         case entries, filled, guide
         /// Shown as sheets, to look at them. They are not in the store.
-        case settings, sources, backup, stops
+        case settings, sources, backup, stops, study
         case matterRoadmap = "matter-roadmap"
         case everyStop = "every-stop"
         case newMatter = "new-matter"
@@ -128,6 +128,7 @@ private struct DemoScreens: ViewModifier {
                 case .home: break
                 case _ where screen.isSheet: isShown = true
                 case .client: path.append(ClientRoute(id: DemoPractice.featuredClientId))
+                case .study: path.append(ClientRoute(id: "study"))
                 case .matter: path.append(MatterRoute(id: DemoPractice.featuredMatterId))
                 default: path.append(screen)
                 }
@@ -154,7 +155,8 @@ private struct DemoDestination: View {
         case .entries: FormEditorView(model: model, draftId: Demo.formDraftId)
         case .guide: MatterView(model: model, matterId: "tomas-ia")
         case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
-        case .home, .client, .matter, .settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop: EmptyView()
+        case .home, .client, .matter, .settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .study:
+            EmptyView()
         }
     }
 

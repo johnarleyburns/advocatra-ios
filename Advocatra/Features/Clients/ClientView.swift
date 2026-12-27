@@ -18,9 +18,16 @@ struct ClientView: View {
     var body: some View {
         if let client = model.records.taxpayer(clientId) {
             ListColumns {
+                if client.isStudy {
+                    Section {
+                        Label("Study client", systemImage: "graduationcap").foregroundStyle(.purple)
+                    } footer: {
+                        Text("Invented, for practice. Not in your deadlines, the practice roadmap or billing.")
+                    }
+                }
                 onboarding
                 matters
-                billing
+                if !client.isStudy { billing }
                 paperwork
             } trailing: {
                 DocumentsSection(model: model, clientId: clientId, matterId: nil)

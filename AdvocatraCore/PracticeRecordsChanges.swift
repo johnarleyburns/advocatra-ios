@@ -7,8 +7,22 @@ extension PracticeRecords {
     public func taxpayer(_ id: String) -> Taxpayer? { taxpayers.first { $0.id == id } }
     public func matter(_ id: String) -> Matter? { matters.first { $0.id == id } }
 
-    /// Every client, or those whose name or matters contain the text, by name.
-    public func clients(matching text: String) -> [Taxpayer] {
+    /// Every real client, or those whose name or matters contain the text, by name.
+    public func clients(matching text: String) -> [Taxpayer] { people(matching: text).filter { !$0.isStudy } }
+
+    /// The invented ones, kept apart.
+    public func studyClients(matching text: String) -> [Taxpayer] { people(matching: text).filter(\.isStudy) }
+
+    /// Fees make somebody a real client.
+    public func canBeStudy(clientId: String) -> Bool {
+        !billing.engagements.contains { $0.taxpayerId == clientId }
+            && !billing.invoices.contains { $0.taxpayerId == clientId }
+            && !billing.retainers.contains { $0.taxpayerId == clientId }
+    }
+
+    func isStudy(_ clientId: String) -> Bool { taxpayer(clientId)?.isStudy == true }
+
+    private func people(matching text: String) -> [Taxpayer] {
         let wanted = text.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return
             taxpayers
@@ -30,11 +44,13 @@ extension PracticeRecords {
     }
 
     /// Open tasks of matters that are not closed: soonest first, undated last.
+    /// Those of a study client come only when asked for by client or matter.
     public func openTasks(taxpayerId: String? = nil, matterId: String? = nil) -> [CaseTask] {
         let live = Set(
             matters.filter {
                 $0.status != .closed && (taxpayerId == nil || $0.taxpayerId == taxpayerId)
                     && (matterId == nil || $0.id == matterId)
+                    && (taxpayerId != nil || matterId != nil || !isStudy($0.taxpayerId))
             }.map(\.id))
         return tasks.filter { $0.status == .open && live.contains($0.matterId) }.sorted {
             ($0.dueDate ?? "9999", $0.title, $0.id) < ($1.dueDate ?? "9999", $1.title, $1.id)
@@ -70,7 +86,11 @@ extension PracticeRecords {
 
     // MARK: Changing
 
-    public mutating func save(_ client: Taxpayer) { taxpayers.replaceOrAppend(client) }
+    public mutating func save(_ client: Taxpayer) {
+        var client = client
+        if client.isStudy, !canBeStudy(clientId: client.id) { client.study = nil }
+        taxpayers.replaceOrAppend(client)
+    }
     public mutating func save(_ document: CaseDocument) { documents.replaceOrAppend(document) }
     public mutating func save(_ task: CaseTask) { tasks.replaceOrAppend(task) }
 
