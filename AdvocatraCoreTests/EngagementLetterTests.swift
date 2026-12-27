@@ -60,8 +60,8 @@ import Testing
 }
 
 @Suite struct OnboardingTests {
-    private func records(_ category: MatterCategory?) throws -> VaultRecords {
-        var records = VaultRecords.empty
+    private func records(_ category: MatterCategory?) throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         records.save(
             try Taxpayer(id: "t", type: .individual, name: "Ada", taxpayerIdNumber: "000123456", address: "2 Oak"))
         if let category {
@@ -89,15 +89,15 @@ import Testing
         for (id, type) in [("a", CaseDocumentType.engagementLetter), ("b", .authorization), ("c", .identification)] {
             records.save(
                 CaseDocument(
-                    id: id, taxpayerId: "t", type: type, description: id, encryptedObjectRef: id,
+                    id: id, taxpayerId: "t", type: type, description: id, fileRef: id,
                     uploadedAt: "2027-01-05T00:00:00Z"))
         }
         #expect(done() == [.details, .matter, .letter, .authorization, .identification])
         #expect(Onboarding.steps(for: "gone", in: records).isEmpty)
     }
 
-    @Test func aVaultFromBeforeThePracticeProfileStillOpens() throws {
-        let old = try JSONDecoder().decode(VaultRecords.self, from: Data(#"{"taxpayers":[]}"#.utf8))
+    @Test func recordsFromBeforeThePracticeProfileStillOpen() throws {
+        let old = try JSONDecoder().decode(PracticeRecords.self, from: Data(#"{"taxpayers":[]}"#.utf8))
         #expect(old.practice == .empty)
         #expect(old == .empty)
     }

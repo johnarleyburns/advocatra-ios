@@ -22,7 +22,13 @@ Decided by the owner on 2026-12-26, after trying it on his phone:
 - **Backups by themselves, of everything, kept for 7 years**, with a reminder.
 - **An assistant for matters**, as in Saldima: his own key, off until he connects one.
 - The app stays on the **iPad** and should use its space.
-- Encryption is described as what it is: Apple's own.
+
+Decided by the owner on 2026-12-27:
+
+- **No vault of our own.** Files are ordinary files that iOS encrypts, as in Saldima, with no passphrase or
+  recovery code. Face ID or the passcode opens the app, and that can be turned off.
+- A backup is a ZIP file, locked with a password in the `age` format unless he turns the password off.
+- Nothing from before has to open, because the app is not released.
 
 "Prepares forms" is read as: practice and representation forms, one official IRS PDF at a time, with
 nothing calculated. A Form 1040 with computed tax is not in this plan.
@@ -31,7 +37,7 @@ nothing calculated. A Form 1040 with computed tax is not in this plan.
 
 - [x] 1.1 Remove the cloud code. A CI guard keeps networking code out.
 - [x] 1.2 Clients, matters with a roadmap, and deadlines. The app locks when it leaves the screen.
-- [x] 1.3 Scan or import documents, each encrypted in the vault. One encrypted backup file with
+- [x] 1.3 Scan or import documents, kept as PDFs. One backup file with
   everything in it, and restore on a new phone.
 - [x] 1.4 Engagement letter from the owner's template, signed on the phone.
 - [x] 1.5 Forms 2848 and 8821 on the official IRS PDFs, signed on the phone or printed for ink.
@@ -56,7 +62,7 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
   statement of account.
 - [x] 2.5 First steps: roadmap from the first client on, starting stop, tax years, client sources, ? help.
 - [x] 2.6 Backups by themselves into a chosen folder, kept for 7 years, with a reminder.
-- [ ] 2.6b Open an old backup to read it beside the vault, without restoring it.
+- [ ] 2.6b Open an old backup to read it beside the current records, without restoring it.
 - [x] 2.7 iPad: clients beside their matters, and entries beside the form.
 - [x] 2.8 Assistant for matters with the owner's own key.
 - [x] 2.9 Demo practice, App Store screenshots and text, and the website. See `marketing/README.md`.

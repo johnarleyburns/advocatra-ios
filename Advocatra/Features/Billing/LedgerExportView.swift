@@ -5,14 +5,14 @@ import UniformTypeIdentifiers
 
 /// A file of payments for Saldima, GnuCash or a spreadsheet.
 struct LedgerExportView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     @State private var first: Date
     @State private var last = Date()
     @State private var cashOnly = true
     @State private var exporting = false
     @State private var result: String?
 
-    init(model: VaultFlowViewModel) {
+    init(model: AppModel) {
         self.model = model
         let year = Calendar.current.component(.year, from: Date())
         _first = State(initialValue: CaseDay.date(from: "\(year)-01-01", calendar: .current) ?? Date())

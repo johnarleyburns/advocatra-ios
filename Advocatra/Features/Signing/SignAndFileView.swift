@@ -5,7 +5,7 @@ import SwiftUI
 /// Shows a document, then either gives it out unsigned for ink, or takes the
 /// signatures here and files the result.
 struct SignAndFileView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let clientId: String
     let matterId: String?
     let title: String
@@ -41,7 +41,7 @@ struct SignAndFileView: View {
                 if filed {
                     Label("Signed and filed", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                 } else if isSigned {
-                    Button("File in the Vault", action: file).buttonStyle(.borderedProminent)
+                    Button("File with the Client", action: file).buttonStyle(.borderedProminent)
                 } else {
                     HStack {
                         signButton("\(clientSigner) signs", .client, clientMark)

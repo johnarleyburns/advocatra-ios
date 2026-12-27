@@ -67,7 +67,7 @@ struct AssistantSettingsView: View {
 
 /// On a matter: a question, exactly what goes out with it, and the answer.
 struct AskAssistantView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let matterId: String
     @State private var assistant = AssistantModel()
     @State private var question = MatterBrief.suggestions[0]

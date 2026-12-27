@@ -5,7 +5,7 @@ import Foundation
 /// `LetterRenderer` draws. It is made to be shared, so the matter's private
 /// notes and the client's tax number are never in it.
 public enum ActivityReport {
-    public static func text(for matterId: String, in records: VaultRecords, on day: String, calendar: Calendar) -> String? {
+    public static func text(for matterId: String, in records: PracticeRecords, on day: String, calendar: Calendar) -> String? {
         guard let matter = records.matter(matterId), let client = records.taxpayer(matter.taxpayerId) else { return nil }
         let practice = records.practice
         let from = practice.firmName.isEmpty ? practice.name : practice.firmName

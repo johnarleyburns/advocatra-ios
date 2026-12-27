@@ -10,7 +10,7 @@ public enum MatterBrief {
 
     /// Without the notes and the log unless asked for, because those are free text.
     public static func text(
-        matterId: String, question: String, includesNotes: Bool, in records: VaultRecords, today: String
+        matterId: String, question: String, includesNotes: Bool, in records: PracticeRecords, today: String
     ) -> String? {
         guard let matter = records.matter(matterId), let client = records.taxpayer(matter.taxpayerId) else { return nil }
         let here = Roadmap.current(of: matter)
@@ -90,11 +90,11 @@ public struct MatterAnswer: Decodable, Sendable, Equatable {
     }
 }
 
-/// Takes out what says whose case it is, as far as the vault knows it.
+/// Takes out what says whose case it is, as far as the records know it.
 struct Redaction {
     private var words: [(pattern: String, stand: String)] = []
 
-    init(records: VaultRecords, matter: Matter) {
+    init(records: PracticeRecords, matter: Matter) {
         for client in records.taxpayers {
             let isTheirs = client.id == matter.taxpayerId
             name(client.name, isTheirs ? "[client]" : "[name]", isPerson: client.type == .individual && isTheirs)

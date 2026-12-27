@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Calls, letters and meetings of one matter, and the report made from them.
 struct ContactLogSection: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let matterId: String
     @State private var adding = false
     @State private var editing: Correspondence?
@@ -39,7 +39,7 @@ struct ContactLogSection: View {
 }
 
 private struct ContactForm: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let matterId: String
     let contact: Correspondence?
     @State private var method: CorrespondenceMethod
@@ -49,7 +49,7 @@ private struct ContactForm: View {
     @State private var summary: String
     @Environment(\.dismiss) private var dismiss
 
-    init(model: VaultFlowViewModel, matterId: String, contact: Correspondence?) {
+    init(model: AppModel, matterId: String, contact: Correspondence?) {
         self.model = model
         self.matterId = matterId
         self.contact = contact
@@ -107,7 +107,7 @@ private struct ContactForm: View {
 }
 
 private struct ActivityReportView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let matterId: String
 
     var body: some View {

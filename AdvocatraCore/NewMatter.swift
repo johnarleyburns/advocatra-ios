@@ -17,7 +17,7 @@ public struct NewMatter: Sendable, Equatable {
     }
 }
 
-extension VaultRecords {
+extension PracticeRecords {
     public mutating func open(
         _ new: NewMatter, id: String, clientId: String, on day: String, entryId: String, at timestamp: String,
         docket: String? = nil, notes: String? = nil, isJoint: Bool = false

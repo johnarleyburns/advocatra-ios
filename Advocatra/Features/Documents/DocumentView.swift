@@ -6,7 +6,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct DocumentView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let document: CaseDocument
     @State private var pdf: Data?
     @State private var failed = false
@@ -71,7 +71,7 @@ struct PDFPreview: UIViewRepresentable {
     final class Coordinator { var shown: Data? }
 }
 
-/// Mail, Files, Print and the rest. What is shared leaves the vault unencrypted.
+/// Mail, Files, Print and the rest. What is shared is no longer protected.
 struct SharePDFButton: View {
     let pdf: Data
     let name: String

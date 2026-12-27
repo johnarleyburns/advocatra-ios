@@ -31,8 +31,9 @@ import Testing
     }
 
     @Test func eachDayHasOneFile() {
-        #expect(BackupKeeping.fileName(on: "2027-01-05") == "Advocatra 2027-01-05.advocatra")
-        var plan = BackupPlan(mark: Data(), folder: "Backups")
+        #expect(BackupKeeping.fileName(on: "2027-01-05", isLocked: false) == "Advocatra 2027-01-05.zip")
+        #expect(BackupKeeping.fileName(on: "2027-01-05", isLocked: true) == "Advocatra 2027-01-05.zip.age")
+        var plan = BackupPlan(mark: Data(), folder: "Backups", isLocked: true)
         plan.made(on: "2027-01-05", contents: "a")
         plan.made(on: "2027-01-05", contents: "b")
         #expect(plan.days == ["2027-01-05"] && plan.contents == "b")

@@ -5,7 +5,7 @@ import SwiftUI
 
 /// What is due next, and every client with where their matters stand.
 struct HomeView: View {
-    @Bindable var model: VaultFlowViewModel
+    @Bindable var model: AppModel
     @State private var search = ""
     @State private var addingClient = false
     @State private var showingSettings = false
@@ -119,7 +119,7 @@ struct HomeView: View {
         .searchable(text: $search, prompt: "Clients and matters")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button("Lock", systemImage: "lock") { model.lock() }
+                if model.hasAppLock { Button("Lock", systemImage: "lock") { model.lock() } }
             }
             ToolbarItem(placement: .topBarLeading) {
                 Button("Settings", systemImage: "gearshape") { showingSettings = true }
@@ -256,7 +256,7 @@ enum DayText {
 }
 
 struct AllTasksView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
 
     var body: some View {
         List(model.records.openTasks()) { task in

@@ -33,14 +33,14 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
     /// The owner's own engagement letter. Nil means the starter text.
     public var letterTemplate: String?
     /// Where clients send Zelle payments: a tag, email address or phone number.
-    /// Optional like everything added after the first build, so old vaults open.
+    /// Optional like everything added after the first build, so older records open.
     public var zelle: String?
     /// Anything else an invoice should say about paying.
     public var paymentNote: String?
     /// Whether the phone reminds the owner of deadlines. Nil is off.
     public var remindersOn: Bool?
-    /// Leaves the phone's passcode out as a way to open the vault. Nil is off.
-    public var biometryOnly: Bool?
+    /// Opens the app without asking for a face, finger or passcode. Nil is off: it asks.
+    public var appLockOff: Bool?
 
     public static let empty = PracticeProfile(
         name: "", firmName: "", address: "", phone: "", fax: "", email: "", cafNumber: "", ptin: "",
@@ -50,7 +50,7 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
         name: String, firmName: String, address: String, phone: String, fax: String, email: String,
         cafNumber: String, ptin: String, designation: Designation, jurisdiction: String, licenseNumber: String,
         letterTemplate: String? = nil, zelle: String? = nil, paymentNote: String? = nil, remindersOn: Bool? = nil,
-        biometryOnly: Bool? = nil
+        appLockOff: Bool? = nil
     ) {
         self.name = name
         self.firmName = firmName
@@ -67,6 +67,6 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
         self.zelle = zelle
         self.paymentNote = paymentNote
         self.remindersOn = remindersOn
-        self.biometryOnly = biometryOnly
+        self.appLockOff = appLockOff
     }
 }

@@ -21,9 +21,9 @@ on the field or in the form's embedded template. So:
   script writes the labels into a small file for each form, and a person corrects them.
 - [x] F2 **One screen for all forms.** Questions grouped by the form's own parts, with the page beside them.
   Known facts are filled in: client, practice, matter, years. Everything can be changed.
-- [x] F3 **Drafts.** Saved encrypted in the vault and in the backup, with a round-trip test. A finished form is
+- [x] F3 **Drafts.** Saved with the records and in the backup, with a round-trip test. A finished form is
   flattened and filed with the client's documents.
-- [x] F4 **Client facts that forms ask for**: spouse and dates of birth, optional, so old vaults open. A matter
+- [x] F4 **Client facts that forms ask for**: spouse and dates of birth, optional, so older records open. A matter
   marked as joint names both spouses. A financial statement asks for the spouse either way. Names and addresses are
   still typed whole and split by the app; the owner can correct each box.
 - [ ] F5 **Any other PDF.** Import a fillable PDF, such as a state form, and fill it on the same screen.

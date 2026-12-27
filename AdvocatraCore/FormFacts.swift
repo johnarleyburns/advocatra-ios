@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-/// What the vault already knows and forms ask for. A fact that is missing or
+/// What the records already know and forms ask for. A fact that is missing or
 /// cannot be read with certainty is nil, and the box stays empty.
 public struct FormFacts: Sendable, Equatable {
     public static let keys: Set<String> = [

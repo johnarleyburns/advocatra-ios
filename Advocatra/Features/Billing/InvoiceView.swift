@@ -4,7 +4,7 @@ import AdvocatraForms
 import SwiftUI
 
 struct InvoiceRows: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let invoices: [Invoice]
     var showsClient = false
 
@@ -32,7 +32,7 @@ struct InvoiceRows: View {
 }
 
 struct UnpaidView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
 
     var body: some View {
         List {
@@ -46,7 +46,7 @@ struct UnpaidView: View {
 }
 
 struct InvoiceView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let invoiceId: String
     @State private var paying = false
     @State private var confirmingVoid = false
@@ -120,7 +120,7 @@ struct InvoiceView: View {
 }
 
 private struct PaymentForm: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let invoice: Invoice
     @State private var amount: String
     @State private var method = PaymentMethod.zelle
@@ -129,7 +129,7 @@ private struct PaymentForm: View {
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
-    init(model: VaultFlowViewModel, invoice: Invoice, left: Int) {
+    init(model: AppModel, invoice: Invoice, left: Int) {
         self.model = model
         self.invoice = invoice
         _amount = State(initialValue: Cents.plain(left))

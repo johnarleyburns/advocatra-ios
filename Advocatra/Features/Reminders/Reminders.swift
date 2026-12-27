@@ -13,7 +13,7 @@ enum Reminders {
     /// Puts the reminders on the phone in place of the ones there now. The calls
     /// are queued by iOS in this order, so a later change always wins.
     static func schedule(
-        _ records: VaultRecords, lastBackup: String?, isBackedUp: Bool, today: String, now: Date = Date()
+        _ records: PracticeRecords, lastBackup: String?, isBackedUp: Bool, today: String, now: Date = Date()
     ) {
         #if DEBUG
         if Demo.isOn { return }
@@ -61,7 +61,7 @@ enum Reminders {
 }
 
 struct RemindersSection: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     @State private var blocked = false
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase

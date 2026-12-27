@@ -11,8 +11,8 @@ extension FormInfo {
     }
 }
 
-extension VaultFlowViewModel {
-    /// Begins a form with what the vault knows. Nil when it could not be saved.
+extension AppModel {
+    /// Begins a form with what the records know. Nil when it could not be saved.
     func startForm(_ form: FormInfo, matterId: String) -> String? {
         guard let map = form.map(), let matter = records.matter(matterId), let client = records.taxpayer(matter.taxpayerId)
         else { return nil }
@@ -30,7 +30,7 @@ extension VaultFlowViewModel {
 
 /// The forms that a matter needs at its stop, and those begun for it.
 struct FormsSection: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let matter: Matter
     @State private var choosing = false
     @State private var authorizing = false
@@ -161,7 +161,7 @@ private struct FormLabel: View {
 }
 
 private struct FormPicker: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let matter: Matter
     @State private var search = ""
     @State private var problem: String?

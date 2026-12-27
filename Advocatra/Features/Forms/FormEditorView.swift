@@ -6,7 +6,7 @@ import SwiftUI
 /// Any official form: its entries as a list, and the page they go on.
 /// Nothing is added up. Every total is typed in.
 struct FormEditorView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     @State private var draftId: String?
     /// Set when the form is begun as this screen opens.
     private let starting: (form: FormInfo, matterId: String)?
@@ -32,14 +32,14 @@ struct FormEditorView: View {
         var fields: [FormField]
     }
 
-    init(model: VaultFlowViewModel, draftId: String, shows: Side = .entries) {
+    init(model: AppModel, draftId: String, shows: Side = .entries) {
         self.model = model
         starting = nil
         _draftId = State(initialValue: draftId)
         _shows = State(initialValue: shows)
     }
 
-    init(model: VaultFlowViewModel, starting form: FormInfo, matterId: String) {
+    init(model: AppModel, starting form: FormInfo, matterId: String) {
         self.model = model
         starting = (form, matterId)
         _draftId = State(initialValue: nil)

@@ -9,50 +9,72 @@ import Testing
 
     private func sample() -> BackupArchive {
         BackupArchive(
-            manifest: Data("m".utf8), snapshot: Data("s".utf8),
+            records: Data("{}".utf8),
             documents: [ref: Data([0, 1, 2]), String(repeating: "b2", count: 32): Data()])
     }
 
     @Test func whatGoesInComesOut() throws {
-        #expect(try BackupArchive(reading: sample().encoded()) == sample())
-        let empty = BackupArchive(manifest: Data("m".utf8), snapshot: nil, documents: [:])
-        #expect(try BackupArchive(reading: empty.encoded()) == empty)
+        #expect(try BackupArchive(reading: sample().encoded(on: "2027-01-05")) == sample())
+        let empty = BackupArchive(records: Data("{}".utf8), documents: [:])
+        #expect(try BackupArchive(reading: empty.encoded(on: "2027-01-05")) == empty)
     }
 
-    /// A backup file made by version 1. It must open for ever.
-    @Test func theFirstFormatStillOpens() throws {
-        var file = Data("ADVOCATRA-BACKUP-1\n".utf8)
-        file += [0, 0, 0, 2]
-        file += [0, 13] + Data("manifest.json".utf8) + [0, 0, 0, 0, 0, 0, 0, 1] + Data("m".utf8)
-        file += [0, 74] + Data("documents/\(ref)".utf8) + [0, 0, 0, 0, 0, 0, 0, 2] + [7, 8]
-        let read = try BackupArchive(reading: file)
-        #expect(read == BackupArchive(manifest: Data("m".utf8), snapshot: nil, documents: [ref: Data([7, 8])]))
-        #expect(read.encoded() == file)
+    /// Made by Python's zipfile, not by the app. This format must open for ever.
+    @Test func aBackupPackedByAnotherProgramOpens() throws {
+        let file = try #require(Data(
+                base64Encoded: """
+                    UEsDBBQAAAAAAAAAJV5Dv6ajAgAAAAIAAAAMAAAAcmVjb3Jkcy5qc29ue31QSwMEFAAAAAAAAAAlXn+JVAgDAAAAAw\
+                    AAAE4AAABkb2N1bWVudHMvYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFh\
+                    MWExYTFhMWExYTFhMS5wZGYAAQJQSwECFAMUAAAAAAAAACVeQ7+mowIAAAACAAAADAAAAAAAAAAAAAAAgAEAAAAAcm\
+                    Vjb3Jkcy5qc29uUEsBAhQDFAAAAAAAAAAlXn+JVAgDAAAAAwAAAE4AAAAAAAAAAAAAAIABLAAAAGRvY3VtZW50cy9h\
+                    MWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExLnBkZl\
+                    BLBQYAAAAAAgACALYAAACbAAAAAAA=
+                    """))
+        #expect(try BackupArchive(reading: file) == BackupArchive(records: Data("{}".utf8), documents: [ref: Data([0, 1, 2])]))
     }
 
-    @Test func aFileCutShortAnywhereIsRefused() {
-        let whole = sample().encoded()
+    @Test func aFileCutShortAnywhereIsRefused() throws {
+        let whole = try sample().encoded(on: "2027-01-05")
         for length in 0..<whole.count {
             #expect(throws: BackupArchive.Problem.self) { try BackupArchive(reading: whole.prefix(length)) }
         }
     }
 
-    @Test func extraBytesAndOtherFilesAreRefused() {
-        #expect(throws: BackupArchive.Problem.self) { try BackupArchive(reading: sample().encoded() + [0]) }
-        #expect(throws: BackupArchive.Problem.self) { try BackupArchive(reading: Data("%PDF-1.7".utf8)) }
+    @Test func aChangedByteNeverCrashesAndNeverChangesARecord() throws {
+        let whole = try sample().encoded(on: "2027-01-05")
+        for index in whole.indices {
+            var changed = whole
+            changed[index] ^= 0xFF
+            if let read = try? BackupArchive(reading: changed) { #expect(read.records == sample().records) }
+        }
     }
 
-    @Test(arguments: ["documents/../../evil", "/etc/passwd", "documents/", "notes.txt"])
-    func namesThatAreNotOursAreRefused(_ name: String) {
-        var file = Data("ADVOCATRA-BACKUP-1\n".utf8) + [0, 0, 0, 1]
-        file += [0, UInt8(name.utf8.count)] + Data(name.utf8) + [0, 0, 0, 0, 0, 0, 0, 0]
-        #expect(throws: BackupArchive.Problem.self) { try BackupArchive(reading: file) }
+    @Test(arguments: ["documents/../../evil.pdf", "/etc/passwd", "documents/.pdf", "notes.txt"])
+    func namesThatAreNotOursAreRefused(_ name: String) throws {
+        let file = try Zip.pack([("records.json", Data("{}".utf8)), (name, Data())], day: "2027-01-05")
+        #expect(throws: BackupArchive.Problem.notABackup) { try BackupArchive(reading: file) }
+    }
+
+    @Test func otherFilesAreRefused() throws {
+        #expect(throws: BackupArchive.Problem.notABackup) { try BackupArchive(reading: Data("%PDF-1.7".utf8)) }
+        let file = try Zip.pack([("documents/\(ref).pdf", Data())], day: "2027-01-05")
+        #expect(throws: BackupArchive.Problem.notABackup) { try BackupArchive(reading: file) }
     }
 
     /// A slice does not start at index 0.
     @Test func aSliceOfALargerFileReadsTheSame() throws {
-        let padded = Data([9, 9, 9]) + sample().encoded()
+        let padded = Data([9, 9, 9]) + (try sample().encoded(on: "2027-01-05"))
         #expect(try BackupArchive(reading: padded.dropFirst(3)) == sample())
+    }
+
+    @Test func theChecksumIsTheStandardOne() {
+        #expect(Zip.crc32(Data("123456789".utf8)) == 0xCBF4_3926)
+    }
+
+    @Test func aPasswordIsLongEnoughAndTypedTwice() {
+        #expect(BackupPassword.problem("short", again: "short") != nil)
+        #expect(BackupPassword.problem("long enough", again: "long enuogh") != nil)
+        #expect(BackupPassword.problem("long enough", again: "long enough") == nil)
     }
 }
 

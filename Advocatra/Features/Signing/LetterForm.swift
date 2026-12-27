@@ -4,7 +4,7 @@ import AdvocatraForms
 import SwiftUI
 
 struct LetterForm: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let client: Taxpayer
     @State private var matterId: String?
     @State private var services = ""

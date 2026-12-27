@@ -4,7 +4,7 @@
 Client and case files for a solo tax practice, kept on your iPhone. For enrolled agents, CPAs and tax
 attorneys who prepare returns, represent taxpayers before the IRS, or both.
 
-- Everything is encrypted on the phone. No account, no server, no analytics.
+- Files stay on the phone, encrypted by iOS. No account, no server, no analytics.
 - It never files or sends anything. You prepare forms here, then file or mail them yourself.
 
 ## Status

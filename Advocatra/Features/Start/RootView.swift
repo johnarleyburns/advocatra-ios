@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SwiftUI
+
+struct RootView: View {
+    #if DEBUG
+    @State private var model = AppModel(store: Demo.isOn ? Demo.store : .default)
+    #else
+    @State private var model = AppModel()
+    #endif
+    @State private var shield = PrivacyShield()
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        Group {
+            switch model.stage {
+            case .loading:
+                ProgressView()
+            case .welcome:
+                WelcomeView(model: model)
+            case .noPasscode:
+                NoPasscodeView(model: model)
+            case .locked:
+                LockedView(model: model)
+            case .open:
+                HomeView(model: model)
+            }
+        }
+        .task {
+            #if DEBUG
+            if Demo.isOn {
+                do { try model.openDemo() } catch { fatalError("Demo: \(error)") }
+                return
+            }
+            #endif
+            await model.open()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active:
+                shield.hide()
+                Task { await model.cameBack() }
+            case .background:
+                shield.show()
+                model.leftTheScreen()
+            default:
+                if model.stage == .open { shield.show() }
+            }
+        }
+    }
+}

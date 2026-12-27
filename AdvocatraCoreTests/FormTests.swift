@@ -148,8 +148,8 @@ import Testing
 
     // MARK: Drafts
 
-    private func records() throws -> VaultRecords {
-        var records = VaultRecords.empty
+    private func records() throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         records.save(person)
         records.save(
             try Matter(id: "m", taxpayerId: "t", category: .collection, matterType: "x", status: .open, openedDate: "2027-01-05"))
@@ -160,10 +160,10 @@ import Testing
         return records
     }
 
-    @Test func draftsSurviveSavingAndOldVaultsHaveNone() throws {
+    @Test func draftsSurviveSavingAndOlderRecordsHaveNone() throws {
         let records = try records()
-        #expect(try JSONDecoder().decode(VaultRecords.self, from: JSONEncoder().encode(records)) == records)
-        #expect(try JSONDecoder().decode(VaultRecords.self, from: Data("{}".utf8)).forms.isEmpty)
+        #expect(try JSONDecoder().decode(PracticeRecords.self, from: JSONEncoder().encode(records)) == records)
+        #expect(try JSONDecoder().decode(PracticeRecords.self, from: Data("{}".utf8)).forms.isEmpty)
         #expect(records.forms(taxpayerId: "t").map(\.id) == ["d2", "d1"])
         #expect(records.forms(matterId: "m").map(\.id) == ["d1"])
     }

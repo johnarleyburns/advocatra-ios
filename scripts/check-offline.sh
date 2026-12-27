@@ -7,7 +7,7 @@ cd "${CI_VALIDATE_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 
 matches="$(
     grep -REn 'URLSession|URLRequest|NWConnection|import (Network|CloudKit|WebKit)\b|CFStream' \
-        Advocatra AdvocatraCore AdvocatraForms AdvocatraVault AdvocatraViews --include='*.swift' |
+        Advocatra AdvocatraCore AdvocatraForms AdvocatraStorage AdvocatraViews --include='*.swift' |
         grep -v '^Advocatra/Features/Assistant/AssistantTransport.swift:' || true
 )"
 if [ -n "$matches" ]; then

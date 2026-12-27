@@ -1,0 +1,193 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import AdvocatraCore
+import Foundation
+import Testing
+
+@testable import AdvocatraStorage
+
+private func directory() -> URL {
+    FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+}
+
+private let scan = Data("%PDF-1.7 a letter to Ada Example".utf8)
+
+private func filled(_ store: PracticeStore) throws -> PracticeRecords {
+    let ref = try store.saveDocument(scan)
+    let records = PracticeRecords(
+        taxpayers: [try Taxpayer(id: "t", type: .individual, name: "Ada Example")],
+        documents: [
+            CaseDocument(
+                id: "d", taxpayerId: "t", type: .notice, description: "Letter", fileRef: ref,
+                uploadedAt: "2027-01-01T00:00:00Z")
+        ])
+    try store.save(records)
+    return records
+}
+
+@Suite struct BackupTests {
+    private let password = "correct horse battery staple"
+    private let day = "2027-01-05"
+
+    private func make(_ store: PracticeStore, _ password: String?) throws -> Data {
+        try Backup.make(from: store, password: password, today: day, work: 4)
+    }
+
+    @Test(arguments: [true, false])
+    func aNewDeviceGetsEverythingBack(isLocked: Bool) throws {
+        let old = PracticeStore(directory: directory())
+        let records = try filled(old)
+        let file = try make(old, isLocked ? password : nil)
+        #expect(Backup.isLocked(file) == isLocked)
+
+        let new = PracticeStore(directory: directory())
+        try Backup.restore(file, password: isLocked ? password : nil, into: new)
+        #expect(try new.load() == records)
+        #expect(try new.loadDocument(records.documents[0].fileRef) == scan)
+        #expect(new.digest() == old.digest())
+    }
+
+    @Test func aLockedFileShowsNothingOfTheClient() throws {
+        let store = PracticeStore(directory: directory())
+        _ = try filled(store)
+        let file = try make(store, password)
+        for secret in ["Ada", "Example", "Letter", "%PDF", "records", password] {
+            #expect(file.range(of: Data(secret.utf8)) == nil)
+        }
+    }
+
+    @Test func theWrongPasswordRestoresNothing() throws {
+        let store = PracticeStore(directory: directory())
+        _ = try filled(store)
+        let file = try make(store, password)
+        let new = PracticeStore(directory: directory())
+        #expect(throws: Backup.Problem.wrongPassword) { try Backup.restore(file, password: "something else", into: new) }
+        #expect(throws: Backup.Problem.needsPassword) { try Backup.restore(file, password: nil, into: new) }
+        #expect(try new.load() == nil)
+    }
+
+    @Test func recordsAreNeverReplaced() throws {
+        let store = PracticeStore(directory: directory())
+        _ = try filled(store)
+        let file = try make(store, nil)
+        #expect(throws: Backup.Problem.alreadyInUse) { try Backup.restore(file, password: nil, into: store) }
+    }
+
+    @Test func aBackupIsNotMadeWhenADocumentIsGone() throws {
+        let store = PracticeStore(directory: directory())
+        let records = try filled(store)
+        store.deleteDocument(records.documents[0].fileRef)
+        #expect(throws: DocumentProblem.self) { try make(store, nil) }
+    }
+
+    @Test func aBackupWithoutOneOfItsDocumentsIsRefused() throws {
+        let store = PracticeStore(directory: directory())
+        _ = try filled(store)
+        var archive = try BackupArchive(reading: make(store, nil))
+        archive.documents = [:]
+        let file = try archive.encoded(on: day)
+        let new = PracticeStore(directory: directory())
+        #expect(throws: Backup.Problem.incomplete) { try Backup.restore(file, password: nil, into: new) }
+        #expect(try new.load() == nil)
+    }
+
+    // MARK: By itself
+
+    @Test(arguments: [true, false])
+    func aFolderGetsOneFileADayAndLosesOldOnes(isLocked: Bool) throws {
+        let store = PracticeStore(directory: directory())
+        let records = try filled(store)
+        let folder = directory()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // A file that is not ours stays, whatever its age.
+        let end = isLocked ? "zip.age" : "zip"
+        try Data().write(to: folder.appendingPathComponent("Advocatra 2010-01-01.\(end)"))
+        let place = try BackupFolder.remember(folder)
+        var plan = BackupPlan(mark: place.mark, folder: place.name, isLocked: isLocked)
+        for day in ["2027-01-05", "2027-01-05"] + (1...20).map({ String(format: "2034-03-%02d", $0) }) {
+            plan = try Backup.run(plan, from: store, password: password, today: day, work: 1)
+        }
+        #expect(plan.contents == store.digest())
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
+        #expect(names.count == 14 + 1 && names.first == "Advocatra 2010-01-01.\(end)")
+
+        let file = try Data(contentsOf: folder.appendingPathComponent("Advocatra 2034-03-20.\(end)"))
+        #expect(Backup.isLocked(file) == isLocked)
+        let new = PracticeStore(directory: directory())
+        try Backup.restore(file, password: password, into: new)
+        #expect(try new.load() == records)
+    }
+
+    /// It must never fall back to a file that anyone can read.
+    @Test func aLockedPlanWithoutItsPasswordWritesNothing() throws {
+        let store = PracticeStore(directory: directory())
+        _ = try filled(store)
+        let folder = directory()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let place = try BackupFolder.remember(folder)
+        let plan = BackupPlan(mark: place.mark, folder: place.name, isLocked: true)
+        #expect(throws: Backup.Problem.needsPassword) { try Backup.run(plan, from: store, password: nil, today: day) }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
+    }
+}
+
+@Suite struct PracticeStoreTests {
+    @Test func nothingIsThereBeforeTheFirstUse() throws {
+        let store = PracticeStore(directory: directory())
+        #expect(try store.load() == nil && store.digest() == nil)
+    }
+
+    @Test func recordsThatCannotBeReadAreAnErrorAndNotEmpty() throws {
+        let folder = directory()
+        let store = PracticeStore(directory: folder)
+        try Data("{".utf8).write(to: folder.appendingPathComponent("records.json"))
+        #expect(throws: (any Error).self) { try store.load() }
+    }
+
+    @Test func theDigestFollowsTheRecords() throws {
+        let store = PracticeStore(directory: directory())
+        var records = try filled(store)
+        let before = store.digest()
+        try store.save(records)
+        #expect(store.digest() == before)
+        records.taxpayers[0].notes = "x"
+        try store.save(records)
+        #expect(store.digest() != before)
+    }
+
+    @Test func aDocumentChangedOnDiskIsNoticed() throws {
+        let folder = directory()
+        let store = PracticeStore(directory: folder)
+        let ref = try filled(store).documents[0].fileRef
+        try Data("other".utf8).write(to: folder.appendingPathComponent("documents/\(ref).pdf"))
+        #expect(throws: DocumentProblem.damaged) { try store.loadDocument(ref) }
+    }
+
+    @Test func aReferenceCannotLeaveTheFolder() {
+        #expect(throws: DocumentProblem.missing) {
+            try PracticeStore(directory: directory()).loadDocument("../records.json")
+        }
+    }
+
+    @Test func thePlanIsKeptUntilItIsTurnedOff() throws {
+        let store = PracticeStore(directory: directory())
+        let plan = BackupPlan(mark: Data([1]), folder: "Backups", isLocked: false)
+        try store.saveBackupPlan(plan)
+        #expect(store.loadBackupPlan() == plan)
+        try store.saveBackupPlan(nil)
+        #expect(store.loadBackupPlan() == nil)
+    }
+}
+
+@Suite struct SystemCryptographyTests {
+    /// The public `age` tool opened these two files. They come from Saldima's scripts/age-answers.py.
+    @Test(arguments: ["short", "long"])
+    func aFileOfThePublicToolOpens(name: String) throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Age/\(name).age")
+        let expected =
+            name == "short" ? Data("Alder Lane Insurance\n".utf8) : Data((0..<70_000).map { UInt8($0 * 7 % 251) })
+        let locked = try Data(contentsOf: url)
+        let age = Age(SystemCryptography())
+        #expect(try age.unlock(locked, password: "correct horse battery staple") == expected)
+        #expect(throws: Age.Failure.wrongPassword) { try age.unlock(locked, password: "correct horse") }
+    }
+}

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 // Opens the demo practice at one screen, for screenshots. Debug builds only,
-// and only when started with `-AdvocatraDemo <screen>`. It uses a vault of its
-// own in the temporary folder and never opens the real one.
+// and only when started with `-AdvocatraDemo <screen>`. It uses files of its
+// own in the temporary folder and never opens the real ones.
 #if DEBUG
 import AdvocatraCore
 import AdvocatraForms
-import AdvocatraVault
+import AdvocatraStorage
 import SwiftUI
 
 enum Demo {
@@ -15,22 +15,22 @@ enum Demo {
         case clientRoadmap = "client-roadmap"
         case entries, filled, guide
         /// Shown as sheets, to look at them. They are not in the store.
-        case settings, sources
+        case settings, sources, backup
         case newMatter = "new-matter"
 
-        var isSheet: Bool { [.settings, .sources, .newMatter].contains(self) }
+        var isSheet: Bool { [.settings, .sources, .backup, .newMatter].contains(self) }
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
     static var isOn: Bool { screen != nil }
 
-    static let store: LocalVaultStore = {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("DemoVault", isDirectory: true)
+    static let store: PracticeStore = {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("DemoPractice", isDirectory: true)
         try? FileManager.default.removeItem(at: folder)
-        return LocalVaultStore(directory: folder)
+        return PracticeStore(directory: folder)
     }()
 
-    @MainActor static func addPapers(to model: VaultFlowViewModel) throws {
+    @MainActor static func addPapers(to model: AppModel) throws {
         let form = try DemoPractice.authorization(signed: true)
         let letter = try DemoPractice.letter()
         let papers: [(Data?, String, CaseDocumentType)] = [
@@ -63,7 +63,7 @@ enum Demo {
     static let formDraftId = "demo-form"
 
     /// A payment plan request for the first client in collection.
-    @MainActor static func addForm(to model: VaultFlowViewModel) throws {
+    @MainActor static func addForm(to model: AppModel) throws {
         guard let matter = model.records.matters.first(where: { $0.category == .collection }),
             let client = model.records.taxpayer(matter.taxpayerId), let map = FormCatalog.form("f9465")?.map()
         else { throw CaseValidationError.invalidField("demo", "no form to begin") }
@@ -90,13 +90,13 @@ enum Demo {
 }
 
 extension View {
-    func demoScreen(model: VaultFlowViewModel, path: Binding<NavigationPath>) -> some View {
+    func demoScreen(model: AppModel, path: Binding<NavigationPath>) -> some View {
         modifier(DemoScreens(model: model, path: path))
     }
 }
 
 private struct DemoScreens: ViewModifier {
-    let model: VaultFlowViewModel
+    let model: AppModel
     @Binding var path: NavigationPath
     @State private var isShown = false
 
@@ -106,6 +106,7 @@ private struct DemoScreens: ViewModifier {
             .sheet(isPresented: $isShown) {
                 switch Demo.screen {
                 case .settings: SettingsView(model: model)
+                case .backup: NavigationStack { BackupView(model: model) }
                 case .sources: NavigationStack { ClientSourcesView(model: model) }
                 default: MatterForm(model: model, clientId: DemoPractice.featuredClientId, matter: nil)
                 }
@@ -127,7 +128,7 @@ private struct DemoScreens: ViewModifier {
 }
 
 private struct DemoDestination: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     let screen: Demo.Screen
 
     var body: some View {
@@ -142,7 +143,7 @@ private struct DemoDestination: View {
         case .entries: FormEditorView(model: model, draftId: Demo.formDraftId)
         case .guide: MatterView(model: model, matterId: "tomas-ia")
         case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
-        case .home, .client, .matter, .settings, .sources, .newMatter: EmptyView()
+        case .home, .client, .matter, .settings, .sources, .backup, .newMatter: EmptyView()
         }
     }
 

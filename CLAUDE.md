@@ -9,7 +9,7 @@ representation.
 
 1. `docs/PLAN.md`: the owner's decisions and the order of work. Do the first unticked item.
 2. This file.
-3. `docs/architecture/TECHNICAL-DESIGN.md`: modules, encryption, format rules.
+3. `docs/architecture/TECHNICAL-DESIGN.md`: modules, storage, format rules.
 
 If these disagree, stop and write it under "Open questions" in the plan. The web, Android and MCP repos
 are not followed any more (owner, 2026-12-25). Do not change them from here.
@@ -21,7 +21,8 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
   key the owner put in, only when he taps Send, and refuses every other address. `MatterBrief` decides what
   goes out, and the screen shows it word for word first. Notes and the log are left out unless he adds them.
 - No other networking code, no sign-in, analytics, ads or third-party packages. `check-offline.sh` enforces it.
-- Everything a client gives us is encrypted before it reaches the disk.
+- **iOS encrypts the files, not us** (owner, 2026-12-27). Every file is written with complete protection and there is
+  no encryption layer of our own. Only a backup can have a password, in the public `age` format, and he may turn it off.
 - Whatever goes in can come out: a feature that keeps a new kind of file adds it to the backup in the
   same PR, with a round-trip test.
 - Never state a legal deadline or IRS rule in the app without a source in the code beside it. The owner
@@ -63,7 +64,7 @@ Do not run a simulator unless the owner asks.
 - A published fee may not rise for 30 days after it was last published (31 CFR 10.30(b)(2), `PublishedFees`).
 - Work is billed once. An invoice is voided, never edited or deleted, and its number is not used again.
 - Names, SSNs, EINs and file titles never appear in a log, an error message or a file name on disk.
-- Old vaults and old backups must open for ever. Never change a fixture to make a test pass.
+- From the format of 2026-12-27 on, older records and backups must open for ever. Never change a fixture to make a test pass.
 - Never commit real client data, keys, tokens or certificates. Fixtures are invented.
 
 ## Git and delivery

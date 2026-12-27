@@ -10,7 +10,7 @@ public enum InvoiceState: String, Sendable, Equatable {
 
 /// Agreements, hours, invoices and payments: what the screens ask, and the only
 /// ways they change them. Work is billed once, and what was billed stays put.
-extension VaultRecords {
+extension PracticeRecords {
     // MARK: Reading
 
     public func engagement(_ id: String) -> Engagement? { billing.engagements.first { $0.id == id } }

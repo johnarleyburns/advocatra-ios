@@ -106,7 +106,7 @@ public struct FormGuide: Sendable, Equatable {
     }
 }
 
-extension VaultRecords {
+extension PracticeRecords {
     public func formGuide(matterId: String) -> FormGuide {
         guard let matter = matter(matterId), matter.status != .closed, let client = taxpayer(matter.taxpayerId) else {
             return FormGuide(needs: [], questions: [], anytime: [], unanswered: 0, open: 0)

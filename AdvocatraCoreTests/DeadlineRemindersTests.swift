@@ -5,8 +5,8 @@ import Testing
 @testable import AdvocatraCore
 
 @Suite struct DeadlineRemindersTests {
-    private func records(due: [String?], status: CaseTaskStatus = .open) throws -> VaultRecords {
-        var records = VaultRecords.empty
+    private func records(due: [String?], status: CaseTaskStatus = .open) throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         records.save(try Taxpayer(id: "t1", type: .individual, name: "Zed Example"))
         records.save(
             try Matter(

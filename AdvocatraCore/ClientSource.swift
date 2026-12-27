@@ -18,7 +18,7 @@ public struct ClientSource: Codable, Sendable, Equatable, Identifiable {
     ]
 }
 
-extension VaultRecords {
+extension PracticeRecords {
     /// The starters until the list is first changed.
     public var clientSources: [ClientSource] { sources ?? ClientSource.starters }
 

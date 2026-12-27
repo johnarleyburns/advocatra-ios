@@ -23,9 +23,9 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan client documents into the encrypted vault.</string>
+	<string>Scan client documents into their files.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Unlock your vault's stored key without re-entering your passphrase.</string>
+	<string>Make sure it is you before your client files open.</string>
 	<key>AdvocatraSourceCommit</key>
 	<string>$(ADVOCATRA_SOURCE_COMMIT)</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

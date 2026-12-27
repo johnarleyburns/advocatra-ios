@@ -11,8 +11,8 @@ import Testing
         return calendar
     }
 
-    private func sample() throws -> VaultRecords {
-        var records = VaultRecords.empty
+    private func sample() throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         records.practice.name = "Pat Preparer"
         records.practice.firmName = "Example Tax"
         records.save(try Taxpayer(id: "t1", type: .individual, name: "Zed Example", taxpayerIdNumber: "000001234"))

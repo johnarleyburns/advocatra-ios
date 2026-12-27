@@ -4,8 +4,8 @@ import Testing
 @testable import AdvocatraCore
 
 @Suite struct RoadmapBoardTests {
-    private func records() throws -> VaultRecords {
-        var records = VaultRecords.empty
+    private func records() throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         for (id, name) in [("t1", "Zed Example"), ("t2", "Ada Example"), ("t3", "New Example")] {
             records.save(try Taxpayer(id: id, type: .individual, name: name))
         }
@@ -50,7 +50,7 @@ import Testing
             #expect(columns.count == count && columns.allSatisfy { !$0.isEmpty })
             #expect(columns.flatMap { $0 } == board.lines, "none is lost and the order stays")
         }
-        #expect(VaultRecords.empty.roadmapBoard().columns(2).flatMap { $0 }.count == RoadmapLine.allCases.count)
+        #expect(PracticeRecords.empty.roadmapBoard().columns(2).flatMap { $0 }.count == RoadmapLine.allCases.count)
     }
 
     @Test func theSoonestDeadlineTravelsWithTheClient() throws {
@@ -95,7 +95,7 @@ import Testing
 
     @Test(arguments: MatterCategory.allCases)
     func aWayHasEveryStopOnceAndLinesThatCanBeToldApart(_ category: MatterCategory) throws {
-        var records = VaultRecords.empty
+        var records = PracticeRecords.empty
         records.save(try Taxpayer(id: "t", type: .individual, name: "Ada"))
         records.save(
             try Matter(

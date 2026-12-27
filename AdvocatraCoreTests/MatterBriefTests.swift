@@ -5,8 +5,8 @@ import Testing
 @testable import AdvocatraCore
 
 @Suite struct MatterBriefTests {
-    private func records() throws -> VaultRecords {
-        var records = VaultRecords.empty
+    private func records() throws -> PracticeRecords {
+        var records = PracticeRecords.empty
         records.practice.name = "Pat Practitioner"
         records.save(
             try Taxpayer(

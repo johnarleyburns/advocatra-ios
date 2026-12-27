@@ -3,11 +3,11 @@ import AdvocatraCore
 import SwiftUI
 
 struct PracticeForm: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     @State private var practice: PracticeProfile
     @Environment(\.dismiss) private var dismiss
 
-    init(model: VaultFlowViewModel) {
+    init(model: AppModel) {
         self.model = model
         _practice = State(initialValue: model.records.practice)
     }
@@ -68,12 +68,12 @@ struct PracticeForm: View {
 }
 
 struct LetterTemplateForm: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     @State private var text: String
     @State private var confirmingReset = false
     @Environment(\.dismiss) private var dismiss
 
-    init(model: VaultFlowViewModel) {
+    init(model: AppModel) {
         self.model = model
         _text = State(initialValue: model.records.practice.letterTemplate ?? EngagementLetter.starterTemplate)
     }

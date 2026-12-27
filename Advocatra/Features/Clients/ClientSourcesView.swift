@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The list of places that clients come from.
 struct ClientSourcesView: View {
-    let model: VaultFlowViewModel
+    let model: AppModel
     @State private var editing: ClientSource?
     @State private var isNaming = false
     @State private var name = ""

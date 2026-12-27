@@ -23,7 +23,7 @@ public struct HelpEntry: Sendable, Equatable, Identifiable {
 
 /// What the ? button shows: the next step for what is on the screen, then how things are done.
 public enum Help {
-    public static func next(for topic: HelpTopic, in records: VaultRecords) -> String? {
+    public static func next(for topic: HelpTopic, in records: PracticeRecords) -> String? {
         switch topic {
         case .home:
             if records.taxpayers.isEmpty { return "Add your first client with + at the top right." }
@@ -101,9 +101,9 @@ public enum Help {
         case .settings:
             [
                 .init("What should I set up first?", "Your Details: your name, CAF number and address go on letters and forms."),
-                .init("What if I lose this phone?", "A backup and your passphrase or recovery code bring everything back on a new one. Without a backup it is gone."),
+                .init("What if I lose this phone?", "A backup brings everything back on a new one, with its password if you gave it one. Without a backup it is gone."),
                 .init("How are backups made?", "Under Backup, choose a folder once. From then on a backup is made when something has changed."),
-                .init("Who can read my clients' data?", "Only someone with your passphrase, your recovery code, or this phone unlocked by you."),
+                .init("Who can read my clients' data?", "Whoever can unlock this device. iOS encrypts the files, and other apps cannot read them. A backup without a password can be read by anyone who has it."),
             ]
         }
     }
