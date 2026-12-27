@@ -72,7 +72,9 @@ import Testing
         let result = try #require(
             FormFiller.fill(map, values: [field.id: long], title: "Form 9465", blank: blank("f9465")))
         #expect(result.crowded == [field.id])
-        #expect((PDFDocument(data: result.pdf)?.string ?? "").filter { !$0.isWhitespace }.contains(long))
+        let read = try #require(PDFDocument(data: result.pdf)?.string)
+        let flat = read.filter { !$0.isWhitespace }
+        #expect(flat.contains(long))
     }
 
     @Test func aLongAnswerIsWrapped() throws {
