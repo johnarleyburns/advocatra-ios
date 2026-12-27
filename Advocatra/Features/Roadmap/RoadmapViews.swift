@@ -64,7 +64,7 @@ struct ClientRoadmapView: View {
     var body: some View {
         ScrollView {
             LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 320), spacing: 32, alignment: .top)], alignment: .leading, spacing: 24
+                columns: [GridItem(.adaptive(minimum: 300), spacing: 32, alignment: .top)], alignment: .leading, spacing: 24
             ) {
                 ForEach(model.records.matters(taxpayerId: clientId).filter { $0.status != .closed }) { matter in
                     VStack(alignment: .leading, spacing: 24) {

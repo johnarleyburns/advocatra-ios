@@ -58,7 +58,7 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 - [x] 2.6 Backups by themselves into a chosen folder, kept for 7 years, with a reminder.
 - [ ] 2.6b Open an old backup to read it beside the vault, without restoring it.
 - [x] 2.7 iPad: clients beside their matters, and entries beside the form.
-- [ ] 2.8 Assistant for matters with the owner's own key.
+- [x] 2.8 Assistant for matters with the owner's own key.
 - [x] 2.9 Demo practice, App Store screenshots and text, and the website. See `marketing/README.md`.
 - [ ] 2.10 App Store release: publish the listing, choose a price, a final icon, and submit.
 
@@ -91,5 +91,7 @@ becomes a sync, and it still needs no server.
 
 ## Open questions
 
-- None now. The 30-day fee rule is Circular 230, 31 CFR 10.30(b)(2): no more than the published rate for at
+- Does the owner want clients to sign a consent under 26 CFR 301.7216-3 before their matter goes to an
+  assistant? The app takes identifiers out and shows the rule. It does not decide whether it applies.
+- None else. The 30-day fee rule is Circular 230, 31 CFR 10.30(b)(2): no more than the published rate for at
   least 30 calendar days after the *last* date of publication. The old "IRS Publication 23" was wrong.

@@ -47,10 +47,11 @@ capture again.
 Suggestions, for the owner to decide:
 
 - **Category:** Business. Second: Productivity.
-- **Privacy label:** Data Not Collected. The app has no networking code.
+- **Privacy label:** for the owner to decide before release. We receive nothing, but a person can connect an
+  assistant with a key of their own, and Apple also asks about data that goes to others.
 - **Copyright:** 2026 Parso Consulting.
 - **Price:** open.
-- **Notes for App Review:** "Advocatra has no account and no server. On first launch, choose a passphrase
+- **Notes for App Review:** "Advocatra has no account and no server. The assistant is optional and needs the person's own API key. On first launch, choose a passphrase
   and write down the recovery code. Then tap + to add a client. The app prepares IRS Forms 2848 and 8821 as
   PDFs and never submits anything. It is not affiliated with the IRS; the forms are the official ones from
   irs.gov."

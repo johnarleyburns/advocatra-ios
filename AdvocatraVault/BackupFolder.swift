@@ -2,6 +2,7 @@
 //
 // A folder from the Files app, in iCloud Drive or anywhere else that it reaches.
 // iOS lets the app back in only through a bookmark. The same as in Saldima.
+import AdvocatraCore
 import Foundation
 
 public enum BackupFolder {
