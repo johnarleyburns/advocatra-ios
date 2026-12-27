@@ -28,7 +28,7 @@ struct RoadmapSection: View {
                     .font(.footnote).foregroundStyle(.secondary)
                 Text(here.about).font(.subheadline)
                 if !here.letters.isEmpty {
-                    Text("Letters: \(here.letters.joined(separator: ", "))").font(.footnote).foregroundStyle(.secondary)
+                    Text(here.letters.joined(separator: ", ")).font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .padding(.vertical, 4)

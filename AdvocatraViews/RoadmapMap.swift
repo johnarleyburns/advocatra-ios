@@ -157,10 +157,11 @@ public struct RoadmapMap<Row: View>: View {
     }
 }
 
-/// "Paid: Done", or with the kind of matter where the way leaves this one.
+/// "Paid → Done", or with the kind of matter where the way leaves this one.
 private func destination(_ way: RoadmapWay, from category: MatterCategory) -> String {
     let stop = Roadmap.stop(way.stop, in: way.category)?.title ?? ""
-    return "\(way.label): \(way.category == category ? "" : way.category.title + ", ")\(stop)"
+    if way.category == category, way.label == stop { return stop }
+    return "\(way.label) → \(way.category == category ? "" : way.category.title + ", ")\(stop)"
 }
 
 /// One client at a stop.

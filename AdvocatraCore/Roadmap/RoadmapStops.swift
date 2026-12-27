@@ -67,7 +67,7 @@ extension Roadmap {
             "Keep the proof of mailing with the client's documents.",
             ways: ["The IRS has it": "processing"]),
         .init(
-            "processing", "IRS is processing", .irs, .processing, .decision, letters: ["CP01A"],
+            "processing", "IRS is processing", .irs, .processing, .decision,
             map: ["Processing Station", "Balance Due Return", "Refund Claim", "ID Theft Filters", "No ID Theft Filters"],
             "The IRS runs the return through its identity theft filters and looks for errors, questionable credits, and wages "
                 + "and withholding that do not match.",
@@ -126,8 +126,8 @@ extension Roadmap {
             ]),
         .init(
             "letter", "Another letter from the IRS", .me, .processing, .notice,
-            letters: ["CP21A", "CP21B", "CP22A", "CP60", "CP62"],
-            "A notice about a change or a payment on the account. Find it by its number in the list of all stops.",
+            letters: ["CP01A", "CP21A", "CP21B", "CP22A", "CP60", "CP62"],
+            "A notice about a change or a payment on the account, or an identity protection PIN (CP01A). Find it by its number in the list of all stops.",
             ways: [
                 "Answered": "processing", "It is about an exam": "examination/letter",
                 "It asks for payment": "collection/notice",
