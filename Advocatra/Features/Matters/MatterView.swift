@@ -24,10 +24,11 @@ struct MatterView: View {
 
     var body: some View {
         if let matter = model.records.matter(matterId) {
-            List {
+            ListColumns {
                 summary(matter)
                 tasks
                 FormsSection(model: model, matter: matter)
+            } trailing: {
                 roadmap(matter)
                 ContactLogSection(model: model, matterId: matterId)
                 DocumentsSection(model: model, clientId: matter.taxpayerId, matterId: matterId)

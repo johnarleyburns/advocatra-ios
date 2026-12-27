@@ -14,6 +14,11 @@ enum Demo {
         case home, roadmap, client, matter, form, letter, agreement, invoice, services
         case clientRoadmap = "client-roadmap"
         case entries, filled, guide
+        /// Shown as sheets, to look at them. They are not in the store.
+        case settings, sources
+        case newMatter = "new-matter"
+
+        var isSheet: Bool { [.settings, .sources, .newMatter].contains(self) }
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
@@ -86,14 +91,33 @@ enum Demo {
 
 extension View {
     func demoScreen(model: VaultFlowViewModel, path: Binding<NavigationPath>) -> some View {
-        navigationDestination(for: Demo.Screen.self) { DemoDestination(model: model, screen: $0) }
+        modifier(DemoScreens(model: model, path: path))
+    }
+}
+
+private struct DemoScreens: ViewModifier {
+    let model: VaultFlowViewModel
+    @Binding var path: NavigationPath
+    @State private var isShown = false
+
+    func body(content: Content) -> some View {
+        content
+            .navigationDestination(for: Demo.Screen.self) { DemoDestination(model: model, screen: $0) }
+            .sheet(isPresented: $isShown) {
+                switch Demo.screen {
+                case .settings: SettingsView(model: model)
+                case .sources: NavigationStack { ClientSourcesView(model: model) }
+                default: MatterForm(model: model, clientId: DemoPractice.featuredClientId, matter: nil)
+                }
+            }
             .task {
                 guard let screen = Demo.screen else { return }
                 switch screen {
                 case .home: break
-                case .client: path.wrappedValue.append(ClientRoute(id: DemoPractice.featuredClientId))
-                case .matter: path.wrappedValue.append(MatterRoute(id: DemoPractice.featuredMatterId))
-                default: path.wrappedValue.append(screen)
+                case _ where screen.isSheet: isShown = true
+                case .client: path.append(ClientRoute(id: DemoPractice.featuredClientId))
+                case .matter: path.append(MatterRoute(id: DemoPractice.featuredMatterId))
+                default: path.append(screen)
                 }
                 // Long enough for the push and for PDFKit to draw a page.
                 try? await Task.sleep(for: .seconds(4))
@@ -118,7 +142,7 @@ private struct DemoDestination: View {
         case .entries: FormEditorView(model: model, draftId: Demo.formDraftId)
         case .guide: MatterView(model: model, matterId: "tomas-ia")
         case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
-        case .home, .client, .matter: EmptyView()
+        case .home, .client, .matter, .settings, .sources, .newMatter: EmptyView()
         }
     }
 

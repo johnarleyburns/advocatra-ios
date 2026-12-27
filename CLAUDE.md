@@ -2,7 +2,7 @@
 
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 
-Client and case files for a solo tax practice, on the iPhone only: return preparation and IRS
+Client and case files for a solo tax practice, on the iPhone and iPad only: return preparation and IRS
 representation.
 
 ## Source of truth
@@ -30,6 +30,7 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
 
 - Swift 6 mode, complete strict concurrency, no warnings. Xcode 27, iOS 27.0 or later.
 - SwiftUI with system components. `@Observable` only.
+- iPad (owner, 2026-12-26): clients beside what is open, `ListColumns` for long lists, entries beside the form.
 - XcodeGen: edit `project.yml`, never the Xcode project.
 - The demo practice is Debug-only and invented; screenshots, store text and site: `marketing/README.md`.
 - Bundle id `guru.parso.advocatra`, team `3264Y8YUGV`.

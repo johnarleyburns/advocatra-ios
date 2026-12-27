@@ -37,8 +37,8 @@ import UniformTypeIdentifiers
         return records
     }
 
-    private func draw(_ view: some View, _ name: String, dark: Bool = false) throws {
-        let page = view.padding(16).frame(width: 393).background(dark ? Color.black : Color.white)
+    private func draw(_ view: some View, _ name: String, width: CGFloat = 393, dark: Bool = false) throws {
+        let page = view.padding(16).frame(width: width).background(dark ? Color.black : Color.white)
             .environment(\.colorScheme, dark ? .dark : .light)
         let renderer = ImageRenderer(content: page)
         renderer.scale = 1.5
@@ -59,6 +59,11 @@ import UniformTypeIdentifiers
                 RoadmapOverview(board: board)
                 RoadmapMap(board: board, today: "2027-01-10") { _, label in label }
             }, dark ? "Map everyone dark" : "Map everyone", dark: dark)
+    }
+
+    @Test func everyoneOnAWideScreen() throws {
+        let board = try records().roadmapBoard()
+        try draw(RoadmapMap(board: board, today: "2027-01-10", columns: 3) { _, label in label }, "Map wide", width: 1000)
     }
 
     @Test func oneClient() throws {
