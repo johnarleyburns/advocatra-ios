@@ -123,6 +123,12 @@ import Testing
         #expect(try Self.map("f2159").fields.first { $0.fill == "years" }?.boxes.map(\.page) == [0, 2, 4])
     }
 
+    @Test(arguments: ["f2159", "f433d", "f433a", "f12153"])
+    func boxesForTheIRSItselfAreLeftOut(_ id: String) throws {
+        let labels = try Self.map(id).fields.map { "\($0.label) \($0.heading ?? "")".lowercased() }
+        #expect(!labels.contains { $0.contains("irs use only") || $0.contains("csed") || $0.contains("originator") })
+    }
+
     // MARK: Drafts
 
     private func records() throws -> VaultRecords {

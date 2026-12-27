@@ -40,6 +40,9 @@ LABELS = {
 SKIP_NAME = re.compile(r"signature|sig$|^agreementexamined|^initial|barcode|^IRS_Title|^IRS\d|^date_?examiner", re.I)
 SKIP_LABEL = re.compile(r"I ?R ?S use only|locator number|date examiner signed", re.I)
 
+# "For IRS use only" at the foot of each copy: below this height, on every other page.
+IRS_FOOT = {"f2159": 175, "f433d": 200}
+
 
 def local(tag):
     return tag.split("}")[-1]
@@ -138,6 +141,10 @@ def build(form, blanks, fills):
         if item["type"] == "/Sig" or item["flags"] & PUSH and item["type"] == "/Btn" or item["hidden"]:
             continue
         if SKIP_NAME.search(plain) or SKIP_LABEL.search(label) or (form["id"] == "f433b" and plain == "ActlMnthly47"):
+            continue
+        if item["page"] % 2 == 0 and item["box"][2] < IRS_FOOT.get(form["id"], 0):
+            continue
+        if form["id"] == "f2159" and plain == "AdditionalTerms":
             continue
         label = LABELS.get(form["id"], {}).get(plain, tidy(label))
         assert label, f"{form['id']} {item['full']} has no label"
