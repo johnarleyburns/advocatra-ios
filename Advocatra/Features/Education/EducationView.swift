@@ -47,6 +47,7 @@ struct EducationView: View {
     @State private var settingUp = false
     @State private var adding = false
     @State private var editing: CECourse?
+    @State private var deleting: CECourse?
 
     var body: some View {
         Group {
@@ -146,6 +147,11 @@ struct EducationView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         LabeledContent(course.title, value: course.hours == 1 ? "1 hour" : "\(course.hours) hours")
                         Text("\(DayText.text(course.day)) · \(course.subject.title)").font(.footnote).foregroundStyle(.secondary)
+                        Label(
+                            course.certificate == nil ? "No certificate" : "Certificate",
+                            systemImage: course.certificate == nil ? "doc.badge.plus" : "checkmark.seal"
+                        )
+                        .font(.footnote).foregroundStyle(.secondary)
                         if !education.counts(course) {
                             Text("Before you were enrolled, so it does not count").font(.footnote).foregroundStyle(.red)
                         }
@@ -153,10 +159,22 @@ struct EducationView: View {
                 }
                 .foregroundStyle(.primary)
                 .swipeActions {
-                    Button("Delete", role: .destructive) { model.save { $0.education?.deleteCourse(course.id) } }
+                    // Not the destructive role: it would take the row away before the question is answered.
+                    Button("Delete") { deleting = course }.tint(.red)
                 }
             }
             Button("Add a Course", systemImage: "plus") { adding = true }
+                .confirmationDialog(
+                    "Delete this course?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                    titleVisibility: .visible, presenting: deleting
+                ) { course in
+                    Button("Delete Course", role: .destructive) { model.save { $0.education?.deleteCourse(course.id) } }
+                } message: { course in
+                    Text(
+                        course.certificate == nil
+                            ? "Its hours no longer count."
+                            : "Its hours no longer count, and its certificate is deleted too. Backups made earlier still have it.")
+                }
         }
     }
 
@@ -266,7 +284,7 @@ private struct EnrollmentForm: View {
     }
 }
 
-private struct CourseForm: View {
+struct CourseForm: View {
     let model: AppModel
     let course: CECourse?
     @State private var title: String
@@ -275,6 +293,10 @@ private struct CourseForm: View {
     @State private var date: Date
     @State private var subject: CESubject
     @State private var hours: Int
+    @State private var certificate: String?
+    /// Not on disk until the course is saved.
+    @State private var newCertificate: Data?
+    @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
     init(model: AppModel, course: CECourse?) {
@@ -286,6 +308,7 @@ private struct CourseForm: View {
         _date = State(initialValue: CaseDay.date(from: course?.day ?? model.today, calendar: .current) ?? Date())
         _subject = State(initialValue: course?.subject ?? .taxLaw)
         _hours = State(initialValue: course?.hours ?? 1)
+        _certificate = State(initialValue: course?.certificate)
     }
 
     var body: some View {
@@ -305,9 +328,33 @@ private struct CourseForm: View {
                     TextField("Provider", text: $provider)
                     TextField("Program number", text: $program).autocorrectionDisabled().textInputAutocapitalization(.characters)
                 } footer: {
-                    Text("The IRS must have approved the provider. Keep the certificate for four years after your renewal.")
+                    Text("The IRS must have approved the provider.")
                 }
+                Section {
+                    if hasCertificate {
+                        NavigationLink {
+                            CertificateView(pdf: newCertificate ?? certificate.flatMap { model.pdf(ref: $0) }, name: title)
+                        } label: {
+                            Label("Certificate", systemImage: "checkmark.seal")
+                        }
+                    }
+                    AddPDFMenu(title: hasCertificate ? "Replace the Certificate" : "Add the Certificate") { pdf, _ in
+                        problem = pdf == nil ? AddPDFMenu.problem : nil
+                        if let pdf { newCertificate = pdf }
+                    }
+                    if hasCertificate {
+                        Button("Remove the Certificate", role: .destructive) {
+                            newCertificate = nil
+                            certificate = nil
+                        }
+                    }
+                } footer: {
+                    // 31 CFR 10.6(h)(1).
+                    Text("Keep it for four years after your renewal. It goes into your backups.")
+                }
+                if let problem { Text(problem).foregroundStyle(.red) }
             }
+            .interactiveDismissDisabled(newCertificate != nil)
             .navigationTitle(course == nil ? "Add a Course" : "Edit Course")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -317,13 +364,46 @@ private struct CourseForm: View {
         }
     }
 
+    private var hasCertificate: Bool { newCertificate != nil || certificate != nil }
     private var latest: Date { CaseDay.date(from: model.today, calendar: .current) ?? Date() }
 
     private func save() {
         let edited = CECourse(
             id: course?.id ?? model.newId(), title: title.trimmed, provider: provider.trimmed.nilIfEmpty,
             programNumber: program.trimmed.nilIfEmpty, day: CaseDay.string(from: date, calendar: .current), subject: subject,
-            hours: hours)
-        if model.save({ $0.education?.save(edited) }) { dismiss() }
+            hours: hours, certificate: certificate)
+        if model.save(edited, certificate: newCertificate) {
+            dismiss()
+        } else {
+            // The front page's alert cannot show over this sheet.
+            problem = model.saveError
+            model.saveError = nil
+        }
+    }
+}
+
+private struct CertificateView: View {
+    let pdf: Data?
+    let name: String
+
+    var body: some View {
+        Group {
+            if let pdf {
+                PDFPreview(data: pdf).ignoresSafeArea(edges: .bottom)
+            } else {
+                ContentUnavailableView(
+                    "This certificate could not be opened", systemImage: "doc.badge.exclamationmark",
+                    description: Text("Its file is missing or was changed. A backup may still have it."))
+            }
+        }
+        .navigationTitle("Certificate")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let pdf {
+                ToolbarItem(placement: .primaryAction) {
+                    SharePDFButton(pdf: pdf, name: name.trimmed.isEmpty ? "Certificate" : "\(name.trimmed), certificate")
+                }
+            }
+        }
     }
 }

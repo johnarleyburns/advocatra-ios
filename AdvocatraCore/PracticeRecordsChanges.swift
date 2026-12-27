@@ -78,10 +78,14 @@ extension PracticeRecords {
         documents.filter(wanted).sorted { ($0.uploadedAt, $0.id) > ($1.uploadedAt, $1.id) }
     }
 
+    /// Every file these records need: what a backup holds, and what may not be deleted.
+    public var fileRefs: Set<String> {
+        Set(documents.map(\.fileRef)).union((education?.courses ?? []).compactMap(\.certificate))
+    }
+
     /// Files that `earlier` pointed to and these records no longer do.
     public func documentRefsMissing(since earlier: PracticeRecords) -> [String] {
-        let kept = Set(documents.map(\.fileRef))
-        return earlier.documents.map(\.fileRef).filter { !kept.contains($0) }
+        earlier.fileRefs.subtracting(fileRefs).sorted()
     }
 
     // MARK: Changing

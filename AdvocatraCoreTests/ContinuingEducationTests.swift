@@ -176,6 +176,33 @@ import Testing
         #expect(try JSONDecoder().decode(PracticeRecords.self, from: JSONEncoder().encode(records)) == records)
     }
 
+    @Test func aCertificateIsOneOfTheFilesOfThePractice() throws {
+        var before = PracticeRecords.empty
+        before.save(try Taxpayer(id: "t", type: .individual, name: "Zed Example"))
+        before.save(
+            CaseDocument(
+                id: "d", taxpayerId: "t", type: .notice, description: "Letter", fileRef: "letter",
+                uploadedAt: "2027-01-05T00:00:00Z"))
+        before.education = education("2015-06-01", .fourToSix, [("2026-01-05", .taxLaw, 6), ("2026-01-05", .ethics, 2)])
+        // One certificate for a course that went in as two.
+        before.education?.courses[0].certificate = "paper"
+        before.education?.courses[1].certificate = "paper"
+        #expect(before.fileRefs == ["letter", "paper"])
+        #expect(try JSONDecoder().decode(PracticeRecords.self, from: JSONEncoder().encode(before)) == before)
+
+        var after = before
+        after.education?.deleteCourse("c0")
+        #expect(after.documentRefsMissing(since: before).isEmpty)
+        after.education?.deleteCourse("c1")
+        #expect(after.documentRefsMissing(since: before) == ["paper"])
+        #expect(after.fileRefs == ["letter"])
+    }
+
+    @Test func aCourseFromBeforeCertificatesOpens() throws {
+        let old = Data(#"{"id":"c","title":"Basis","day":"2026-01-05","subject":"tax-law","hours":2}"#.utf8)
+        #expect(try JSONDecoder().decode(CECourse.self, from: old).certificate == nil)
+    }
+
     @Test func coursesAreSavedAndDeletedNewestFirst() {
         var education = education("2015-06-01", .fourToSix, [("2026-01-05", .taxLaw, 1), ("2026-03-05", .ethics, 2)])
         #expect(education.newestCourses.map(\.id) == ["c1", "c0"])

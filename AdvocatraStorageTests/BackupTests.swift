@@ -11,15 +11,21 @@ private func directory() -> URL {
 
 private let scan = Data("%PDF-1.7 a letter to Ada Example".utf8)
 
+private let certificate = Data("%PDF-1.7 a certificate of completion".utf8)
+
 private func filled(_ store: PracticeStore) throws -> PracticeRecords {
     let ref = try store.saveDocument(scan)
+    let paper = try store.saveDocument(certificate)
     let records = PracticeRecords(
         taxpayers: [try Taxpayer(id: "t", type: .individual, name: "Ada Example")],
         documents: [
             CaseDocument(
                 id: "d", taxpayerId: "t", type: .notice, description: "Letter", fileRef: ref,
                 uploadedAt: "2027-01-01T00:00:00Z")
-        ])
+        ],
+        education: ContinuingEducation(
+            enrolledOn: "2025-03-17", group: .zeroToThree,
+            courses: [CECourse(id: "c", title: "Basis", day: "2026-05-20", subject: .taxLaw, hours: 8, certificate: paper)]))
     try store.save(records)
     return records
 }
@@ -43,6 +49,7 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         try Backup.restore(file, password: isLocked ? password : nil, into: new)
         #expect(try new.load() == records)
         #expect(try new.loadDocument(records.documents[0].fileRef) == scan)
+        #expect(try new.loadDocument(#require(records.education?.courses[0].certificate)) == certificate)
         #expect(new.digest() == old.digest())
     }
 
@@ -76,6 +83,18 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         let store = PracticeStore(directory: directory())
         let records = try filled(store)
         store.deleteDocument(records.documents[0].fileRef)
+        #expect(throws: DocumentProblem.self) { try make(store, nil) }
+    }
+
+    @Test func aBackupWithoutACertificateIsNotMadeAndNotRestored() throws {
+        let store = PracticeStore(directory: directory())
+        let paper = try #require(filled(store).education?.courses[0].certificate)
+        var archive = try BackupArchive(reading: make(store, nil))
+        archive.documents[paper] = nil
+        let file = try archive.encoded(on: day)
+        let new = PracticeStore(directory: directory())
+        #expect(throws: Backup.Problem.incomplete) { try Backup.restore(file, password: nil, into: new) }
+        store.deleteDocument(paper)
         #expect(throws: DocumentProblem.self) { try make(store, nil) }
     }
 

@@ -59,10 +59,12 @@ public struct CECourse: Codable, Sendable, Equatable, Identifiable {
     public var day: String
     public var subject: CESubject
     public var hours: Int
+    /// The PDF of the certificate, by the name of its file.
+    public var certificate: String?
 
     public init(
         id: String, title: String, provider: String? = nil, programNumber: String? = nil, day: String, subject: CESubject,
-        hours: Int
+        hours: Int, certificate: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -71,6 +73,7 @@ public struct CECourse: Codable, Sendable, Equatable, Identifiable {
         self.day = day
         self.subject = subject
         self.hours = hours
+        self.certificate = certificate
     }
 }
 

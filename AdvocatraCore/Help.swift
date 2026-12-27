@@ -124,7 +124,8 @@ public enum Help {
                     "Your provider does, when you give it your PTIN. Compare this list with your PTIN account now and then."),
                 .init(
                     "What do I keep?",
-                    "The certificate, outline, dates, hours, provider and program number, for four years after the renewal."),
+                    "The certificate, outline, dates, hours, provider and program number, for four years after the renewal. "
+                        + "Tap a course to keep its certificate here. It goes into your backups."),
                 .init("I missed hours. What now?", "Circular 230, section 10.6(i), says when the IRS waives them and how to ask."),
                 .init("Do study clients count?", "No. They are for practice. Only courses from approved providers count."),
             ]
