@@ -19,7 +19,7 @@ public enum Backup {
     public static func make(from store: PracticeStore, password: String?, today: String, work: Int = 16) throws -> Data {
         guard let records = try store.loadData() else { throw Problem.incomplete }
         var documents: [String: Data] = [:]
-        for ref in Set(try PracticeStore.decode(records).documents.map(\.fileRef)) {
+        for ref in try PracticeStore.decode(records).fileRefs {
             documents[ref] = try store.loadDocument(ref)
         }
         let archive = BackupArchive(records: records, documents: documents)
@@ -50,11 +50,10 @@ public enum Backup {
         }
         let archive = try BackupArchive(reading: file)
         let records = try PracticeStore.decode(archive.records)
-        for document in records.documents {
-            guard let pdf = archive.documents[document.fileRef], PracticeStore.reference(of: pdf) == document.fileRef
-            else { throw Problem.incomplete }
+        for ref in records.fileRefs {
+            guard let pdf = archive.documents[ref], PracticeStore.reference(of: pdf) == ref else { throw Problem.incomplete }
         }
-        for ref in Set(records.documents.map(\.fileRef)) {
+        for ref in records.fileRefs {
             if let pdf = archive.documents[ref] { try store.saveDocument(pdf) }
         }
         try store.save(records)

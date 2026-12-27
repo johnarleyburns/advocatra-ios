@@ -36,6 +36,8 @@ Application Support/Practice/
 
 ## Backups
 
+- `PracticeRecords.fileRefs` is every file the records need. Backup, restore and clean-up go by it, so a new kind of
+  file has to be added there.
 - `BackupArchive` is a plain ZIP file: `records.json` and the PDFs. Any computer opens it.
 - A password locks it in the public [age](https://age-encryption.org) format: `age -d backup.zip.age`. `Age` and
   `Scrypt` are Saldima's, and CryptoKit does the sealing. iOS has no ready-made format for a file with a password.

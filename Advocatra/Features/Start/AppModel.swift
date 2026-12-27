@@ -141,12 +141,13 @@ final class AppModel {
     func openDemo() throws {
         try store.setLastBackup(DemoPractice.today)
         var demo = try DemoPractice.records()
-        if Demo.screen == .education { demo.education = DemoPractice.education }
+        if Demo.screen == .education || Demo.screen == .course { demo.education = DemoPractice.education }
         if Demo.screen == .study { try DemoPractice.addStudyClient(to: &demo) }
         try store.save(demo)
         show(demo)
         try Demo.addPapers(to: self)
         try Demo.addForm(to: self)
+        Demo.addCertificate(to: self)
     }
     #endif
 
@@ -186,6 +187,26 @@ final class AppModel {
     func addDocument(
         pdf: Data, title: String, type: CaseDocumentType, clientId: String, matterId: String?, taxYear: Int?
     ) -> Bool {
+        file(pdf) { records, ref in
+            records.save(
+                CaseDocument(
+                    id: newId(), taxpayerId: clientId, matterId: matterId, type: type, taxYear: taxYear,
+                    description: title, fileRef: ref, uploadedAt: timestamp))
+        }
+    }
+
+    /// With a certificate, that PDF takes the place of the one it had.
+    func save(_ course: CECourse, certificate: Data?) -> Bool {
+        guard let certificate else { return save { $0.education?.save(course) } }
+        return file(certificate) { records, ref in
+            var course = course
+            course.certificate = ref
+            records.education?.save(course)
+        }
+    }
+
+    /// Puts the PDF on disk, then the change that points to it.
+    private func file(_ pdf: Data, _ change: (inout PracticeRecords, String) throws -> Void) -> Bool {
         guard stage == .open else {
             saveError = "Advocatra is locked."
             return false
@@ -197,20 +218,17 @@ final class AppModel {
             saveError = "The document could not be saved."
             return false
         }
-        let saved = save {
-            $0.save(
-                CaseDocument(
-                    id: newId(), taxpayerId: clientId, matterId: matterId, type: type, taxYear: taxYear,
-                    description: title, fileRef: ref, uploadedAt: timestamp))
-        }
+        let saved = save { try change(&$0, ref) }
         // The same PDF may be filed somewhere else already.
-        if !saved, !records.documents.contains(where: { $0.fileRef == ref }) { store.deleteDocument(ref) }
+        if !saved, !records.fileRefs.contains(ref) { store.deleteDocument(ref) }
         return saved
     }
 
-    func pdf(of document: CaseDocument) -> Data? {
+    func pdf(of document: CaseDocument) -> Data? { pdf(ref: document.fileRef) }
+
+    func pdf(ref: String) -> Data? {
         guard stage == .open else { return nil }
-        return try? store.loadDocument(document.fileRef)
+        return try? store.loadDocument(ref)
     }
 
     // MARK: Backups

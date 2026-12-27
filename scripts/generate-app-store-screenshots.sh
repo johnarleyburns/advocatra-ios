@@ -24,7 +24,7 @@ test -n "$output" || { echo "--output is required" >&2; exit 2; }
 mkdir -p "$output"
 
 BUNDLE=guru.parso.advocatra
-SCREENS="home roadmap client client-roadmap matter form letter agreement invoice services entries filled guide new-matter settings sources backup stops matter-roadmap every-stop study education"
+SCREENS="home roadmap client client-roadmap matter form letter agreement invoice services entries filled guide new-matter settings sources backup stops matter-roadmap every-stop study education course"
 derived="${ADVOCATRA_DERIVED_DATA:-${RUNNER_TEMP:-/tmp}/advocatra-screenshots}"
 
 # The newest device of the size, and the sizes that App Store Connect takes:
