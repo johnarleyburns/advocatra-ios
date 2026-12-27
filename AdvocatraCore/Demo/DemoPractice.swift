@@ -37,6 +37,22 @@ public enum DemoPractice {
                 taxYears: [2022, 2023], openedDate: "2027-03-01"))
     }
 
+    /// For looking at the screens of continuing education.
+    public static var education: ContinuingEducation {
+        let courses: [(String, String, CESubject, Int)] = [
+            ("Representation Before Collection", "2025-06-12", .taxLaw, 16), ("Circular 230 in Practice", "2025-09-04", .ethics, 2),
+            ("Partnership Basis", "2026-05-20", .taxLaw, 12), ("Conflicts of Interest", "2026-10-02", .ethics, 2),
+            ("2027 Tax Law Update", "2027-01-14", .update, 4),
+        ]
+        return ContinuingEducation(
+            enrolledOn: "2025-03-17", group: .zeroToThree,
+            courses: courses.enumerated().map {
+                CECourse(
+                    id: "ce\($0.offset)", title: $0.element.0, provider: "Example CE Provider", day: $0.element.1,
+                    subject: $0.element.2, hours: $0.element.3)
+            }, ptinYears: [2026, 2027])
+    }
+
     private static func addServices(_ records: inout PracticeRecords) throws {
         let services: [(String, String, ServicePricing, Int)] = [
             ("s1", "Form 1040, simple return", .flat, 25_000),

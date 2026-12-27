@@ -14,6 +14,7 @@ struct SettingsView: View {
                     NavigationLink("Engagement Letter Text") { LetterTemplateForm(model: model) }
                     NavigationLink("Services and Fees") { ServicesView(model: model) }
                     NavigationLink("Client Sources") { ClientSourcesView(model: model) }
+                    NavigationLink("Continuing Education") { EducationView(model: model) }
                     NavigationLink("Assistant") { AssistantSettingsView() }
                     NavigationLink("Export for Saldima") { LedgerExportView(model: model) }
                 }

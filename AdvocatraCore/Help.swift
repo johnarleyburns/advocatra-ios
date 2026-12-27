@@ -8,6 +8,7 @@ public enum HelpTopic: Sendable, Equatable {
     case roadmap
     case form
     case settings
+    case education
 }
 
 public struct HelpEntry: Sendable, Equatable, Identifiable {
@@ -45,6 +46,8 @@ public enum Help {
             if let need = guide.needs.first(where: { $0.state == .needed }) { return "\(here) \(need.paper.name) is needed next." }
             if guide.unanswered > 0 { return "\(here) Answer the questions under Forms to see which ones it needs." }
             return "\(here) When something happens, tap it under Roadmap."
+        case .education:
+            return records.education == nil ? "Enter the day you were enrolled and the group of your Social Security number." : nil
         case .roadmap, .form, .settings:
             return nil
         }
@@ -105,6 +108,25 @@ public enum Help {
                 .init("Does it add up my numbers?", "No. Type every total yourself."),
                 .init("How do I finish it?", "Tap Form to see the page. Share or print it, or save it to the client's documents. Sign on paper."),
                 .init("How do both spouses get on it?", "Add the spouse to the client and mark the matter as joint, before you start the form."),
+            ]
+        case .education:
+            [
+                .init(
+                    "What does an enrolled agent need?",
+                    "72 hours in each cycle of three years, 6 of them ethics. At least 16 every year, 2 of them ethics. "
+                        + "In the first cycle it is 2 hours for each month enrolled."),
+                .init(
+                    "Which hours count?",
+                    "Full hours of 50 minutes, from a provider the IRS has approved, completed by December 31 of the year. "
+                        + "Extra ethics does not replace tax law. Teaching gives at most 6 hours a year."),
+                .init(
+                    "Do I report my hours to the IRS?",
+                    "Your provider does, when you give it your PTIN. Compare this list with your PTIN account now and then."),
+                .init(
+                    "What do I keep?",
+                    "The certificate, outline, dates, hours, provider and program number, for four years after the renewal."),
+                .init("I missed hours. What now?", "Circular 230, section 10.6(i), says when the IRS waives them and how to ask."),
+                .init("Do study clients count?", "No. They are for practice. Only courses from approved providers count."),
             ]
         case .settings:
             [

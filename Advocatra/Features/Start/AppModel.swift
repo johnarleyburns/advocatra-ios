@@ -141,6 +141,7 @@ final class AppModel {
     func openDemo() throws {
         try store.setLastBackup(DemoPractice.today)
         var demo = try DemoPractice.records()
+        if Demo.screen == .education { demo.education = DemoPractice.education }
         if Demo.screen == .study { try DemoPractice.addStudyClient(to: &demo) }
         try store.save(demo)
         show(demo)

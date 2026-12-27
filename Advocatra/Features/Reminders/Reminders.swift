@@ -27,6 +27,9 @@ enum Reminders {
         for reminder in DeadlineReminders.plan(for: records, from: first) {
             add("Deadlines", reminder.text, on: reminder.day, id: reminder.day, to: center)
         }
+        for reminder in records.education?.reminders(today: today, from: first) ?? [] {
+            add("Continuing education", reminder.text, on: reminder.day, id: "education " + reminder.day, to: center)
+        }
         if !isBackedUp,
             let day = BackupReminder.day(lastBackup: lastBackup, clientCount: records.taxpayers.count, from: first)
         {
@@ -68,7 +71,7 @@ struct RemindersSection: View {
 
     var body: some View {
         Section {
-            Toggle("Remind Me of Deadlines and Backups", isOn: isOn)
+            Toggle("Remind Me", isOn: isOn)
             if blocked, isOn.wrappedValue {
                 Text("Notifications for Advocatra are turned off on this phone.").foregroundStyle(.red)
                 Button("Open iOS Settings") {
@@ -80,7 +83,8 @@ struct RemindersSection: View {
         } footer: {
             Text(
                 "At 9 in the morning, 7 days before a deadline, the day before and on the day. A reminder says how many are "
-                    + "due, never which client. Another one comes when there is no backup for a week.")
+                    + "due, never which client. Another one comes when there is no backup for a week, "
+                    + "and before your continuing education or renewal is due.")
         }
         .task(id: scenePhase) {
             // Back from iOS Settings, where they may have been turned on.
