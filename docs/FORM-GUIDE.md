@@ -4,7 +4,7 @@
 Asked for by the owner on 2026-12-26: forms tied to the taxpayer roadmap, "like an expert system".
 **These rules are a draft for his professional review.** They have been in the app since 2026-12-26
 (`AdvocatraCore/FormGuideRules.swift`), so that he can judge them in use. Not in the app yet: the four rules that
-wait for a source, state forms, and associates.
+wait for a source, states other than Texas, and associates.
 
 Changed while building: Form 9465 is suggested for persons only, because the form itself is for people (a business
 no longer operating can be named on it). For a business that needs time, start 433-B or 433-D by hand.
@@ -28,7 +28,8 @@ It suggests; he decides. Any form can be added by hand at any stop.
 | Question | Yes |
 | --- | --- |
 | Do you deal with the IRS for this client? | 2848. 8821 if only information is needed |
-| Is this a state matter? | The state's form in place of 2848: `STATE-FORMS.md` |
+| Do you deal with the Texas Comptroller for this client? | Texas 01-137 |
+| Is it another state? Not in the app yet | The state's form: `STATE-FORMS.md` |
 | Has the client moved? | 8822. For a business, or a new responsible party: 8822-B |
 | Is the client in hardship, or is the IRS not answering? | 911 |
 | Do you act as executor, trustee or guardian, or does someone else? | 56 |

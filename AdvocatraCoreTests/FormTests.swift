@@ -32,8 +32,8 @@ import Testing
         let files = try FileManager.default.contentsOfDirectory(atPath: Self.folder.path)
         #expect(Set(files.filter { $0.hasSuffix(".json") }.map { String($0.dropLast(5)) }) == Set(FormCatalog.all.map(\.id)))
         #expect(Set(files.filter { $0.hasSuffix(".pdf") }.map { String($0.dropLast(4)) }) == Set(FormCatalog.all.map(\.id)))
-        #expect(FormCatalog.all.count == 46)
-        #expect(Set(FormCatalog.all.map(\.number)).count == 46)
+        #expect(FormCatalog.all.count == 47)
+        #expect(Set(FormCatalog.all.map(\.number)).count == 47)
     }
 
     @Test(arguments: FormCatalog.all.map(\.id))
@@ -53,7 +53,7 @@ import Testing
     @Test func aFormIsFoundByNumberOrPurpose() {
         #expect(FormCatalog.matching("9465").map(\.id) == ["f9465"])
         #expect(FormCatalog.matching("spouse").map(\.id).contains("f8857"))
-        #expect(FormCatalog.matching(" ").count == 46)
+        #expect(FormCatalog.matching(" ").count == 47)
     }
 
     // MARK: What is known already
@@ -127,6 +127,23 @@ import Testing
     func boxesForTheIRSItselfAreLeftOut(_ id: String) throws {
         let labels = try Self.map(id).fields.map { "\($0.label) \($0.heading ?? "")".lowercased() }
         #expect(!labels.contains { $0.contains("irs use only") || $0.contains("csed") || $0.contains("originator") })
+    }
+
+    @Test func texasGetsItsOwnPowerOfAttorney() throws {
+        let form = try #require(FormCatalog.matching("texas").first)
+        #expect(form.id == "tx01-137" && form.name == "Texas Form 01-137")
+        #expect(form.source == "https://comptroller.texas.gov/forms/01-137.pdf")
+        #expect(FormCatalog.form("f9465")?.source == "https://www.irs.gov/pub/irs-pdf/f9465.pdf")
+        let map = try Self.map(form.id)
+        func filled(_ client: Taxpayer) -> [String: String] {
+            let values = map.prefilled(FormFacts(client: client, matter: nil, practice: practice))
+            return Dictionary(uniqueKeysWithValues: values.map { ($0.key.split(separator: ".").last.map(String.init) ?? $0.key, $0.value) })
+        }
+        let own = filled(person)
+        #expect(own["TPnm"] == "Ada Q. Example" && own["AGnm"] == "Pat Preparer" && own["Rela"] == "Enrolled agent")
+        #expect(own["Add2"] == "Austin, TX 78701" && own["Name"] == "Ada Q. Example")
+        // An officer signs for a business, and the app does not know who.
+        #expect(filled(business)["TPnm"] == "Example Bakery LLC" && filled(business)["Name"] == nil)
     }
 
     // MARK: Drafts

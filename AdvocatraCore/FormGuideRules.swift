@@ -49,6 +49,12 @@ extension FormGuide {
             why: "Reports business identity theft.",
             source: "https://www.irs.gov/pub/irs-pdf/f14039b.pdf"),
         FormRule(
+            "any-texas", nil, [], only: nil,
+            "Do you deal with the Texas Comptroller for this client?",
+            yes: [.form("tx01-137")],
+            why: "Texas has a power of attorney of its own.",
+            source: "https://comptroller.texas.gov/forms/01-137.pdf"),
+        FormRule(
             "prep-transcript", .returnPreparation, ["documents"], only: nil,
             "Are earlier returns or wage records missing?",
             yes: [.form("f4506t")],

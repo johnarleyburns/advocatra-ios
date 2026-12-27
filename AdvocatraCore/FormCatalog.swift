@@ -2,7 +2,8 @@
 //
 // The IRS forms whose blanks the app carries, unchanged, from
 // https://www.irs.gov/pub/irs-pdf/ID.pdf, fetched 2026-12-26. Works of the US
-// government have no copyright. Each purpose was read in the form itself.
+// government have no copyright. Each purpose was read in the form itself. State
+// forms come unchanged from the state's own site, named with each.
 
 public struct FormInfo: Sendable, Equatable, Identifiable {
     public enum Topic: String, Sendable, CaseIterable {
@@ -12,6 +13,7 @@ public struct FormInfo: Sendable, Equatable, Identifiable {
         case relief = "Relief and advocacy"
         case season = "Tax returns"
         case records = "Records, refunds and identity"
+        case states = "States"
     }
 
     /// The file name on irs.gov and in Resources, without its ending.
@@ -20,18 +22,25 @@ public struct FormInfo: Sendable, Equatable, Identifiable {
     public let title: String
     public let topic: Topic
     public let use: String
+    /// Nil for the IRS.
+    public let state: String?
+    public let source: String
 
-    init(_ id: String, _ number: String, _ title: String, _ topic: Topic, _ use: String) {
+    init(
+        _ id: String, _ number: String, _ title: String, _ topic: Topic, _ use: String, state: String? = nil,
+        source: String? = nil
+    ) {
         self.id = id
         self.number = number
         self.title = title
         self.topic = topic
         self.use = use
+        self.state = state
+        self.source = source ?? "https://www.irs.gov/pub/irs-pdf/\(id).pdf"
     }
 
-    /// "Form 9465"
-    public var name: String { "Form \(number)" }
-    public var source: String { "https://www.irs.gov/pub/irs-pdf/\(id).pdf" }
+    /// "Form 9465" or "Texas Form 01-137"
+    public var name: String { (state.map { "\($0) " } ?? "") + "Form \(number)" }
 }
 
 public enum FormCatalog {
@@ -41,7 +50,7 @@ public enum FormCatalog {
     public static func matching(_ text: String) -> [FormInfo] {
         let words = text.lowercased().split(whereSeparator: \.isWhitespace)
         return all.filter { form in
-            let searched = "\(form.number) \(form.title) \(form.use)".lowercased()
+            let searched = "\(form.name) \(form.title) \(form.use)".lowercased()
             return words.allSatisfy { searched.contains($0) }
         }
     }
@@ -185,5 +194,9 @@ public enum FormCatalog {
         .init(
             "fw7", "W-7", "Application for IRS Individual Taxpayer Identification Number", .records,
             "New or renewed ITIN"),
+        .init(
+            "tx01-137", "01-137", "Limited Power of Attorney", .states,
+            "Lets you represent a client before the Texas Comptroller", state: "Texas",
+            source: "https://comptroller.texas.gov/forms/01-137.pdf"),
     ]
 }

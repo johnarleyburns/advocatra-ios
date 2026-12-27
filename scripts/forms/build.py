@@ -163,7 +163,9 @@ def build(form, blanks, fills):
             twin["boxes"].append(item["box"])
             continue
 
-        name = re.sub(r"\[0\]", "", item["full"]).split(".", 1)[-1]
+        name = re.sub(r"\[0\]", "", item["full"])
+        if "[" in item["full"]:  # the IRS's names begin with that of the whole form
+            name = name.split(".", 1)[-1]
         assert name not in ids, name
         ids.add(name)
         field = {"id": name, "label": label, "kind": "text", "boxes": [item["box"]], "_short": short, "_type": item["type"]}
