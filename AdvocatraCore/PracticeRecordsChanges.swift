@@ -80,6 +80,7 @@ extension PracticeRecords {
         var matter = matter
         if let old = self.matter(matter.id), old.category != matter.category {
             matter.roadmapStop = nil
+            matter.roadmapPassed = nil
             matter.formAnswers = nil
             matter.formStates = nil
         }
@@ -90,6 +91,10 @@ extension PracticeRecords {
         guard let index = matters.firstIndex(where: { $0.id == matterId }),
             Roadmap.current(of: matters[index]) != stop
         else { return }
+        let passed = (matters[index].roadmapPassed ?? []) + [Roadmap.current(of: matters[index]).id]
+        var seen: Set<String> = [stop.id]
+        // The latest time counts, and a stop it goes back to is no longer behind it.
+        matters[index].roadmapPassed = passed.reversed().filter { seen.insert($0).inserted }.reversed()
         matters[index].roadmapStop = stop.id
         log("Moved to \(stop.title)", type: "roadmap", matterId, entryId, timestamp)
     }
@@ -138,7 +143,7 @@ extension PracticeRecords {
         taxpayers.removeAll { $0.id == id }
     }
 
-    private mutating func log(
+    mutating func log(
         _ text: String, type: String, _ matterId: String, _ entryId: String, _ timestamp: String
     ) {
         activity.append(

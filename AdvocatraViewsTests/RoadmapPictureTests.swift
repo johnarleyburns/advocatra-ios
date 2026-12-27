@@ -66,6 +66,15 @@ import UniformTypeIdentifiers
         try draw(RoadmapMap(board: board, today: "2027-01-10", columns: 3) { _, label in label }, "Map wide", width: 1000)
     }
 
+    @Test func everyStopOfCollection() throws {
+        let records = try records()
+        try draw(
+            RoadmapMap(
+                board: records.roadmapJourney(matterId: "m7", everyStop: true), today: "2027-01-10", isOneMatter: true,
+                detail: .ways
+            ) { _, label in label }, "Map every stop")
+    }
+
     @Test func oneClient() throws {
         let records = try records()
         try draw(

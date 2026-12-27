@@ -34,7 +34,15 @@ struct MatterForm: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Kind", selection: $category) {
+                    Picker(
+                        "Kind",
+                        selection: Binding(
+                            get: { category },
+                            set: {
+                                category = $0
+                                stop = Roadmap.stops(for: $0)[0].id
+                            })
+                    ) {
                         ForEach(MatterCategory.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                     TextField(
@@ -63,14 +71,19 @@ struct MatterForm: View {
                 }
                 if matter == nil {
                     Section {
-                        Picker("Where it is now", selection: $stop) {
-                            ForEach(Roadmap.stops(for: category)) { Text($0.title).tag(String?.some($0.id)) }
+                        NavigationLink {
+                            StopsView(category: category, current: stop) { found in
+                                category = found.category
+                                stop = found.stop
+                            }
+                        } label: {
+                            LabeledContent(
+                                "Where it is now", value: stop.flatMap { Roadmap.stop($0, in: category)?.title } ?? "")
                         }
-                        .pickerStyle(.navigationLink)
                     } header: {
                         Text("Roadmap")
                     } footer: {
-                        Text("The stop on the roadmap where this case stands today.")
+                        Text("Where this case stands today. If there is a letter, search for its number, such as CP504 or LT11, and the kind is set too.")
                     }
                 }
                 Section("Notes") {
@@ -78,7 +91,6 @@ struct MatterForm: View {
                 }
                 if let problem { Text(problem).foregroundStyle(.red) }
             }
-            .onChange(of: category) { stop = Roadmap.stops(for: category)[0].id }
             .navigationTitle(matter == nil ? "New Matter" : "Edit Matter")
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(!title.isEmpty)
@@ -118,7 +130,7 @@ struct MatterForm: View {
                     matterType: title.trimmed.nilIfEmpty ?? category.title, status: matter.status, taxYears: taxYears,
                     openedDate: matter.openedDate, closedDate: matter.closedDate,
                     assignedPractitioner: matter.assignedPractitioner, notes: notes.trimmed.nilIfEmpty,
-                    taxCourtDetails: court, roadmapStop: matter.roadmapStop,
+                    taxCourtDetails: court, roadmapStop: matter.roadmapStop, roadmapPassed: matter.roadmapPassed,
                     formAnswers: matter.formAnswers, formStates: matter.formStates,
                     isJoint: joint ? true : nil))
         }

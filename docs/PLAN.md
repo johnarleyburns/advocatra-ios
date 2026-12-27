@@ -29,6 +29,8 @@ Decided by the owner on 2026-12-27:
   recovery code. Face ID or the passcode opens the app, and that can be turned off.
 - A backup is a ZIP file, locked with a password in the `age` format unless he turns the password off.
 - Nothing from before has to open, because the app is not released.
+- **The roadmap has the detail of the IRS publication** (5341): every stop, fork and letter. Audit:
+  [`ROADMAP.md`](ROADMAP.md).
 
 "Prepares forms" is read as: practice and representation forms, one official IRS PDF at a time, with
 nothing calculated. A Form 1040 with computed tax is not in this plan.
@@ -65,6 +67,7 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 - [ ] 2.6b Open an old backup to read it beside the current records, without restoring it.
 - [x] 2.7 iPad: clients beside their matters, and entries beside the form.
 - [x] 2.8 Assistant for matters with the owner's own key.
+- [x] 2.8b Roadmap in the detail of Publication 5341, with ways on and search by letter number.
 - [x] 2.9 Demo practice, App Store screenshots and text, and the website. See `marketing/README.md`.
 - [ ] 2.10 App Store release: publish the listing, choose a price, a final icon, and submit.
 

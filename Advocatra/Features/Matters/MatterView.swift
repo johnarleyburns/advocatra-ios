@@ -10,6 +10,8 @@ struct MatterView: View {
     @State private var taskSheet: TaskSheet?
     @State private var confirmingDelete = false
     @State private var asking = false
+    /// The matter that goes on from this one.
+    @State private var next: String?
     @Environment(\.dismiss) private var dismiss
 
     private enum TaskSheet: Identifiable {
@@ -30,7 +32,7 @@ struct MatterView: View {
                 tasks
                 FormsSection(model: model, matter: matter)
             } trailing: {
-                roadmap(matter)
+                RoadmapSection(model: model, matter: matter) { next = $0 }
                 ContactLogSection(model: model, matterId: matterId)
                 DocumentsSection(model: model, clientId: matter.taxpayerId, matterId: matterId)
                 history
@@ -56,6 +58,7 @@ struct MatterView: View {
                 ToolbarItem(placement: .topBarTrailing) { HelpButton(model: model, topic: .matter(matterId)) }
                 ToolbarItem(placement: .primaryAction) { Button("Edit") { editing = true } }
             }
+            .navigationDestination(item: $next) { MatterView(model: model, matterId: $0) }
             .sheet(isPresented: $editing) {
                 MatterForm(model: model, clientId: matter.taxpayerId, matter: matter)
             }
@@ -122,38 +125,6 @@ struct MatterView: View {
                 }
             }
             Button("Add a Deadline or Task", systemImage: "plus") { taskSheet = .new }
-        }
-    }
-
-    private func roadmap(_ matter: Matter) -> some View {
-        let stops = Roadmap.stops(for: matter.category)
-        let here = stops.firstIndex(of: Roadmap.current(of: matter)) ?? 0
-        return Section {
-            ForEach(Array(stops.enumerated()), id: \.element.id) { index, stop in
-                Button {
-                    model.save { $0.move(matterId: matterId, to: stop, entryId: model.newId(), at: model.timestamp) }
-                } label: {
-                    HStack {
-                        Image(
-                            systemName: index == here ? "largecircle.fill.circle" : index < here ? "circle.fill" : "circle"
-                        )
-                        .foregroundStyle(index <= here ? Color.accentColor : .secondary)
-                        Text(stop.title)
-                            .fontWeight(index == here ? .semibold : .regular)
-                            .foregroundStyle(index == here ? Color.primary : Color.secondary)
-                        Spacer()
-                        if index == here, stop.waitingOn != .nobody {
-                            Text(stop.waitingOn.rawValue).font(.footnote).foregroundStyle(Color.secondary)
-                        }
-                    }
-                }
-                .disabled(matter.status == .closed)
-                .accessibilityAddTraits(index == here ? .isSelected : [])
-            }
-        } header: {
-            Text("Roadmap")
-        } footer: {
-            Text("Tap where the matter stands now. It can skip stops or go back.")
         }
     }
 

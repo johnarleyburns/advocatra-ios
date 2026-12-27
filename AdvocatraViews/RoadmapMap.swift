@@ -20,6 +20,27 @@ extension RoadmapLine {
     }
 }
 
+extension RoadmapStopKind {
+    /// After the key of the IRS map.
+    public var symbol: String {
+        switch self {
+        case .process: "gearshape.circle.fill"
+        case .notice: "exclamationmark.triangle.fill"
+        case .decision: "arrow.triangle.branch"
+        case .end: "minus.circle.fill"
+        }
+    }
+}
+
+/// How much is written beside each stop.
+public enum RoadmapDetail: Sendable {
+    case none
+    /// The letters that the IRS sends there.
+    case letters
+    /// The letters, and where each way leads.
+    case ways
+}
+
 /// Every line with its stops, top to bottom. The lines do not touch, because
 /// the IRS process has no single path through them.
 public struct RoadmapMap<Row: View>: View {
@@ -27,17 +48,19 @@ public struct RoadmapMap<Row: View>: View {
     private let today: String
     private let isOneMatter: Bool
     private let columns: Int
+    private let detail: RoadmapDetail
     private let row: (RoadmapEntry, RoadmapEntryLabel) -> Row
 
     /// `row` wraps each client's label, for example in a link.
     public init(
-        board: RoadmapBoard, today: String, isOneMatter: Bool = false, columns: Int = 1,
+        board: RoadmapBoard, today: String, isOneMatter: Bool = false, columns: Int = 1, detail: RoadmapDetail = .none,
         @ViewBuilder row: @escaping (RoadmapEntry, RoadmapEntryLabel) -> Row
     ) {
         self.board = board
         self.today = today
         self.isOneMatter = isOneMatter
         self.columns = columns
+        self.detail = detail
         self.row = row
     }
 
@@ -104,6 +127,19 @@ public struct RoadmapMap<Row: View>: View {
                     Text(station.stop.title)
                         .font(isHere ? .body.weight(.semibold) : .subheadline)
                         .foregroundStyle(isHere ? .primary : .secondary)
+                    if line.kind == .other, !isOneMatter {
+                        Text(station.category.title).font(.caption).foregroundStyle(.secondary)
+                    }
+                    if detail != .none, !station.stop.letters.isEmpty {
+                        Label(station.stop.letters.joined(separator: ", "), systemImage: "envelope")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    if detail == .ways {
+                        ForEach(Roadmap.ways(from: station.stop, in: station.category)) { way in
+                            Label(destination(way, from: station.category), systemImage: "arrow.turn.down.right")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
                     if isHere, station.stop.waitingOn != .nobody {
                         Text("Waiting on: \(station.stop.waitingOn.rawValue)")
                             .font(.footnote)
@@ -119,6 +155,13 @@ public struct RoadmapMap<Row: View>: View {
         }
         .fixedSize(horizontal: false, vertical: true)
     }
+}
+
+/// "Paid → Done", or with the kind of matter where the way leaves this one.
+private func destination(_ way: RoadmapWay, from category: MatterCategory) -> String {
+    let stop = Roadmap.stop(way.stop, in: way.category)?.title ?? ""
+    if way.category == category, way.label == stop { return stop }
+    return "\(way.label) → \(way.category == category ? "" : way.category.title + ", ")\(stop)"
 }
 
 /// One client at a stop.
@@ -192,29 +235,33 @@ public struct RoadmapOverview: View {
     }
 }
 
-/// One matter's own line, small enough for a list row.
+/// One matter's own line, small enough for a list row: the last stops behind it, where it stands, and
+/// the first ones of the usual way ahead.
 public struct MatterTrack: View {
     private let matter: Matter
 
     public init(matter: Matter) { self.matter = matter }
 
     public var body: some View {
-        let stops = Roadmap.stops(for: matter.category)
-        let here = Roadmap.progress(of: matter).index
+        let here = Roadmap.current(of: matter)
+        let behind = Roadmap.passed(by: matter).suffix(6)
+        let ahead = Roadmap.usualWay(from: here, in: matter.category).filter { !behind.contains($0) }.prefix(12 - behind.count)
         HStack(spacing: 0) {
-            ForEach(Array(stops.enumerated()), id: \.element.id) { index, stop in
-                let color = Roadmap.line(of: stop, in: matter.category).color
+            ForEach(Array((behind + [here] + ahead).enumerated()), id: \.element.id) { index, stop in
+                let color = stop.line.color
                 if index > 0 {
-                    Rectangle().fill(color.opacity(index <= here ? 1 : 0.3)).frame(height: 4)
+                    Rectangle().fill(color.opacity(index <= behind.count ? 1 : 0.3)).frame(height: 4)
                 }
                 Circle()
-                    .fill(index == here ? AnyShapeStyle(.background) : AnyShapeStyle(color.opacity(index < here ? 1 : 0.3)))
-                    .stroke(color, lineWidth: index == here ? 4 : 0)
-                    .frame(width: index == here ? 16 : 8, height: index == here ? 16 : 8)
+                    .fill(
+                        stop == here
+                            ? AnyShapeStyle(.background) : AnyShapeStyle(color.opacity(index < behind.count ? 1 : 0.3)))
+                    .stroke(color, lineWidth: stop == here ? 4 : 0)
+                    .frame(width: stop == here ? 16 : 8, height: stop == here ? 16 : 8)
             }
         }
         .frame(height: 22)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Stop \(here + 1) of \(stops.count)")
+        .accessibilityLabel("On the \(here.line.rawValue) line")
     }
 }
