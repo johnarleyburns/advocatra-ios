@@ -105,7 +105,11 @@ extension PracticeRecords {
         billing.services.replaceOrAppend(service)
     }
 
-    public mutating func save(_ engagement: Engagement) { billing.engagements.replaceOrAppend(engagement) }
+    /// A study client has no fees, so that nothing invented reaches an invoice number or the books.
+    public mutating func save(_ engagement: Engagement) {
+        guard !isStudy(engagement.taxpayerId) else { return }
+        billing.engagements.replaceOrAppend(engagement)
+    }
 
     /// Hours that are on an invoice are not changed or deleted. Void the invoice first.
     public mutating func save(_ entry: TimeEntry) {

@@ -140,7 +140,8 @@ final class AppModel {
     /// Fills a throwaway folder with the demo practice. A simulator has no passcode, so nothing is asked.
     func openDemo() throws {
         try store.setLastBackup(DemoPractice.today)
-        let demo = try DemoPractice.records()
+        var demo = try DemoPractice.records()
+        if Demo.screen == .study { try DemoPractice.addStudyClient(to: &demo) }
         try store.save(demo)
         show(demo)
         try Demo.addPapers(to: self)

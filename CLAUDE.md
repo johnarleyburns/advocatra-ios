@@ -29,6 +29,8 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
   enters deadlines; the app does not work them out.
 - The roadmap follows IRS Publication 5341 stop by stop (owner, 2026-12-27): `docs/ROADMAP.md`. Stop ids are stored in
   records, so add stops but never remove or rename an id.
+- A study client is invented, for practice. It never reaches the practice roadmap, the deadline list, reminders or
+  billing: ask for `clients(matching:)`, not `taxpayers`, for anything about the whole practice.
 - Official IRS PDFs are used unchanged, and only the entries are drawn on them.
 - Forms take entries only. The app never adds up or works out an amount (owner, 2026-12-26).
 

@@ -26,8 +26,9 @@ public enum Help {
     public static func next(for topic: HelpTopic, in records: PracticeRecords) -> String? {
         switch topic {
         case .home:
-            if records.taxpayers.isEmpty { return "Add your first client with + at the top right." }
-            if let client = records.taxpayers.first(where: { records.matters(taxpayerId: $0.id).isEmpty }) {
+            let clients = records.clients(matching: "")
+            if clients.isEmpty { return "Add your first client with + at the top right." }
+            if let client = clients.first(where: { records.matters(taxpayerId: $0.id).isEmpty }) {
                 return "\(client.name) is not on the roadmap yet. Open the client and add a matter."
             }
             return records.openTasks().first.map { "Next is \"\($0.title)\". Tap it to open its matter." }
@@ -59,6 +60,10 @@ public enum Help {
                         + "A client appears on it once you add a matter."),
                 .init("What is a matter?", "One job for a client: a return, an audit, a balance the IRS collects. A client can have several."),
                 .init("How do I find a client?", "Use the search field. Type a name, a kind of matter, or the source that sent them."),
+                .init(
+                    "Can I practice on an invented client?",
+                    "Yes. Tap + and turn on Study Client. It has its own matters, roadmap and forms, and stays out of your deadlines, "
+                        + "the practice roadmap and billing."),
                 .init("What comes under Next?", "Your deadlines and tasks from every matter, the soonest first."),
             ]
         case .client:
