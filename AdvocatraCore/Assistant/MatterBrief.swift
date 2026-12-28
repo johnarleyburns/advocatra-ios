@@ -44,8 +44,9 @@ public enum MatterBrief {
             list("Notes", [matter.notes, client.notes].compactMap { $0 }.map(\.tidied).filter { !$0.isEmpty })
             list(
                 "Calls and letters, newest first",
-                records.correspondence(matterId: matterId).prefix(20).map {
-                    "\(CaseDay.american($0.date)), \($0.method.name.lowercased()) \($0.direction == .inbound ? "in" : "out"): \($0.summary)"
+                records.correspondence(matterId: matterId).filter { !$0.isKeptPrivate }.prefix(20).map {
+                    "\(CaseDay.american($0.date)), \($0.title.lowercased()): \($0.summary)"
+                        + $0.asked.map { " Asked: \($0.question) Answered: \($0.answer)" }.joined()
                 })
         }
         return Redaction(records: records, matter: matter).clean(lines.joined(separator: "\n"))

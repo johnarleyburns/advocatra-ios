@@ -50,6 +50,13 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: Scan client documents into their files.
         NSFaceIDUsageDescription: Make sure it is you before your client files open.
+        # An email printed to PDF, or a photo, can be sent here from other apps. iOS hands over a copy.
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Client document
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.adobe.pdf, public.image]
         UIDesignRequiresCompatibility: false
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true

@@ -74,6 +74,8 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 - [x] 2.8d Continuing education of an enrolled agent: hours by year and cycle, what is due, and reminders.
 - [x] 2.8e Keep the certificate of a course as a PDF beside it.
 - [x] 2.8f My Info: the practitioner's own numbers in the top bar of every page and form, ready to copy.
+- [x] 2.8g Client binder: calls, emails, notes, questions and papers of a client, and one PDF of them for the IRS or the owner.
+- [ ] 2.8h Concerns and Circular 230: see `docs/CIRCULAR-230.md`.
 - [x] 2.9 Demo practice, App Store screenshots and text, and the website. See `marketing/README.md`.
 - [ ] 2.10 App Store release: publish the listing, choose a price, a final icon, and submit.
 

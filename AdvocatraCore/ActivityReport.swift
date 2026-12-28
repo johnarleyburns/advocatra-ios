@@ -15,11 +15,9 @@ public enum ActivityReport {
         if let closed = matter.closedDate { head.append("Closed: \(CaseDay.american(closed))") }
         head.append("Made on: \(CaseDay.american(day))")
 
-        var events: [(day: String, text: String)] = records.correspondence(matterId: matterId).reversed().map { contact in
-            var rows = ["# \(CaseDay.american(contact.date)), \(contact.title.prefix(1).lowercased())\(contact.title.dropFirst())"]
-            if let party = contact.party, !party.isEmpty { rows.append(plain("With: \(party)")) }
-            rows.append(plain(contact.summary))
-            return (contact.date, rows.joined(separator: "\n"))
+        var events: [(day: String, text: String)] = records.correspondence(matterId: matterId).reversed()
+            .filter { !$0.isKeptPrivate }.map { contact in
+            (contact.date, rows(of: contact).joined(separator: "\n"))
         }
         for entry in records.activity where entry.matterId == matterId {
             // A moment in the record, and a day where the practitioner is.
@@ -35,8 +33,18 @@ public enum ActivityReport {
         return parts.joined(separator: "\n\n")
     }
 
+    /// Also what a binder says about it.
+    static func rows(of contact: Correspondence) -> [String] {
+        let when = [CaseDay.american(contact.date), contact.time.flatMap(ClockTime.american)].compactMap(\.self).joined(separator: ", ")
+        var rows = ["# \(when), \(contact.title.prefix(1).lowercased())\(contact.title.dropFirst())"]
+        if let party = contact.party, !party.isEmpty { rows.append(plain("With: \(party)")) }
+        rows.append(plain(contact.summary))
+        for asked in contact.asked { rows += [plain("Asked: \(asked.question)"), plain("Answered: \(asked.answer)")] }
+        return rows
+    }
+
     /// On one line, and never mistaken for a heading.
-    private static func plain(_ text: String) -> String {
+    static func plain(_ text: String) -> String {
         let line = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }.joined(separator: " ")
         return line.hasPrefix("# ") ? "#" + line.dropFirst(2) : line

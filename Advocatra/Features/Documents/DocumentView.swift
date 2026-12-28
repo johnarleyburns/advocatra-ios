@@ -13,6 +13,8 @@ struct DocumentView: View {
     @State private var confirmingDelete = false
     @Environment(\.dismiss) private var dismiss
 
+    private var current: CaseDocument { model.records.documents.first { $0.id == document.id } ?? document }
+
     var body: some View {
         Group {
             if let pdf {
@@ -31,6 +33,17 @@ struct DocumentView: View {
         .toolbar {
             if let pdf {
                 ToolbarItem(placement: .primaryAction) { SharePDFButton(pdf: pdf, name: document.description) }
+            }
+            ToolbarItem(placement: .secondaryAction) {
+                Toggle(
+                    "Private", systemImage: "eye.slash",
+                    isOn: Binding(
+                        get: { current.isKeptPrivate },
+                        set: { on in
+                            var changed = current
+                            changed.isPrivate = on ? true : nil
+                            model.save { $0.save(changed) }
+                        }))
             }
             ToolbarItem(placement: .secondaryAction) {
                 Button("Delete", systemImage: "trash", role: .destructive) { confirmingDelete = true }

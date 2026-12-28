@@ -58,9 +58,18 @@ extension PracticeRecords {
     }
 
     /// Newest first. Two on one day keep the order in which they were added.
-    public func correspondence(matterId: String) -> [Correspondence] {
-        correspondence.enumerated().filter { $0.element.matterId == matterId }
-            .sorted { ($0.element.date, $0.offset) > ($1.element.date, $1.offset) }.map(\.element)
+    public func correspondence(matterId: String) -> [Correspondence] { newestContacts { $0.matterId == matterId } }
+
+    /// Of all the client's matters, and of none.
+    public func correspondence(taxpayerId: String) -> [Correspondence] {
+        let theirs = Set(matters.filter { $0.taxpayerId == taxpayerId }.map(\.id))
+        return newestContacts { contact in contact.matterId.map(theirs.contains) ?? (contact.taxpayerId == taxpayerId) }
+    }
+
+    private func newestContacts(_ wanted: (Correspondence) -> Bool) -> [Correspondence] {
+        correspondence.enumerated().filter { wanted($0.element) }
+            .sorted { ($0.element.date, $0.element.time ?? "", $0.offset) > ($1.element.date, $1.element.time ?? "", $1.offset) }
+            .map(\.element)
     }
 
     /// Newest first.
@@ -137,17 +146,25 @@ extension PracticeRecords {
         log("Reopened", type: "status", matterId, entryId, timestamp)
     }
 
-    public mutating func deleteDocument(_ id: String) { documents.removeAll { $0.id == id } }
+    public mutating func deleteDocument(_ id: String) {
+        documents.removeAll { $0.id == id }
+        for index in correspondence.indices { correspondence[index].relatedDocumentIds.removeAll { $0 == id } }
+    }
+
     public mutating func save(_ contact: Correspondence) { correspondence.replaceOrAppend(contact) }
     public mutating func deleteCorrespondence(_ id: String) { correspondence.removeAll { $0.id == id } }
     public mutating func deleteTask(_ id: String) { tasks.removeAll { $0.id == id } }
 
-    /// Documents stay with the client: a scanned letter outlives the matter it
-    /// was filed under.
+    /// Documents and the record of calls and letters stay with the client: they outlive the matter they
+    /// were filed under.
     public mutating func deleteMatter(_ id: String) {
+        let owner = matter(id)?.taxpayerId
         matters.removeAll { $0.id == id }
         tasks.removeAll { $0.matterId == id }
-        correspondence.removeAll { $0.matterId == id }
+        for index in correspondence.indices where correspondence[index].matterId == id {
+            correspondence[index].matterId = nil
+            correspondence[index].taxpayerId = owner
+        }
         activity.removeAll { $0.matterId == id }
         for index in documents.indices where documents[index].matterId == id { documents[index].matterId = nil }
         for index in forms.indices where forms[index].matterId == id { forms[index].matterId = nil }
@@ -155,6 +172,7 @@ extension PracticeRecords {
 
     public mutating func deleteClient(_ id: String) {
         for matter in matters(taxpayerId: id) { deleteMatter(matter.id) }
+        correspondence.removeAll { $0.matterId == nil && $0.taxpayerId == id }
         documents.removeAll { $0.taxpayerId == id }
         forms.removeAll { $0.taxpayerId == id }
         let invoices = Set(billing.invoices.filter { $0.taxpayerId == id }.map(\.id))

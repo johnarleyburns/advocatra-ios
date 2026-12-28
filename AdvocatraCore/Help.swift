@@ -85,6 +85,14 @@ public enum Help {
                     "They are in collection already. How do I say so?",
                     "Add a matter of the kind Collection, then choose the stop under Where it is now, such as Notice of federal tax lien."),
                 .init("How do I note who sent them?", "Tap Edit and choose a source. Your list of sources is in Settings."),
+                .init(
+                    "The IRS asks for my records. What now?",
+                    "Tap Show or Export the Binder. It puts the calls, notes and papers you choose into one PDF. What you marked "
+                        + "as private stays out. Read it before you send it."),
+                .init(
+                    "How do I file an email?",
+                    "In Mail, tap Reply, then Print, then the share button, and choose Advocatra. Or tap Log a Call, Email or Note and "
+                        + "paste its text."),
                 .init("How do I get their signature?", "Under Letters and forms: the engagement letter and Form 2848 are signed on this phone."),
             ]
         case .matter:
@@ -94,7 +102,7 @@ public enum Help {
                 .init("The case goes to Appeals, Tax Court or Collection.", "Tap that way under Roadmap. It opens a new matter for the same years, and closes this one if you like."),
                 .init("How do I change the tax years?", "Tap Edit at the top."),
                 .init("Which forms do I need?", "Answer the questions under Forms. Each yes adds the form, with the reason."),
-                .init("How do I note a call to the IRS?", "Under Calls and letters, tap Log a Call or Letter. The activity report is made from these."),
+                .init("How do I note a call to the IRS?", "Under Client binder, tap Log a Call, Email or Note. The activity report and the binder are made from these."),
                 .init("Can an assistant help?", "Tap Ask an Assistant. It needs your own key from Claude, OpenAI or OpenCode. You see exactly what is sent first."),
                 .init("How do I set a deadline?", "Add it under Deadlines and tasks, with the date from the letter. Advocatra does not work out dates."),
             ]
