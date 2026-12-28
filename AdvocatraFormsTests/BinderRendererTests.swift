@@ -38,9 +38,10 @@ import Testing
     private func paper(_ text: String) -> Data? { LetterRenderer.pdf(text: text, signers: [], title: "Paper") }
 
     private func binder(papers: Int, _ paper: @escaping @Sendable (CaseDocument) -> Data?) throws -> (BinderRenderer.Result, PDFDocument) {
+        let records = try records(papers: papers)
         let result = try #require(
             BinderRenderer.make(
-                clientId: "t", options: .init(audience: .outside, matterId: nil), records: try records(papers: papers), day: "2027-03-01",
+                clientId: "t", options: .init(audience: .outside, matterId: nil), records: records, day: "2027-03-01",
                 calendar: .current, paper: paper))
         return (result, try #require(PDFDocument(data: result.pdf)))
     }
@@ -68,7 +69,8 @@ import Testing
     }
 
     @Test func aPaperIsNotWrittenOn() throws {
-        let original = try #require(PDFDocument(data: try #require(paper("Just this."))))
+        let data = try #require(paper("Just this."))
+        let original = try #require(PDFDocument(data: data))
         let (_, pdf) = try binder(papers: 1) { _ in LetterRenderer.pdf(text: "Just this.", signers: [], title: "x") }
         #expect(pdf.page(at: pdf.pageCount - 1)?.string == original.page(at: 0)?.string)
     }
