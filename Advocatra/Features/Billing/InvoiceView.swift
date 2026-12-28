@@ -53,7 +53,7 @@ struct InvoiceView: View {
     @State private var width: CGFloat = 0
 
     /// Room for the rows and the paper side by side.
-    private var isWide: Bool { width >= 860 }
+    private var isWide: Bool { width >= 740 }
     /// Under the rows, a letter-size page shows from top to bottom.
     private var paperHeight: CGFloat { max(460, (width - 72) * 11 / 8.5) }
 
@@ -107,7 +107,7 @@ struct InvoiceView: View {
                         Button("Void This Invoice", role: .destructive) { confirmingVoid = true }
                     }
                 }
-                .frame(maxWidth: isWide ? 400 : .infinity)
+                .frame(maxWidth: isWide ? min(400, width * 0.42) : .infinity)
                 if let pdf, isWide { PDFPreview(data: pdf) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -64,6 +64,8 @@ h3 { font-size: 1.1rem; }
 .points b { color: var(--ink); }
 
 .rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 260px); gap: 24px; overflow-x: auto; margin-top: 32px; padding: 4px 4px 28px; scroll-snap-type: x proximity; }
+.rail.tablets { grid-auto-columns: minmax(280px, 520px); }
+.more { margin-top: 40px; font-size: 1.35rem; }
 .rail figure { margin: 0; scroll-snap-align: start; }
 .rail figcaption { padding: 14px 6px 0; font-size: 15px; color: var(--soft); }
 .rail figcaption b { display: block; color: var(--ink); }

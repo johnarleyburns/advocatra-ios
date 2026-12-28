@@ -5,7 +5,7 @@
 #
 #   scripts/generate-app-store-screenshots.sh --mode iphone|iphone-large|ipad|ipad-layouts --output DIR
 #
-# ipad-layouts draws the app at the size of an iPad on its side and of an iPad mini, both ways up. It is only for
+# ipad-layouts draws the app at the size of an iPad on its side, an iPad mini both ways up and an 11-inch iPad. It is only for
 # looking at the layout.
 #
 # One simulator per run: several on one runner can crash the simulator service.
@@ -30,8 +30,8 @@ BUNDLE=guru.parso.advocatra
 SCREENS="home roadmap client client-roadmap matter form letter agreement invoice services entries filled guide new-matter settings sources backup stops matter-roadmap every-stop study education course"
 looks="light dark"
 if [ "$mode" = ipad-layouts ]; then
-    looks="landscape:1376x1032 mini:744x1133 mini-landscape:1133x744"
-    SCREENS="home client client-roadmap matter agreement invoice services entries education study form"
+    looks="landscape:1376x1032 mini:744x1133 mini-landscape:1133x744 eleven:834x1194"
+    SCREENS="home client matter agreement invoice entries education"
 fi
 derived="${ADVOCATRA_DERIVED_DATA:-${RUNNER_TEMP:-/tmp}/advocatra-screenshots}"
 

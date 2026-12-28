@@ -12,6 +12,8 @@ struct HomeView: View {
     @State private var path = NavigationPath()
     /// Said outright: `automatic` puts the client list away on an upright iPad.
     @State private var columns = NavigationSplitViewVisibility.all
+    @State private var width: CGFloat = 0
+    @State private var pageWidth: CGFloat = 0
     @Environment(\.horizontalSizeClass) private var widthClass
 
     /// Clients on the left, what they lead to on the right.
@@ -25,6 +27,7 @@ struct HomeView: View {
                     front.navigationSplitViewColumnWidth(min: 300, ideal: 350, max: 420)
                 } detail: {
                     NavigationStack(path: $path) { destinations(PracticeRoadmapView(model: model)) }
+                        .onGeometryChange(for: CGFloat.self) { $0.size.width - $0.safeAreaInsets.leading } action: { pageWidth = $0 }
                 }
                 .navigationSplitViewStyle(.balanced)
                 .environment(\.clientList, $columns)
@@ -32,6 +35,9 @@ struct HomeView: View {
                 NavigationStack(path: $path) { destinations(front) }
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onChange(of: path.count) { uncover() }
+        .onChange(of: pageWidth) { uncover() }
         .sheet(isPresented: $showingSettings) { SettingsView(model: model).presentationSizing(.page) }
         .sheet(isPresented: $addingClient) {
             // Straight on to the client, where the next step is to add a matter.
@@ -46,6 +52,14 @@ struct HomeView: View {
         } message: {
             Text(model.saveError ?? "")
         }
+    }
+
+    /// On an upright iPad mini the client list lies over the page instead of beside it. It goes away when something is
+    /// opened, and the button at the top left brings it back.
+    private func uncover() {
+        guard isWide, columns != .detailOnly, !path.isEmpty, width > 0, pageWidth >= width - 1 else { return }
+        // After this layout pass, which would undo it.
+        Task { withAnimation { columns = .detailOnly } }
     }
 
     private func destinations(_ root: some View) -> some View {
