@@ -3,9 +3,10 @@
 #
 # App Store screenshots of the demo practice, from a Debug build, on a Mac.
 #
-#   scripts/generate-app-store-screenshots.sh --mode iphone|iphone-large|ipad|ipad-landscape --output DIR
+#   scripts/generate-app-store-screenshots.sh --mode iphone|iphone-large|ipad|ipad-landscape|ipad-mini|ipad-mini-landscape --output DIR
 #
-# ipad-landscape draws the app at the size of an iPad on its side, only for looking at the layout.
+# The -landscape modes draw the app at the size of an iPad on its side. They and ipad-mini are only for looking at
+# the layout.
 #
 # One simulator per run: several on one runner can crash the simulator service.
 # Light and dark are both captured. The app is started with
@@ -29,11 +30,15 @@ BUNDLE=guru.parso.advocatra
 SCREENS="home roadmap client client-roadmap matter form letter agreement invoice services entries filled guide new-matter settings sources backup stops matter-roadmap every-stop study education course"
 appearances="light dark"
 landscape=NO
-if [ "$mode" = ipad-landscape ]; then
-    appearances=light
-    landscape=YES
-    SCREENS="home client client-roadmap matter agreement invoice services entries education study"
-fi
+case "$mode" in *-landscape) landscape=YES ;; esac
+case "$mode" in
+    ipad-landscape | ipad-mini*)
+        appearances=light
+        SCREENS="home client client-roadmap matter agreement invoice services entries education study"
+        ;;
+esac
+# Sheets come up at the size of the real window, so sideways they would show nothing new.
+[ "$mode" = ipad-mini ] && SCREENS="$SCREENS form settings new-matter stops"
 derived="${ADVOCATRA_DERIVED_DATA:-${RUNNER_TEMP:-/tmp}/advocatra-screenshots}"
 
 # The newest device of the size, and the sizes that App Store Connect takes:
@@ -43,7 +48,8 @@ case "$mode" in
     iphone-large) devices=$'iPhone 18 Pro Max\niPhone 17 Pro Max\niPhone 16 Pro Max'; sizes="1320x2868 1290x2796 1260x2736" ;;
     ipad) devices=$'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Air 13-inch (M4)\niPad Air 13-inch (M3)'; sizes="2064x2752 2048x2732" ;;
     ipad-landscape) devices=$'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Air 13-inch (M4)\niPad Air 13-inch (M3)'; sizes="2064x2752 2048x2732" ;;
-    *) echo "--mode must be iphone, iphone-large or ipad" >&2; exit 2 ;;
+    ipad-mini | ipad-mini-landscape) devices=$'iPad mini (A17 Pro)\niPad mini (6th generation)'; sizes="1488x2266" ;;
+    *) echo "unknown mode: $mode" >&2; exit 2 ;;
 esac
 
 udid="$(DEVICES="$devices" python3 - <<'PY'

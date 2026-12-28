@@ -104,8 +104,8 @@ struct DemoCanvas: ViewModifier {
     func body(content: Content) -> some View {
         if Self.isOn {
             GeometryReader { window in
-                content.frame(width: 1376, height: 1032)
-                    .scaleEffect(window.size.width / 1376, anchor: .topLeading)
+                content.frame(width: window.size.height, height: window.size.width)
+                    .scaleEffect(window.size.width / window.size.height, anchor: .topLeading)
             }
         } else {
             content
