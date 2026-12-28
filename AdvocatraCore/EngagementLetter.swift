@@ -87,7 +87,7 @@ public struct EngagementLetter: Sendable, Equatable {
         return found
     }
 
-    private static func longDay(_ day: String) -> String {
+    static func longDay(_ day: String) -> String {
         let months = [
             "January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
             "November", "December",

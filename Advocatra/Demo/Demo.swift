@@ -17,13 +17,14 @@ enum Demo {
         /// Shown as sheets, to look at them. They are not in the store.
         case settings, sources, backup, stops, study, education, course
         case myInfo = "my-info"
-        case binder, contact, duties, concern, policies, policy, lookup
+        case binder, contact, duties, concern, policies, policy, lookup, conflict
+        case dutyLetter = "duty-letter"
         case binderPages = "binder-pages"
         case matterRoadmap = "matter-roadmap"
         case everyStop = "every-stop"
         case newMatter = "new-matter"
 
-        var isSheet: Bool { [.settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern].contains(self) }
+        var isSheet: Bool { [.settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern, .conflict].contains(self) }
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
@@ -157,6 +158,7 @@ private struct DemoScreens: ViewModifier {
                         NavigationStack { ClientRoadmapView(model: model, clientId: "tomas", everyStop: true) }
                     case .course: CourseForm(model: model, course: model.records.education?.newestCourses.first)
                     case .myInfo: MyInfoView(model: model)
+                    case .conflict: ConflictCheckView(model: model, clientId: DemoPractice.featuredClientId, isAboutSpouses: false) {}
                     case .concern:
                         ConcernForm(
                             model: model, clientId: DemoPractice.featuredClientId, matterId: DemoPractice.featuredMatterId,
@@ -189,6 +191,21 @@ private struct DemoScreens: ViewModifier {
     }
 }
 
+private struct DemoDutyLetter: View {
+    let model: AppModel
+
+    var body: some View {
+        if let concern = model.records.concern("concern1"), let client = model.records.taxpayer(concern.taxpayerId) {
+            ConcernLetterView(
+                model: model,
+                letter: ConcernLetter(
+                    concern: concern, client: client, practice: model.records.practice,
+                    matter: concern.matterId.flatMap(model.records.matter)?.heading, day: model.today),
+                matterId: concern.matterId) { _ in }
+        }
+    }
+}
+
 private struct DemoBinder: View {
     let model: AppModel
     @State private var pdf: Data?
@@ -215,6 +232,7 @@ private struct DemoDestination: View {
         case .agreement: AgreementView(model: model, agreementId: DemoPractice.featuredAgreementId)
         case .invoice: InvoiceView(model: model, invoiceId: DemoPractice.featuredInvoiceId)
         case .services: ServicesView(model: model)
+        case .dutyLetter: DemoDutyLetter(model: model)
         case .lookup: LookUpView(query: "welch v. helvering")
         case .policies: PoliciesView(model: model)
         case .policy: PolicyView(model: model, kind: .wisp)
@@ -225,7 +243,7 @@ private struct DemoDestination: View {
         case .guide: MatterView(model: model, matterId: "tomas-ia")
         case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
         case .home, .client, .matter, .settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .study, .education, .course,
-            .myInfo, .contact, .concern:
+            .myInfo, .contact, .concern, .conflict:
             EmptyView()
         }
     }
