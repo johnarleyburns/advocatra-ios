@@ -85,7 +85,7 @@ struct ClientRoadmapView: View {
 
     var body: some View {
         ScrollView {
-            Toggle("Show every stop", isOn: $everyStop).frame(maxWidth: 480)
+            Toggle("Show every stop", isOn: $everyStop).fixedSize()
                 .frame(maxWidth: .infinity, alignment: .leading).padding([.horizontal, .top])
             LazyVGrid(
                 columns: [GridItem(.adaptive(minimum: 300), spacing: 32, alignment: .top)], alignment: .leading, spacing: 24

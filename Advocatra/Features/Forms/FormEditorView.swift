@@ -128,10 +128,12 @@ struct FormEditorView: View {
     /// so whoever brings the list back keeps it.
     private func makeRoom() {
         guard !hasMadeRoom, width > 0, let clientList else { return }
-        hasMadeRoom = true
+        // The first width can be that of the whole screen, so having room now settles nothing.
         guard !isWide, clientList.wrappedValue != .detailOnly else { return }
+        hasMadeRoom = true
         hidList = true
-        withAnimation { clientList.wrappedValue = .detailOnly }
+        // After this layout pass, which would undo it.
+        Task { withAnimation { clientList.wrappedValue = .detailOnly } }
     }
 
     private func entries(_ map: FormMap, _ info: FormInfo) -> some View {
