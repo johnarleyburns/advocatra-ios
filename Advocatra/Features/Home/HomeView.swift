@@ -67,6 +67,7 @@ struct HomeView: View {
                 case .tasks: AllTasksView(model: model)
                 case .unpaid: UnpaidView(model: model)
                 case .education: EducationView(model: model)
+                case .duties: Circular230View(model: model)
                 }
             }
             #if DEBUG
@@ -110,6 +111,7 @@ struct HomeView: View {
                 }
                 roadmap
                 deadlines
+                duties
                 education
                 let owed = model.records.outstandingCents()
                 if owed > 0 {
@@ -183,6 +185,26 @@ struct HomeView: View {
         }
     }
 
+    @ViewBuilder private var duties: some View {
+        if !model.records.clients(matching: "").isEmpty {
+            let findings = Circular230.findings(in: model.records, today: model.today)
+            let urgent = findings.count { $0.isUrgent }
+            Section("Circular 230") {
+                link(HomeRoute.duties) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label {
+                            Text(findings.isEmpty ? "Nothing to do" : findings.count == 1 ? "1 thing to look at" : "\(findings.count) things to look at")
+                        } icon: {
+                            Image(systemName: findings.isEmpty ? "checkmark.seal.fill" : "checklist")
+                                .foregroundStyle(findings.isEmpty ? .green : urgent > 0 ? .orange : .accentColor)
+                        }
+                        if urgent > 0 { Text("\(urgent) to do first").font(.footnote).foregroundStyle(.orange) }
+                    }
+                }
+            }
+        }
+    }
+
     @ViewBuilder private var education: some View {
         if model.records.education != nil || model.records.practice.designation == .enrolledAgent {
             Section("Continuing Education") {
@@ -236,7 +258,7 @@ struct HomeView: View {
     }
 }
 
-enum HomeRoute: Hashable { case roadmap, tasks, unpaid, education }
+enum HomeRoute: Hashable { case roadmap, tasks, unpaid, education, duties }
 struct ClientRoute: Hashable { let id: String }
 struct MatterRoute: Hashable { let id: String }
 

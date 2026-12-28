@@ -30,6 +30,7 @@ struct ClientView: View {
                 if !client.isStudy { billing }
                 paperwork
             } trailing: {
+                ConcernsSection(model: model, clientId: clientId, matterId: nil)
                 ContactLogSection(model: model, clientId: clientId, matterId: nil)
                 DocumentsSection(model: model, clientId: clientId, matterId: nil)
                 if Self.hasDetails(client) { details(client) }
@@ -65,10 +66,19 @@ struct ClientView: View {
                     if model.save({ $0.deleteClient(clientId) }) { dismiss() }
                 }
             } message: {
-                Text("Their matters, tasks and documents go too. This cannot be undone. Backups made before still hold them.")
+                Text(keepWarning + "Their matters, tasks, documents, calls and concerns go too. This cannot be undone. Backups made before still hold them.")
             }
         } else {
             ContentUnavailableView("This client was deleted", systemImage: "person.slash")
+        }
+    }
+
+    /// 10.29(c) of Circular 230.
+    private var keepWarning: String {
+        switch Circular230.keepUntil(clientId: clientId, in: model.records) {
+        case .whileOpen: "Written consents to a conflict of interest must be kept for 36 months after the work has ended. "
+        case let .day(day) where day >= model.today: "Written consents to a conflict of interest must be kept until \(DayText.text(day)). "
+        default: ""
         }
     }
 
