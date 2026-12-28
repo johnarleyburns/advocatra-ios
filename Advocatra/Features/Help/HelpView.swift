@@ -23,17 +23,20 @@ private struct HelpView: View {
         NavigationStack {
             List {
                 if let next {
-                    Section("What to do next") { Text(next) }
+                    Section("What to do next") { SourceText(next) }
                 }
                 Section("On this screen") {
                     ForEach(entries) { entry in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(entry.question).font(.headline)
-                            Text(entry.answer).foregroundStyle(.secondary)
+                            SourceText(entry.answer).foregroundStyle(.secondary)
                         }
                         .padding(.vertical, 4)
                         .accessibilityElement(children: .combine)
                     }
+                }
+                Section {
+                    NavigationLink { LookUpView() } label: { Label("Look Up a Form, Law or Case", systemImage: "text.magnifyingglass") }
                 }
             }
             .navigationTitle("Help")

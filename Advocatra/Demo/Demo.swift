@@ -17,7 +17,7 @@ enum Demo {
         /// Shown as sheets, to look at them. They are not in the store.
         case settings, sources, backup, stops, study, education, course
         case myInfo = "my-info"
-        case binder, contact, duties, concern, policies, policy
+        case binder, contact, duties, concern, policies, policy, lookup
         case binderPages = "binder-pages"
         case matterRoadmap = "matter-roadmap"
         case everyStop = "every-stop"
@@ -215,6 +215,7 @@ private struct DemoDestination: View {
         case .agreement: AgreementView(model: model, agreementId: DemoPractice.featuredAgreementId)
         case .invoice: InvoiceView(model: model, invoiceId: DemoPractice.featuredInvoiceId)
         case .services: ServicesView(model: model)
+        case .lookup: LookUpView(query: "welch v. helvering")
         case .policies: PoliciesView(model: model)
         case .policy: PolicyView(model: model, kind: .wisp)
         case .duties: Circular230View(model: model)

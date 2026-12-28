@@ -183,6 +183,7 @@ public enum Help {
                     "An IRS examiner asks for my policies.",
                     "Tap the share button on the policy. The security plan names your devices, providers and gaps, so give it only to those who may "
                         + "ask for it. Clients get the privacy notice."),
+                .init("Where do the rules come from?", "Tap any section, form or publication to read it at its official page."),
                 .init("Are these texts legal advice?", "No, and no lawyer has reviewed them. They are a start. Change what does not fit your firm."),
             ]
         case .settings:

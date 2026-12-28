@@ -125,8 +125,8 @@ struct FindingRow: View {
                 }
                 if let due = finding.due { Text(DueText.text(due, today: model.today)).font(.footnote).foregroundStyle(.orange) }
                 Text(finding.about).font(.footnote).foregroundStyle(.secondary)
-                Text(finding.section.hasPrefix("10.") ? "Section \(finding.section)" : finding.section)
-                    .font(.caption).foregroundStyle(.tertiary)
+                SourceButton(citation: finding.section, title: finding.section.hasPrefix("10.") ? "Section \(finding.section)" : nil)
+                    .font(.caption)
             }
         }
     }
@@ -149,7 +149,7 @@ struct YearlyCheckView: View {
                     ) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(question.text)
-                            Text("Section \(question.section)").font(.caption).foregroundStyle(.secondary)
+                            SourceButton(citation: question.section, title: "Section \(question.section)").font(.caption)
                         }
                     }
                 }

@@ -36,6 +36,9 @@ struct MyInfoView: View {
         let facts = model.records.practice.facts
         NavigationStack {
             List {
+                Section {
+                    NavigationLink { LookUpView() } label: { Label("Look Up a Form, Law or Case", systemImage: "text.magnifyingglass") }
+                }
                 ForEach(facts) { fact in
                     Button { copy(fact) } label: {
                         HStack {

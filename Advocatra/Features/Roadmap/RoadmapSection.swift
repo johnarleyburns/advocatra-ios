@@ -26,9 +26,9 @@ struct RoadmapSection: View {
                 }
                 Text(here.waitingOn == .nobody ? here.line.rawValue : "\(here.line.rawValue) · Waiting on: \(here.waitingOn.rawValue)")
                     .font(.footnote).foregroundStyle(.secondary)
-                Text(here.about).font(.subheadline)
+                SourceText(here.about).font(.subheadline)
                 if !here.letters.isEmpty {
-                    Text(here.letters.joined(separator: ", ")).font(.footnote).foregroundStyle(.secondary)
+                    SourceText(here.letters.joined(separator: ", ")).font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .padding(.vertical, 4)

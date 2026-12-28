@@ -187,7 +187,7 @@ struct EducationView: View {
         } header: {
             Text("Your enrollment")
         } footer: {
-            Text("From 31 CFR 10.6 and IRS Publication 5186. Compare your hours with your PTIN account.")
+            SourceText("From 31 CFR 10.6 and IRS Publication 5186. Compare your hours with your PTIN account.")
         }
         if !education.renewalsFiled.isEmpty || !education.ptinYears.isEmpty {
             Section {

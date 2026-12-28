@@ -98,11 +98,11 @@ struct MatterView: View {
                     Text(TaxYears.text(matter.taxYears))
                 }
             }
-            if let docket = matter.taxCourtDetails?.docketNumber { LabeledContent("Docket", value: docket) }
+            if let docket = matter.taxCourtDetails?.docketNumber { LabeledContent("Docket") { SourceButton(citation: "Docket \(docket)", title: docket) } }
             LabeledContent("Opened", value: DayText.text(matter.openedDate))
             if let closed = matter.closedDate { LabeledContent("Closed", value: DayText.text(closed)) }
             Button("Ask an Assistant", systemImage: "sparkles") { asking = true }
-            if let notes = matter.notes { Text(notes).textSelection(.enabled) }
+            if let notes = matter.notes { SourceText(notes).textSelection(.enabled) }
         }
     }
 
