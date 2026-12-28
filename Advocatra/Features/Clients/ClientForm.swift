@@ -118,6 +118,7 @@ struct ClientForm: View {
                 }
                 if let problem { Text(problem).foregroundStyle(.red) }
             }
+            .myInfo(model)
             .navigationTitle(client == nil ? "New Client" : "Edit Client")
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(!name.isEmpty)

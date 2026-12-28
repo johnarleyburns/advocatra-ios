@@ -83,6 +83,7 @@ private struct ContactForm: View {
                     Text("For a call to the IRS, write down the name and ID number the employee gives you. This goes into the activity report.")
                 }
             }
+            .myInfo(model)
             .navigationTitle(contact == nil ? "Log a Call or Letter" : "Edit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -120,6 +121,7 @@ private struct ActivityReportView: View {
                 ContentUnavailableView("The report could not be made", systemImage: "doc")
             }
         }
+        .myInfo(model)
         .navigationTitle("Activity Report")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

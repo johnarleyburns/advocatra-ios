@@ -16,11 +16,12 @@ enum Demo {
         case entries, filled, guide
         /// Shown as sheets, to look at them. They are not in the store.
         case settings, sources, backup, stops, study, education, course
+        case myInfo = "my-info"
         case matterRoadmap = "matter-roadmap"
         case everyStop = "every-stop"
         case newMatter = "new-matter"
 
-        var isSheet: Bool { [.settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course].contains(self) }
+        var isSheet: Bool { [.settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo].contains(self) }
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
@@ -145,6 +146,7 @@ private struct DemoScreens: ViewModifier {
                     case .everyStop:
                         NavigationStack { ClientRoadmapView(model: model, clientId: "tomas", everyStop: true) }
                     case .course: CourseForm(model: model, course: model.records.education?.newestCourses.first)
+                    case .myInfo: MyInfoView(model: model)
                     case .sources: NavigationStack { ClientSourcesView(model: model) }
                     default: MatterForm(model: model, clientId: DemoPractice.featuredClientId, matter: nil)
                     }
@@ -185,7 +187,8 @@ private struct DemoDestination: View {
         case .entries: FormEditorView(model: model, draftId: Demo.formDraftId)
         case .guide: MatterView(model: model, matterId: "tomas-ia")
         case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
-        case .home, .client, .matter, .settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .study, .education, .course:
+        case .home, .client, .matter, .settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .study, .education, .course,
+            .myInfo:
             EmptyView()
         }
     }

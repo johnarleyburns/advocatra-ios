@@ -51,6 +51,7 @@ struct SignAndFileView: View {
             }
             .padding()
         }
+        .myInfo(model)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isSigned && !filed)

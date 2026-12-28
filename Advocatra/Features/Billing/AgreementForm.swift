@@ -74,6 +74,7 @@ struct AgreementForm: View {
                 }
                 if let problem { Text(problem).foregroundStyle(.red) }
             }
+            .myInfo(model)
             .navigationTitle(agreement == nil ? "New Fee Agreement" : "Edit Fee Agreement")
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: pricing) { suggestAmount() }

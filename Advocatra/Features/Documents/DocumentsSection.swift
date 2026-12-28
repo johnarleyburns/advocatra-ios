@@ -86,6 +86,7 @@ struct DocumentForm: View {
                 if let problem { Text(problem).foregroundStyle(.red) }
                 Section { PDFPreview(data: incoming.pdf).frame(height: 360) }
             }
+            .myInfo(model)
             .navigationTitle("File Document")
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled()

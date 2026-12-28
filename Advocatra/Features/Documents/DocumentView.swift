@@ -25,6 +25,7 @@ struct DocumentView: View {
                 ProgressView()
             }
         }
+        .myInfo(model)
         .navigationTitle(document.description)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

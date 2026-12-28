@@ -67,6 +67,9 @@ public enum Help {
                     "Can I practice on an invented client?",
                     "Yes. Tap + and turn on Study Client. It has its own matters, roadmap and forms, and stays out of your deadlines, "
                         + "the practice roadmap and billing."),
+                .init(
+                    "Where are my PTIN and CAF number?",
+                    "Tap the card at the top of any page or form. Tap a line to copy it. You enter them once, under Edit."),
                 .init("What comes under Next?", "Your deadlines and tasks from every matter, the soonest first."),
             ]
         case .client:

@@ -90,6 +90,7 @@ struct AskAssistantView: View {
                     }
                 }
             }
+            .myInfo(model)
             .navigationTitle("Ask About This Matter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

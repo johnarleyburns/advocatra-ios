@@ -94,6 +94,7 @@ struct FormEditorView: View {
             self.width = width
             makeRoom()
         }
+        .myInfo(model)
         .navigationTitle(info?.name ?? "Form")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -82,6 +82,7 @@ struct AuthorizationFormView: View {
                     NavigationLink("Review and Sign") { review }.disabled(!problems.isEmpty)
                 }
             }
+            .myInfo(model)
             .navigationTitle("\(kind.rawValue)")
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled()

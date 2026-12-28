@@ -187,6 +187,7 @@ private struct FormPicker: View {
                 }
             }
             .searchable(text: $search, prompt: "Number or purpose")
+            .myInfo(model)
             .navigationTitle("Start a Form")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }

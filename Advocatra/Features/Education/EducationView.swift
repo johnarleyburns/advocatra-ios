@@ -69,6 +69,7 @@ struct EducationView: View {
                 }
             }
         }
+        .myInfo(model)
         .navigationTitle("Continuing Education")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -260,6 +261,7 @@ private struct EnrollmentForm: View {
                     Text("This sets your three years. Only the group is kept, not your number.")
                 }
             }
+            .myInfo(model)
             .navigationTitle("Your Enrollment")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -355,6 +357,7 @@ struct CourseForm: View {
                 if let problem { Text(problem).foregroundStyle(.red) }
             }
             .interactiveDismissDisabled(newCertificate != nil)
+            .myInfo(model)
             .navigationTitle(course == nil ? "Add a Course" : "Edit Course")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

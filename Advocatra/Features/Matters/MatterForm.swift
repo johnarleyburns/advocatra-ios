@@ -91,6 +91,7 @@ struct MatterForm: View {
                 }
                 if let problem { Text(problem).foregroundStyle(.red) }
             }
+            .myInfo(model)
             .navigationTitle(matter == nil ? "New Matter" : "Edit Matter")
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(!title.isEmpty)
