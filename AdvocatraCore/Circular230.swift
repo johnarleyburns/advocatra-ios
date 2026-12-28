@@ -108,12 +108,16 @@ public enum Circular230 {
     private static func policies(_ records: PracticeRecords, _ today: String) -> [Finding] {
         let book = records.policies ?? PolicyBook()
         var found: [Finding] = []
+        var absent: [PolicyKind] = []
         for kind in PolicyKind.allCases where kind.isExpected(of: records.practice.designation) {
             guard let policy = book.current(kind) else {
-                found.append(
-                    Finding(
-                        section: kind.basis, title: "No policy on file: \(kind.title)", about: kind.about, remedy: .policies,
-                        isUrgent: kind == .wisp))
+                if kind == .wisp {
+                    found.append(
+                        Finding(
+                            section: kind.basis, title: "No policy on file: \(kind.title)", about: kind.about, remedy: .policies, isUrgent: true))
+                } else {
+                    absent.append(kind)
+                }
                 continue
             }
             let missing = policy.missing?.count ?? 0
@@ -131,6 +135,14 @@ public enum Circular230 {
                         section: kind == .wisp ? "16 CFR 314.4(g)" : kind.basis, title: "Review \(kind.title)",
                         about: "Last looked at more than a year ago. Read it, and adopt it again if something has changed.", remedy: .policies))
             }
+        }
+        // One line for all of them, so that they do not hide what concerns a client.
+        if let first = absent.first {
+            found.append(
+                Finding(
+                    section: absent.count == 1 ? first.basis : "Circular 230, 10.36",
+                    title: absent.count == 1 ? "No policy on file: \(first.title)" : "\(absent.count) policies are not on file",
+                    about: absent.count == 1 ? first.about : absent.map(\.title).joined(separator: ", "), remedy: .policies))
         }
         return found
     }

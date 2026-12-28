@@ -105,7 +105,8 @@ import Testing
 
     @Test func aMissingPlanIsUrgentAndAnOldOneIsReviewed() throws {
         var records = try practice()
-        #expect(policyFindings(records, on: today).first?.isUrgent == true)
+        #expect(policyFindings(records, on: today).map(\.isUrgent) == [true, false], "the security plan, and one line for the rest")
+        #expect(policyFindings(records, on: today).last?.title == "6 policies are not on file")
         for kind in PolicyKind.allCases { records.adopt(adopted(kind, on: "2027-03-01")) }
         records.mark(.privacyNotice, taxpayerId: "t", on: "2027-03-02", id: "p")
         #expect(policyFindings(records, on: today).isEmpty)
