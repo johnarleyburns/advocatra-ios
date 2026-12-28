@@ -21,7 +21,8 @@ Three sizes: iPhone 6.3-inch, iPhone 6.9-inch and iPad 13-inch, which App Store 
 the app also runs on iPad. Each has every demo screen in light and dark. The store gets ten for each size: eight
 light and two dark, listed in `SCREENS` and `DARK_SCREENS`.
 
-The iPad is captured sideways too (`ipad-landscape`), only to look at the layout. The store does not get those.
+The iPad sideways (`ipad-landscape`) and the iPad mini (`ipad-mini`, `ipad-mini-landscape`) are captured too, only to
+look at the layout. The store does not get those.
 
 A pull request that changes the demo practice captures them again. To do it by hand:
 
@@ -39,6 +40,7 @@ It replaces the text and the screenshots, and never submits for review.
 ```sh
 gh workflow run app-store -f action=inspect
 gh workflow run app-store -f action=apply -f run_id=RUN -f confirm=UPDATE
+gh workflow run app-store -f action=apply-screenshots -f run_id=RUN -f confirm=UPDATE   # no text
 ```
 
 `RUN` is the number of the run that made the screenshots. GitHub deletes them after a while; then

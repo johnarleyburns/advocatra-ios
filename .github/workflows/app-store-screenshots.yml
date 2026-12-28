@@ -17,12 +17,12 @@ on:
         description: What to do
         type: choice
         default: screenshots
-        options: [screenshots, inspect, apply]
+        options: [screenshots, inspect, apply, apply-screenshots]
       run_id:
-        description: Run whose screenshots to publish (apply only)
+        description: Run whose screenshots to publish (apply and apply-screenshots)
         required: false
       confirm:
-        description: Type UPDATE to change the listing (apply only)
+        description: Type UPDATE to change the listing (apply and apply-screenshots)
         required: false
 
 permissions:
@@ -81,7 +81,7 @@ jobs:
         if: inputs.action == 'inspect'
         run: ruby scripts/app_store_listing.rb inspect
       - name: Get the screenshots
-        if: inputs.action == 'apply'
+        if: startsWith(inputs.action, 'apply')
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ inputs.run_id }}
@@ -90,7 +90,8 @@ jobs:
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'screenshots-*' --dir "$RUNNER_TEMP/runs"
           cp "$RUNNER_TEMP"/runs/*/*.png "$RUNNER_TEMP/screenshots"/
       - name: Apply
-        if: inputs.action == 'apply'
+        if: startsWith(inputs.action, 'apply')
         env:
           CONFIRM: ${{ inputs.confirm }}
-        run: ruby scripts/app_store_listing.rb apply --screenshots "$RUNNER_TEMP/screenshots" --confirm "$CONFIRM"
+          COMMAND: ${{ inputs.action == 'apply' && 'apply' || 'screenshots' }}
+        run: ruby scripts/app_store_listing.rb "$COMMAND" --screenshots "$RUNNER_TEMP/screenshots" --confirm "$CONFIRM"
