@@ -5,7 +5,7 @@
 #
 #   scripts/generate-app-store-screenshots.sh --mode iphone|iphone-large|ipad|ipad-landscape --output DIR
 #
-# ipad-landscape is only for looking at the layout. It is not in the store.
+# ipad-landscape draws the app at the size of an iPad on its side, only for looking at the layout.
 #
 # One simulator per run: several on one runner can crash the simulator service.
 # Light and dark are both captured. The app is started with
@@ -32,7 +32,7 @@ landscape=NO
 if [ "$mode" = ipad-landscape ]; then
     appearances=light
     landscape=YES
-    SCREENS="home client client-roadmap matter agreement invoice services entries settings stops education study"
+    SCREENS="home client client-roadmap matter agreement invoice services entries education study"
 fi
 derived="${ADVOCATRA_DERIVED_DATA:-${RUNNER_TEMP:-/tmp}/advocatra-screenshots}"
 
@@ -42,7 +42,7 @@ case "$mode" in
     iphone) devices=$'iPhone 18 Pro\niPhone 17 Pro\niPhone 17'; sizes="1206x2622 1179x2556" ;;
     iphone-large) devices=$'iPhone 18 Pro Max\niPhone 17 Pro Max\niPhone 16 Pro Max'; sizes="1320x2868 1290x2796 1260x2736" ;;
     ipad) devices=$'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Air 13-inch (M4)\niPad Air 13-inch (M3)'; sizes="2064x2752 2048x2732" ;;
-    ipad-landscape) devices=$'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Air 13-inch (M4)\niPad Air 13-inch (M3)'; sizes="2064x2752 2048x2732 2752x2064 2732x2048" ;;
+    ipad-landscape) devices=$'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Air 13-inch (M4)\niPad Air 13-inch (M3)'; sizes="2064x2752 2048x2732" ;;
     *) echo "--mode must be iphone, iphone-large or ipad" >&2; exit 2 ;;
 esac
 
@@ -81,14 +81,6 @@ xcrun simctl uninstall "$udid" "$BUNDLE" 2>/dev/null || true
 xcrun simctl install "$udid" "$derived/Build/Products/Debug-iphonesimulator/Advocatra.app"
 marker="$(xcrun simctl get_app_container "$udid" "$BUNDLE" data)/Documents/demo-ready"
 
-if [ "$landscape" = YES ]; then
-    # simctl cannot turn a device, so the menu of the Simulator does. Demo.turn asks from inside the app as well.
-    open -a Simulator --args -CurrentDeviceUDID "$udid" || true
-    sleep 10
-    osascript -e 'tell application "Simulator" to activate' \
-        -e 'tell application "System Events" to key code 123 using command down' || true
-    sleep 5
-fi
 for appearance in $appearances; do
     xcrun simctl ui "$udid" appearance "$appearance"
     prefix="$mode"
@@ -108,12 +100,6 @@ for appearance in $appearances; do
             sleep 1
             waited=$((waited + 1))
         done
-        window="$(cat "$marker")"
-        echo "$screen: window $window"
-        if [ "$landscape" = YES ] && [ "${window%x*}" -le "${window#*x}" ]; then
-            echo "The iPad did not turn sideways" >&2
-            exit 1
-        fi
         file="$output/$prefix-$screen.png"
         xcrun simctl io "$udid" screenshot --type=png --mask=ignored "$file" >/dev/null
         size="$(sips -g pixelWidth -g pixelHeight "$file" | awk '/pixel/ {print $2}' | paste -sd x -)"

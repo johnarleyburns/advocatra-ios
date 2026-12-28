@@ -23,6 +23,9 @@ struct RootView: View {
                 LockedView(model: model)
             case .open:
                 HomeView(model: model)
+                    #if DEBUG
+                    .modifier(DemoCanvas())
+                    #endif
             }
         }
         .task {

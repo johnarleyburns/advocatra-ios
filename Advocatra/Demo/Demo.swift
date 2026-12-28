@@ -90,19 +90,26 @@ enum Demo {
     }
 
     /// Tells the screenshot script that the screen is up.
-    @MainActor static func markReady() {
+    static func markReady() {
         let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        // The size of the window, so that the script can tell which way up it is.
-        let size = scene?.effectiveGeometry.coordinateSpace.bounds.size ?? .zero
-        try? Data("\(Int(size.width))x\(Int(size.height))".utf8).write(to: folder.appendingPathComponent("demo-ready"))
+        try? Data().write(to: folder.appendingPathComponent("demo-ready"))
     }
+}
 
-    @MainActor private static var scene: UIWindowScene? { UIApplication.shared.connectedScenes.first as? UIWindowScene }
+/// The app at the size of an iPad on its side, drawn small enough for one that stands upright, because a simulator
+/// cannot be turned from a script. Sheets still come up at the size of the real window.
+struct DemoCanvas: ViewModifier {
+    private static let isOn = UserDefaults.standard.bool(forKey: "AdvocatraDemoLandscape")
 
-    /// Sideways, for looking at the iPad layout that way.
-    @MainActor static func turn() {
-        guard UserDefaults.standard.bool(forKey: "AdvocatraDemoLandscape") else { return }
-        scene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
+    func body(content: Content) -> some View {
+        if Self.isOn {
+            GeometryReader { window in
+                content.frame(width: 1376, height: 1032)
+                    .scaleEffect(window.size.width / 1376, anchor: .topLeading)
+            }
+        } else {
+            content
+        }
     }
 }
 
@@ -143,7 +150,6 @@ private struct DemoScreens: ViewModifier {
             }
             .task {
                 guard let screen = Demo.screen else { return }
-                Demo.turn()
                 switch screen {
                 case .home: break
                 case _ where screen.isSheet: isShown = true
