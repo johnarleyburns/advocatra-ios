@@ -36,8 +36,8 @@ struct HomeView: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .onChange(of: path.count) { uncover() }
-        .onChange(of: pageWidth) { uncover() }
+        .onChange(of: path.count) { if !path.isEmpty { uncover() } }
+        .onChange(of: pageWidth) { if !path.isEmpty { uncover() } }
         .sheet(isPresented: $showingSettings) { SettingsView(model: model).presentationSizing(.page) }
         .sheet(isPresented: $addingClient) {
             // Straight on to the client, where the next step is to add a matter.
@@ -57,7 +57,7 @@ struct HomeView: View {
     /// On an upright iPad mini the client list lies over the page instead of beside it. It goes away when something is
     /// opened, and the button at the top left brings it back.
     private func uncover() {
-        guard isWide, columns != .detailOnly, !path.isEmpty, width > 0, pageWidth >= width - 1 else { return }
+        guard isWide, columns != .detailOnly, width > 0, pageWidth >= width - 1 else { return }
         // After this layout pass, which would undo it.
         Task { withAnimation { columns = .detailOnly } }
     }
@@ -81,6 +81,8 @@ struct HomeView: View {
 
     /// From the front page, so beside it nothing is left of what was open before.
     private func open(_ route: some Hashable) {
+        // Here too: another client in place of this one leaves the count of pages as it was.
+        uncover()
         if isWide {
             path = NavigationPath()
             // It is what stands there when nothing else is open.
