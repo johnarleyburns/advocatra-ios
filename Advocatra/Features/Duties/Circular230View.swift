@@ -51,6 +51,8 @@ struct FindingRow: View {
     @State private var concern: Concern?
     @State private var newConflict = false
     @State private var checkingConflict = false
+    /// The next sheet waits until the check is gone.
+    @State private var foundConflict = false
     @State private var checkingPenalties = false
     @State private var givingNotice = false
 
@@ -78,17 +80,9 @@ struct FindingRow: View {
             ConcernForm(model: model, clientId: finding.taxpayerId ?? "", matterId: finding.matterId, concern: nil, kind: .conflict)
                 .presentationSizing(.page)
         }
-        .confirmationDialog(finding.title, isPresented: $checkingConflict, titleVisibility: .visible) {
-            if finding.matterId == nil {
-                Button("I Looked and Found No Conflict") {
-                    model.save { $0.mark(.noConflict, taxpayerId: finding.taxpayerId, on: model.today, id: model.newId()) }
-                }
-            }
-            Button("Write Down the Conflict") { newConflict = true }
-        } message: {
-            Text(
-                "Is this client against another one? Could what you owe to another client, a former client, somebody else or yourself hold you "
-                    + "back? (10.29)")
+        .sheet(isPresented: $checkingConflict, onDismiss: { if foundConflict { newConflict = true }; foundConflict = false }) {
+            ConflictCheckView(model: model, clientId: finding.taxpayerId ?? "", isAboutSpouses: finding.matterId != nil) { foundConflict = true }
+                .presentationSizing(.page)
         }
         .sheet(isPresented: $givingNotice) {
             if let policy = model.records.policies?.current(.privacy) {

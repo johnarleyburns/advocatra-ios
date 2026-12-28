@@ -133,6 +133,19 @@ struct ConcernForm: View {
                                 + "signed consent, and keep it for 36 months after the work has ended.")
                     }
                 }
+                Section {
+                    if let client = model.records.taxpayer(clientId) {
+                        NavigationLink {
+                            ConcernLetterView(model: model, letter: letter(to: client), matterId: matterId) { attached.append($0) }
+                        } label: {
+                            Label(ConcernLetter.title(kind), systemImage: "envelope")
+                        }
+                    }
+                } header: {
+                    Text("Letter")
+                } footer: {
+                    Text("A first draft to change. It is filed with the client and attached here. Then mark the steps above that are done.")
+                }
                 attachments
                 Section {
                     TextField("What you found or did, and why that is enough", text: $outcome, axis: .vertical).lineLimit(2...8)
@@ -186,6 +199,15 @@ struct ConcernForm: View {
                 Text("Write them down when you ask. The usual questions are a start: change them, and delete what does not fit.")
             }
         }
+    }
+
+    /// With what is on the screen, saved or not.
+    private func letter(to client: Taxpayer) -> ConcernLetter {
+        ConcernLetter(
+            concern: Concern(
+                id: concern?.id ?? "", taxpayerId: clientId, matterId: matterId, kind: kind, topic: topic, text: text, raisedOn: model.today,
+                questions: questions.map { AskedQuestion(question: $0.question, answer: $0.answer) }, isPrivate: isPrivate),
+            client: client, practice: model.records.practice, matter: matterId.flatMap(model.records.matter)?.heading, day: model.today)
     }
 
     private func missing(_ topic: ConcernTopic) -> [String] {

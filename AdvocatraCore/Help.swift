@@ -156,6 +156,10 @@ public enum Help {
                     "Something that looks wrong or is missing, an error you found, a request of the IRS, records a client wants back, or a conflict. "
                         + "Raise it on the client or the matter. It stays here until you write down how it was settled."),
                 .init(
+                    "Do I have to write the letter myself?",
+                    "Open the concern and tap the letter. The draft has the client, the matter and your open questions in it. Fill the gaps, sign, "
+                        + "and share it. Then mark the step as done."),
+                .init(
                     "Why write it down?",
                     "It shows that you asked and what you were told. For the earned income credit, the child credit, the American opportunity "
                         + "credit and head of household, preparers must write that down at the time."),

@@ -36,7 +36,7 @@ the summaries here.
 | 10.26 | No notary work in one's own matters | **Yearly** |
 | 10.27 | No unconscionable fee; contingent fees only in some cases | **Sees** the words percent, % or contingent in a fee agreement. The app has no contingent fee |
 | 10.28 | Return the client's records promptly, also in a dispute about fees | **Asks:** concern "Client wants records back" |
-| 10.29 | No conflict of interest without informed consent, in writing within 30 days, kept 36 months | **Sees** a missing check, and acting for both spouses. **Asks:** concern "Conflict of interest". Consent starts a task due in 30 days. Deleting the client warns about the 36 months |
+| 10.29 | No conflict of interest without informed consent, in writing within 30 days, kept 36 months | **Sees** a missing check, and acting for both spouses. The check lists other clients with the same number, name, spouse, address, phone, email, or a mention in the notes. **Asks:** concern "Conflict of interest". Consent starts a task due in 30 days. Deleting the client warns about the 36 months |
 | 10.30(a) | True advertising; an enrolled agent is not "certified" | **Sees** the word in the firm name, the letter and the services. The rest: yearly |
 | 10.30(b) | Fees not above the published ones for 30 days | **Sees.** Services and Fees holds price rises back |
 | 10.30(c) | Keep copies of mailings for 36 months, with whom they went to | **Yearly** |
@@ -66,6 +66,13 @@ the summaries here.
 household, a paid preparer completes Form 8867, works out the credit on paper, asks when something looks wrong, **writes down the
 questions and answers at the time**, and keeps it all for three years. A concern about one of these asks for Form 8867.
 
+## Letters
+
+Each concern has a first draft of its letter (`ConcernLetter.swift`): questions to the client, notice of an error (10.21), request for records
+(10.20), return of records with a receipt (10.28), and consent to a conflict (10.29(b)). What only the owner can say is a gap to fill, and
+nothing is signed while one is left. The concern's own words are never put into a letter. **No lawyer has reviewed them.** A step is marked by
+the owner, because a letter on file does not show that the client got it.
+
 ## Written policies
 
 The owner asked for policies on file, the security plan (WISP) above all, to show to an examiner. Sources are in `PolicyTexts.swift`.
@@ -85,6 +92,5 @@ The owner asked for policies on file, the security plan (WISP) above all, to sho
 
 ## Not done yet
 
-- The form letters: consent to a conflict, notice of an error, return of records.
 - An assistant's view of a position. It would be advice on the law, from a machine, about a duty of the owner.
-- Looking at names in one matter against all clients for a conflict. Today only spouses are compared.
+- A search for conflicts in papers. Names are compared in the client list, spouses and notes, not inside PDFs.

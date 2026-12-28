@@ -10,11 +10,15 @@ struct SignAndFileView: View {
     let matterId: String?
     let title: String
     let type: CaseDocumentType
-    let clientSigner: String
+    /// Nil when only the practitioner signs.
+    let clientSigner: String?
     /// Nil when only the client signs.
     let practitioner: String?
     let statement: String
     let note: String?
+    var isPrivate = false
+    /// Gets the id of the document.
+    var onFiled: (String) -> Void = { _ in }
     /// Makes the PDF with the client's and the practitioner's marks.
     let make: (SignedMark?, SignedMark?) -> Data?
 
@@ -30,7 +34,7 @@ struct SignAndFileView: View {
         var id: String { rawValue }
     }
 
-    private var isSigned: Bool { clientMark != nil && (practitioner == nil || practitionerMark != nil) }
+    private var isSigned: Bool { (clientSigner == nil || clientMark != nil) && (practitioner == nil || practitionerMark != nil) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -44,7 +48,7 @@ struct SignAndFileView: View {
                     Button("File with the Client", action: file).buttonStyle(.borderedProminent)
                 } else {
                     HStack {
-                        signButton("\(clientSigner) signs", .client, clientMark)
+                        if let clientSigner { signButton("\(clientSigner) signs", .client, clientMark) }
                         if practitioner != nil { signButton("You sign", .practitioner, practitionerMark) }
                     }
                 }
@@ -70,7 +74,7 @@ struct SignAndFileView: View {
             }
         }
         .sheet(item: $signer) { who in
-            SignaturePad(name: who == .client ? clientSigner : practitioner ?? "", statement: statement) { signature in
+            SignaturePad(name: (who == .client ? clientSigner : practitioner) ?? "", statement: statement) { signature in
                 let mark = SignedMark(signature: signature, day: model.today)
                 if who == .client { clientMark = mark } else { practitionerMark = mark }
                 refresh()
@@ -93,9 +97,11 @@ struct SignAndFileView: View {
 
     private func file() {
         guard let pdf else { return }
+        let before = Set(model.records.documents.map(\.id))
         filed = model.addDocument(
             pdf: pdf, title: "\(title), signed \(CaseDay.american(model.today))", type: type, clientId: clientId,
-            matterId: matterId, taxYear: nil)
+            matterId: matterId, taxYear: nil, isPrivate: isPrivate)
+        if filed, let id = model.records.documents.first(where: { !before.contains($0.id) })?.id { onFiled(id) }
         // The front page's alert cannot show over this sheet.
         problem = model.saveError
         model.saveError = nil
