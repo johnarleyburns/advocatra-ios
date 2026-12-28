@@ -18,7 +18,7 @@ struct DocumentsSection: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(document.description)
                         Text(
-                            [document.type.title, document.taxYear.map(String.init)].compactMap(\.self)
+                            [document.type.title, document.taxYear.map(String.init), document.isKeptPrivate ? "Private" : nil].compactMap(\.self)
                                 .joined(separator: " · ")
                         )
                         .font(.footnote).foregroundStyle(.secondary)
@@ -46,10 +46,10 @@ struct DocumentsSection: View {
     }
 }
 
-struct IncomingDocument: Identifiable {
+struct IncomingDocument: Identifiable, Equatable {
     let id = UUID()
     let pdf: Data
-    let name: String
+    var name: String
 }
 
 struct DocumentForm: View {
@@ -60,6 +60,7 @@ struct DocumentForm: View {
     @State private var title: String
     @State private var type = CaseDocumentType.notice
     @State private var year = ""
+    @State private var isPrivate = false
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
@@ -83,6 +84,7 @@ struct DocumentForm: View {
                     ForEach(model.records.matters(taxpayerId: clientId)) { Text($0.heading).tag(Optional($0.id)) }
                 }
                 TextField("Tax year, if it has one", text: $year).keyboardType(.numberPad)
+                PrivateSection(isPrivate: $isPrivate)
                 if let problem { Text(problem).foregroundStyle(.red) }
                 Section { PDFPreview(data: incoming.pdf).frame(height: 360) }
             }
@@ -104,7 +106,7 @@ struct DocumentForm: View {
         }
         let saved = model.addDocument(
             pdf: incoming.pdf, title: title.trimmed.nilIfEmpty ?? type.title, type: type, clientId: clientId,
-            matterId: matterId, taxYear: years.first)
+            matterId: matterId, taxYear: years.first, isPrivate: isPrivate)
         if saved {
             dismiss()
         } else {

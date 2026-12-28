@@ -37,6 +37,7 @@ struct RootView: View {
             #endif
             await model.open()
         }
+        .onOpenURL { model.receive($0) }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:

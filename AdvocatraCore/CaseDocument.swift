@@ -49,6 +49,10 @@ public struct CaseDocument: Codable, Sendable, Equatable, Identifiable {
     /// The SHA-256 of the PDF, which is also the name of its file.
     public var fileRef: String
     public var uploadedAt: String
+    /// Never suggested for an outsider.
+    public var isPrivate: Bool?
+
+    public var isKeptPrivate: Bool { isPrivate == true }
 
     public init(
         id: String,
@@ -58,7 +62,8 @@ public struct CaseDocument: Codable, Sendable, Equatable, Identifiable {
         taxYear: Int? = nil,
         description: String,
         fileRef: String,
-        uploadedAt: String
+        uploadedAt: String,
+        isPrivate: Bool? = nil
     ) {
         self.id = id
         self.taxpayerId = taxpayerId
@@ -68,5 +73,6 @@ public struct CaseDocument: Codable, Sendable, Equatable, Identifiable {
         self.description = description
         self.fileRef = fileRef
         self.uploadedAt = uploadedAt
+        self.isPrivate = isPrivate
     }
 }

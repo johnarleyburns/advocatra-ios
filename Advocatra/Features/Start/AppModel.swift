@@ -7,6 +7,7 @@
 // phone. Decisions that matter belong in AdvocatraCore or AdvocatraStorage,
 // where they are tested.
 import AdvocatraCore
+import AdvocatraForms
 import AdvocatraStorage
 import Foundation
 import Observation
@@ -185,42 +186,59 @@ final class AppModel {
     /// Files a PDF.
     @discardableResult
     func addDocument(
-        pdf: Data, title: String, type: CaseDocumentType, clientId: String, matterId: String?, taxYear: Int?
+        pdf: Data, title: String, type: CaseDocumentType, clientId: String, matterId: String?, taxYear: Int?,
+        isPrivate: Bool = false
     ) -> Bool {
-        file(pdf) { records, ref in
+        file([pdf]) { records, refs in
             records.save(
                 CaseDocument(
                     id: newId(), taxpayerId: clientId, matterId: matterId, type: type, taxYear: taxYear,
-                    description: title, fileRef: ref, uploadedAt: timestamp))
+                    description: title, fileRef: refs[0], uploadedAt: timestamp, isPrivate: isPrivate ? true : nil))
+        }
+    }
+
+    /// A call, email or note, with the papers that came with it. All of it is saved, or nothing.
+    func save(_ contact: Correspondence, clientId: String, attaching papers: [IncomingDocument]) -> Bool {
+        file(papers.map(\.pdf)) { records, refs in
+            var contact = contact
+            for (paper, ref) in zip(papers, refs) {
+                let document = CaseDocument(
+                    id: newId(), taxpayerId: clientId, matterId: contact.matterId, type: .correspondence,
+                    description: paper.name.trimmed.nilIfEmpty ?? contact.title, fileRef: ref, uploadedAt: timestamp,
+                    isPrivate: contact.isPrivate)
+                records.save(document)
+                contact.relatedDocumentIds.append(document.id)
+            }
+            records.save(contact)
         }
     }
 
     /// With a certificate, that PDF takes the place of the one it had.
     func save(_ course: CECourse, certificate: Data?) -> Bool {
         guard let certificate else { return save { $0.education?.save(course) } }
-        return file(certificate) { records, ref in
+        return file([certificate]) { records, refs in
             var course = course
-            course.certificate = ref
+            course.certificate = refs[0]
             records.education?.save(course)
         }
     }
 
-    /// Puts the PDF on disk, then the change that points to it.
-    private func file(_ pdf: Data, _ change: (inout PracticeRecords, String) throws -> Void) -> Bool {
+    /// Puts the PDFs on disk, then the change that points to them.
+    private func file(_ pdfs: [Data], _ change: (inout PracticeRecords, [String]) throws -> Void) -> Bool {
         guard stage == .open else {
             saveError = "Advocatra is locked."
             return false
         }
-        let ref: String
+        var refs: [String] = []
+        var saved = false
         do {
-            ref = try store.saveDocument(pdf)
+            for pdf in pdfs { refs.append(try store.saveDocument(pdf)) }
+            saved = save { try change(&$0, refs) }
         } catch {
             saveError = "The document could not be saved."
-            return false
         }
-        let saved = save { try change(&$0, ref) }
         // The same PDF may be filed somewhere else already.
-        if !saved, !records.fileRefs.contains(ref) { store.deleteDocument(ref) }
+        if !saved { for ref in refs where !records.fileRefs.contains(ref) { store.deleteDocument(ref) } }
         return saved
     }
 
@@ -229,6 +247,37 @@ final class AppModel {
     func pdf(ref: String) -> Data? {
         guard stage == .open else { return nil }
         return try? store.loadDocument(ref)
+    }
+
+    /// Everything about a client in one PDF. It can be hundreds of pages, so it is made away from the screen.
+    func makeBinder(clientId: String, options: BinderOptions) async -> BinderRenderer.Result? {
+        guard stage == .open else { return nil }
+        let (store, records, day) = (store, records, today)
+        return await Task.detached {
+            BinderRenderer.make(clientId: clientId, options: options, records: records, day: day, calendar: .current) {
+                try? store.loadDocument($0.fileRef)
+            }
+        }.value
+    }
+
+    // MARK: From other apps
+
+    /// A PDF or picture sent here with Open in Advocatra, such as an email printed to PDF. It waits in memory until a
+    /// client is chosen.
+    var arrived: IncomingDocument?
+
+    func receive(_ url: URL) {
+        let mayRead = url.startAccessingSecurityScopedResource()
+        defer { if mayRead { url.stopAccessingSecurityScopedResource() } }
+        guard url.isFileURL else { return }
+        let pdf = (try? Data(contentsOf: url)).flatMap { PDFMaker.pdf(from: $0) }
+        // iOS puts a copy into Documents/Inbox, which is not protected the way the records are.
+        if url.deletingLastPathComponent().lastPathComponent == "Inbox" { try? FileManager.default.removeItem(at: url) }
+        if let pdf {
+            arrived = IncomingDocument(pdf: pdf, name: url.deletingPathExtension().lastPathComponent)
+        } else {
+            saveError = AddPDFMenu.problem
+        }
     }
 
     // MARK: Backups

@@ -25,7 +25,35 @@ public enum DemoPractice {
         try addClients(&records)
         try addMatters(&records)
         try addWork(&records)
+        try addContacts(&records)
         return records
+    }
+
+    private static func addContacts(_ records: inout PracticeRecords) throws {
+        func add(
+            _ id: String, _ method: CorrespondenceMethod, _ direction: CorrespondenceDirection, _ day: String, _ time: String,
+            _ role: ContactRole?, _ party: String?, _ said: String, _ questions: [AskedQuestion] = [], isPrivate: Bool = false
+        ) throws {
+            records.save(
+                try Correspondence(
+                    id: id, matterId: featuredMatterId, direction: direction, method: method, date: day, summary: said, party: party,
+                    taxpayerId: featuredClientId, time: time, role: role, questions: questions, isPrivate: isPrivate,
+                    recordedAt: "\(day)T23:00:00Z"))
+        }
+        try add(
+            "log1", .inPerson, .outbound, "2027-01-12", "10:00", .client, "Walter Hensley",
+            "Went through the exam letter and what the examiner asks for.",
+            [
+                .init(question: "Did you keep a mileage log in 2023 and 2024?", answer: "Yes, a paper notebook for both years."),
+                .init(question: "Was the car used for anything but work?", answer: "On weekends, about a quarter of the miles."),
+            ])
+        try add(
+            "log2", .phone, .outbound, "2027-02-03", "14:20", .irs, "Examiner, ID 0000000",
+            "Agreed that the office audit covers car expenses only. The appointment was moved by two weeks.")
+        try add(
+            "log3", .email, .inbound, "2027-02-20", "08:45", .client, "Walter Hensley",
+            "Sends the bank statements for 2023. The ones for 2024 follow next week.")
+        try add("log4", .note, .outbound, "2027-02-21", "09:10", nil, nil, "How to present the weekend miles.", isPrivate: true)
     }
 
     /// For looking at the study client's screens. It is not in the store pictures.

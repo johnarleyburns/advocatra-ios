@@ -33,7 +33,7 @@ struct MatterView: View {
                 FormsSection(model: model, matter: matter)
             } trailing: {
                 RoadmapSection(model: model, matter: matter) { next = $0 }
-                ContactLogSection(model: model, matterId: matterId)
+                ContactLogSection(model: model, clientId: matter.taxpayerId, matterId: matterId)
                 DocumentsSection(model: model, clientId: matter.taxpayerId, matterId: matterId)
                 history
                 Section {
@@ -77,7 +77,7 @@ struct MatterView: View {
                     if model.save({ $0.deleteMatter(matterId) }) { dismiss() }
                 }
             } message: {
-                Text("Its tasks, calls, letters and history go too. Documents stay with the client. This cannot be undone.")
+                Text("Its tasks and history go too. Documents, calls and notes stay with the client. This cannot be undone.")
             }
         } else {
             ContentUnavailableView("This matter was deleted", systemImage: "folder.badge.minus")

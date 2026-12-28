@@ -30,6 +30,7 @@ struct ClientView: View {
                 if !client.isStudy { billing }
                 paperwork
             } trailing: {
+                ContactLogSection(model: model, clientId: clientId, matterId: nil)
                 DocumentsSection(model: model, clientId: clientId, matterId: nil)
                 if Self.hasDetails(client) { details(client) }
                 if let notes = client.notes, !notes.isEmpty {

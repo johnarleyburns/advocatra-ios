@@ -26,7 +26,8 @@ public enum LetterRenderer {
 
     /// The letter on as many pages as it needs. The signatures always share a page
     /// with the end of the text, so that a signed page says what was signed.
-    public static func pdf(text: String, signers: [LetterSigner], title: String = "Engagement letter") -> Data? {
+    /// `firstPage` is for a part of something longer: its pages go on from there.
+    public static func pdf(text: String, signers: [LetterSigner], title: String = "Engagement letter", firstPage: Int? = nil) -> Data? {
         let blockHeight = signers.isEmpty ? 0 : Self.blockHeight
         guard var frames = frames(text), let last = frames.last else { return nil }
         if bottom(of: last, in: body) - blockHeight < margin {
@@ -42,7 +43,7 @@ public enum LetterRenderer {
                 writer.context.textMatrix = .identity
                 CTFrameDraw(frame, writer.context)
                 if index == frames.count - 1 { sign(signers, below: end, writer) }
-                writer.text("Page \(index + 1) of \(frames.count)", x: side, y: 36, size: 8)
+                writer.text(firstPage.map { "Page \($0 + index)" } ?? "Page \(index + 1) of \(frames.count)", x: side, y: 36, size: 8)
                 writer.context.endPDFPage()
             }
         }

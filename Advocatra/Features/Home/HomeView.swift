@@ -44,6 +44,9 @@ struct HomeView: View {
             ClientForm(model: model, client: nil) { open(ClientRoute(id: $0)) }
                 .presentationSizing(.page)
         }
+        .sheet(item: Binding(get: { model.arrived }, set: { model.arrived = $0 })) {
+            ArrivedDocumentView(model: model, document: $0).presentationSizing(.page)
+        }
         .alert(
             "Not saved",
             isPresented: Binding(get: { model.saveError != nil }, set: { if !$0 { model.saveError = nil } })
