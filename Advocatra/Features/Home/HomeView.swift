@@ -12,15 +12,20 @@ struct HomeView: View {
     @State private var path = NavigationPath()
     /// Said outright: `automatic` puts the client list away on an upright iPad.
     @State private var columns = NavigationSplitViewVisibility.all
+    @State private var width: CGFloat = 0
     @Environment(\.horizontalSizeClass) private var widthClass
 
-    /// Clients on the left, what they lead to on the right.
-    private var isWide: Bool { widthClass == .regular }
+    /// Clients on the left, what they lead to on the right. On an upright iPad mini (744 points) the list would lie over
+    /// the page instead of beside it, so there each page has the whole screen. The next iPad up has 820.
+    private var isWide: Bool { widthClass == .regular && width >= 800 }
 
     var body: some View {
         // Not a Group: a sheet has to outlive the change from one layout to the other.
         ZStack {
-            if isWide {
+            // Nothing before the width is known: a change of layout would start the page over.
+            if width == 0 {
+                Color.clear
+            } else if isWide {
                 NavigationSplitView(columnVisibility: $columns) {
                     front.navigationSplitViewColumnWidth(min: 300, ideal: 350, max: 420)
                 } detail: {
@@ -32,6 +37,7 @@ struct HomeView: View {
                 NavigationStack(path: $path) { destinations(front) }
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .sheet(isPresented: $showingSettings) { SettingsView(model: model).presentationSizing(.page) }
         .sheet(isPresented: $addingClient) {
             // Straight on to the client, where the next step is to add a matter.

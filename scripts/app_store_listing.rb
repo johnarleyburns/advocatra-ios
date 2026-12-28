@@ -7,6 +7,7 @@
 #   ruby scripts/app_store_listing.rb check     # lengths and links; no network, runs in CI
 #   ruby scripts/app_store_listing.rb inspect   # what App Store Connect has now; changes nothing
 #   ruby scripts/app_store_listing.rb apply --screenshots DIR --confirm UPDATE
+#   ruby scripts/app_store_listing.rb screenshots --screenshots DIR --confirm UPDATE   # the pictures, no text
 #
 # `apply` writes the text and replaces the screenshots of the version that is
 # being prepared. It never submits anything for review.
@@ -27,6 +28,8 @@ METADATA = File.expand_path("../marketing/en-US.json", __dir__)
 # In the order in which the store shows them. Ten is the most it takes.
 SCREENS = %w[home roadmap client form letter invoice agreement client-roadmap].freeze
 DARK_SCREENS = %w[home roadmap].freeze
+# On iPad the front page has the roadmap beside it, so a picture of the roadmap alone would be the same one again.
+IPAD_INSTEAD = { "roadmap" => "entries" }.freeze
 DISPLAYS = { "iphone" => "APP_IPHONE_61", "iphone-large" => "APP_IPHONE_67", "ipad" => "APP_IPAD_PRO_3GEN_129" }.freeze
 LIMITS = {
   "name" => 30, "subtitle" => 30, "promotionalText" => 170, "description" => 4000, "keywords" => 100
@@ -36,7 +39,9 @@ INFO_FIELDS = %w[name subtitle privacyPolicyUrl].freeze
 EDITABLE = %w[PREPARE_FOR_SUBMISSION INVALID_BINARY REJECTED METADATA_REJECTED DEVELOPER_REJECTED].freeze
 
 def files_for(mode)
-  SCREENS.map { |screen| "#{mode}-#{screen}.png" } + DARK_SCREENS.map { |screen| "#{mode}-dark-#{screen}.png" }
+  instead = mode == "ipad" ? IPAD_INSTEAD : {}
+  SCREENS.map { |screen| "#{mode}-#{instead.fetch(screen, screen)}.png" } +
+    DARK_SCREENS.map { |screen| "#{mode}-dark-#{instead.fetch(screen, screen)}.png" }
 end
 
 def check(metadata)
@@ -159,6 +164,7 @@ def upload(api, set_id, path)
   puts "  #{File.basename(path)}"
 end
 
+# Without metadata only the screenshots change.
 def apply(api, metadata, folder)
   missing = DISPLAYS.keys.flat_map { |mode| files_for(mode) }.reject { |name| File.file?(File.join(folder, name)) }
   abort "Missing screenshots: #{missing.join(', ')}" unless missing.empty?
@@ -171,6 +177,18 @@ def apply(api, metadata, folder)
     EDITABLE.include?(item.dig("attributes", "appStoreState"))
   end
   abort "App Store Connect has no version that can be edited" unless version
+  text = metadata ? apply_text(api, metadata, id, version) : current_text(api, version)
+  apply_screenshots(api, text, folder)
+end
+
+def current_text(api, version)
+  found = list(api, "/appStoreVersions/#{version['id']}/appStoreVersionLocalizations").find do |item|
+    item.dig("attributes", "locale") == LOCALE
+  end
+  found || abort("App Store Connect has no #{LOCALE} text to put screenshots under")
+end
+
+def apply_text(api, metadata, id, version)
   info = list(api, "/apps/#{id}/appInfos").find do |item|
     EDITABLE.include?(item.dig("attributes", "appStoreState") || item.dig("attributes", "state"))
   end
@@ -182,7 +200,10 @@ def apply(api, metadata, folder)
                       "appStoreVersionLocalizations", "appStoreVersions", version["id"],
                       metadata.slice(*VERSION_FIELDS))
   puts "Text updated"
+  text
+end
 
+def apply_screenshots(api, text, folder)
   sets = list(api, "/appStoreVersionLocalizations/#{text['id']}/appScreenshotSets")
   DISPLAYS.each do |mode, display|
     set = sets.find { |item| item.dig("attributes", "screenshotDisplayType") == display }
@@ -207,10 +228,10 @@ metadata = JSON.parse(File.read(METADATA))
 case command
 when "check" then check(metadata)
 when "inspect" then inspect_listing(Api.new)
-when "apply"
+when "apply", "screenshots"
   abort "Type UPDATE in --confirm to change the listing" unless options[:confirm] == "UPDATE"
   abort "--screenshots is required" unless options[:screenshots]
   check(metadata)
-  apply(Api.new, metadata, options[:screenshots])
-else abort "Use check, inspect or apply"
+  apply(Api.new, command == "apply" ? metadata : nil, options[:screenshots])
+else abort "Use check, inspect, apply or screenshots"
 end

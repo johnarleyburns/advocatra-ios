@@ -3,9 +3,10 @@
 #
 # App Store screenshots of the demo practice, from a Debug build, on a Mac.
 #
-#   scripts/generate-app-store-screenshots.sh --mode iphone|iphone-large|ipad|ipad-landscape --output DIR
+#   scripts/generate-app-store-screenshots.sh --mode iphone|iphone-large|ipad|ipad-layouts --output DIR
 #
-# ipad-landscape draws the app at the size of an iPad on its side, only for looking at the layout.
+# ipad-layouts draws the app at the size of an iPad on its side, an iPad mini both ways up and an 11-inch iPad. It is only for
+# looking at the layout.
 #
 # One simulator per run: several on one runner can crash the simulator service.
 # Light and dark are both captured. The app is started with
@@ -27,12 +28,10 @@ mkdir -p "$output"
 
 BUNDLE=guru.parso.advocatra
 SCREENS="home roadmap client client-roadmap matter form letter agreement invoice services entries filled guide new-matter settings sources backup stops matter-roadmap every-stop study education course"
-appearances="light dark"
-landscape=NO
-if [ "$mode" = ipad-landscape ]; then
-    appearances=light
-    landscape=YES
-    SCREENS="home client client-roadmap matter agreement invoice services entries education study"
+looks="light dark"
+if [ "$mode" = ipad-layouts ]; then
+    looks="landscape:1376x1032 mini:744x1133 mini-landscape:1133x744 eleven:834x1194 air:820x1180"
+    SCREENS="home client matter agreement invoice entries education"
 fi
 derived="${ADVOCATRA_DERIVED_DATA:-${RUNNER_TEMP:-/tmp}/advocatra-screenshots}"
 
@@ -41,9 +40,8 @@ derived="${ADVOCATRA_DERIVED_DATA:-${RUNNER_TEMP:-/tmp}/advocatra-screenshots}"
 case "$mode" in
     iphone) devices=$'iPhone 18 Pro\niPhone 17 Pro\niPhone 17'; sizes="1206x2622 1179x2556" ;;
     iphone-large) devices=$'iPhone 18 Pro Max\niPhone 17 Pro Max\niPhone 16 Pro Max'; sizes="1320x2868 1290x2796 1260x2736" ;;
-    ipad) devices=$'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Air 13-inch (M4)\niPad Air 13-inch (M3)'; sizes="2064x2752 2048x2732" ;;
-    ipad-landscape) devices=$'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Air 13-inch (M4)\niPad Air 13-inch (M3)'; sizes="2064x2752 2048x2732" ;;
-    *) echo "--mode must be iphone, iphone-large or ipad" >&2; exit 2 ;;
+    ipad | ipad-layouts) devices=$'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Air 13-inch (M4)\niPad Air 13-inch (M3)'; sizes="2064x2752 2048x2732" ;;
+    *) echo "unknown mode: $mode" >&2; exit 2 ;;
 esac
 
 udid="$(DEVICES="$devices" python3 - <<'PY'
@@ -81,15 +79,20 @@ xcrun simctl uninstall "$udid" "$BUNDLE" 2>/dev/null || true
 xcrun simctl install "$udid" "$derived/Build/Products/Debug-iphonesimulator/Advocatra.app"
 marker="$(xcrun simctl get_app_container "$udid" "$BUNDLE" data)/Documents/demo-ready"
 
-for appearance in $appearances; do
-    xcrun simctl ui "$udid" appearance "$appearance"
+for look in $looks; do
+    canvas=none
     prefix="$mode"
-    [ "$appearance" = dark ] && prefix="$mode-dark"
+    appearance=light
+    case "$look" in
+        dark) appearance=dark; prefix="$mode-dark" ;;
+        *:*) canvas="${look#*:}"; prefix="ipad-${look%:*}" ;;
+    esac
+    xcrun simctl ui "$udid" appearance "$appearance"
     for screen in $SCREENS; do
         xcrun simctl terminate "$udid" "$BUNDLE" 2>/dev/null || true
         rm -f "$marker"
         xcrun simctl launch "$udid" "$BUNDLE" -AdvocatraDemo "$screen" \
-            -AdvocatraDemoLandscape "$landscape" -AppleLanguages "(en-US)" \
+            -AdvocatraDemoCanvas "$canvas" -AppleLanguages "(en-US)" \
             -AppleLocale en_US >/dev/null
         waited=0
         until [ -f "$marker" ]; do
@@ -110,8 +113,8 @@ for appearance in $appearances; do
     done
 done
 
-xcrun swift scripts/flatten-png.swift "$output/$mode"-*.png
-for file in "$output/$mode"-*.png; do
+xcrun swift scripts/flatten-png.swift "$output"/*.png
+for file in "$output"/*.png; do
     if sips -g hasAlpha "$file" | grep -q 'hasAlpha: yes'; then
         echo "$file still has an alpha channel" >&2
         exit 1
