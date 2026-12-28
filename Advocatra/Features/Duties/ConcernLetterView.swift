@@ -26,7 +26,8 @@ struct ConcernLetterView: View {
         let gaps = ConcernLetter.gaps(in: text)
         Form {
             Section {
-                TextEditor(text: $text).frame(minHeight: 420)
+                // Grows with the letter, so that none of it is out of sight.
+                TextField("The letter", text: $text, axis: .vertical)
             } footer: {
                 Text("Replace each [[gap]] with your own words. A line that starts with # is a heading. No lawyer has reviewed this text.")
             }
