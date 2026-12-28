@@ -41,6 +41,7 @@ struct UnpaidView: View {
                 model: model, invoices: model.records.invoices().filter { model.records.outstandingCents($0) > 0 },
                 showsClient: true)
         }
+        .myInfo(model)
         .navigationTitle("Unpaid")
     }
 }
@@ -113,6 +114,7 @@ struct InvoiceView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(.systemGroupedBackground))
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .myInfo(model)
             .navigationTitle("Invoice \(String(invoice.invoiceNumber))")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -159,6 +161,7 @@ private struct PaymentForm: View {
                 TextField(method == .check ? "Check number" : "Confirmation or note", text: $reference)
                 if let problem { Text(problem).foregroundStyle(.red) }
             }
+            .myInfo(model)
             .navigationTitle("Record a Payment")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -45,6 +45,7 @@ struct LetterForm: View {
                     Text("The wording comes from your letter in Settings.")
                 }
             }
+            .myInfo(model)
             .navigationTitle("Engagement Letter")
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(!services.isEmpty)

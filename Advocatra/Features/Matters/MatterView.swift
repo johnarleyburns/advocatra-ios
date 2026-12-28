@@ -52,6 +52,7 @@ struct MatterView: View {
                     Button("Delete Matter", role: .destructive) { confirmingDelete = true }
                 }
             }
+            .myInfo(model)
             .navigationTitle(matter.heading)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -179,6 +180,7 @@ struct TaskForm: View {
                     Text("Take the date from the letter itself. Advocatra does not work out legal deadlines.")
                 }
             }
+            .myInfo(model)
             .navigationTitle(task == nil ? "New Task" : "Edit Task")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

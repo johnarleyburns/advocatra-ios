@@ -137,6 +137,8 @@ struct HomeView: View {
             ToolbarItem(placement: .topBarLeading) {
                 Button("Settings", systemImage: "gearshape") { showingSettings = true }
             }
+            // Beside the front page, what is open has it.
+            if !isWide { ToolbarItem(placement: .topBarTrailing) { MyInfoButton(model: model) } }
             ToolbarItem(placement: .topBarTrailing) { HelpButton(model: model, topic: .home) }
             ToolbarItem(placement: .primaryAction) {
                 Button("Add a Client", systemImage: "plus") { addingClient = true }
@@ -305,6 +307,7 @@ struct AllTasksView: View {
                         .flatMap { model.records.taxpayer($0.taxpayerId)?.name })
             }
         }
+        .myInfo(model)
         .navigationTitle("Deadlines and Tasks")
     }
 }

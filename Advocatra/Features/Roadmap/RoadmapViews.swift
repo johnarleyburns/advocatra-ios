@@ -59,6 +59,7 @@ struct PracticeRoadmapView: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { HelpButton(model: model, topic: .roadmap) } }
+        .myInfo(model)
         .navigationTitle("Roadmap")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -104,6 +105,7 @@ struct ClientRoadmapView: View {
             }
             .padding()
         }
+        .myInfo(model)
         .navigationTitle(model.records.taxpayer(clientId)?.name ?? "Roadmap")
         .navigationBarTitleDisplayMode(.inline)
     }

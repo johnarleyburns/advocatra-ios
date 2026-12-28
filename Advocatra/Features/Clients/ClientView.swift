@@ -39,6 +39,7 @@ struct ClientView: View {
                     Button("Delete Client", role: .destructive) { confirmingDelete = true }
                 }
             }
+            .myInfo(model)
             .navigationTitle(client.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

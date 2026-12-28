@@ -72,6 +72,7 @@ struct AgreementView: View {
                     if !invoices.isEmpty { Text("An agreement with invoices stays.") }
                 }
             }
+            .myInfo(model)
             .navigationTitle(agreement.description)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -91,6 +92,7 @@ struct AgreementView: View {
                         LabeledContent("Amount", value: Cents.text(unbilled))
                         DatePicker("Due", selection: $due, in: Date()..., displayedComponents: .date)
                     }
+                    .myInfo(model)
                     .navigationTitle("New Invoice")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
@@ -146,6 +148,7 @@ private struct TimeForm: View {
                 if agreement.pricingType == .hourly { Toggle("Billable", isOn: $billable) }
                 if let problem { Text(problem).foregroundStyle(.red) }
             }
+            .myInfo(model)
             .navigationTitle(entry == nil ? "Add Time" : "Edit Time")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
