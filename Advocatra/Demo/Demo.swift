@@ -17,7 +17,7 @@ enum Demo {
         /// Shown as sheets, to look at them. They are not in the store.
         case settings, sources, backup, stops, study, education, course
         case myInfo = "my-info"
-        case binder, contact, duties, concern
+        case binder, contact, duties, concern, policies, policy
         case binderPages = "binder-pages"
         case matterRoadmap = "matter-roadmap"
         case everyStop = "every-stop"
@@ -80,6 +80,14 @@ enum Demo {
                 FormDraft(
                     id: formDraftId, taxpayerId: client.id, matterId: matter.id, form: map.id, revision: map.revision,
                     values: map.prefilled(facts), changedAt: model.timestamp))
+        }
+    }
+
+    @MainActor static func addPolicies(to model: AppModel) {
+        guard screen == .policies || screen == .policy else { return }
+        model.save { $0.policies = DemoPractice.policies(for: $0.practice) }
+        for kind in [PolicyKind.privacy, .conflicts] {
+            if let pdf = PolicyPaper.pdf(kind, model: model) { _ = model.adopt(kind, pdf: pdf, title: kind.title, missing: []) }
         }
     }
 
@@ -207,6 +215,8 @@ private struct DemoDestination: View {
         case .agreement: AgreementView(model: model, agreementId: DemoPractice.featuredAgreementId)
         case .invoice: InvoiceView(model: model, invoiceId: DemoPractice.featuredInvoiceId)
         case .services: ServicesView(model: model)
+        case .policies: PoliciesView(model: model)
+        case .policy: PolicyView(model: model, kind: .wisp)
         case .duties: Circular230View(model: model)
         case .binder: BinderView(model: model, clientId: DemoPractice.featuredClientId, matterId: nil)
         case .binderPages: DemoBinder(model: model)

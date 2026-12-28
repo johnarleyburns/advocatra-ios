@@ -21,6 +21,10 @@ import Testing
                 id: "letter", taxpayerId: "t", type: .engagementLetter, description: "Letter", fileRef: "r", uploadedAt: "2027-03-01T00:00:00Z"))
         records.mark(.noConflict, taxpayerId: "t", on: "2027-03-01", id: "d1")
         records.mark(.yearlyCheck, taxpayerId: nil, on: "2027-01-02", id: "d2")
+        records.mark(.privacyNotice, taxpayerId: "t", on: "2027-03-01", id: "d3")
+        for kind in PolicyKind.allCases {
+            records.adopt(FirmPolicy(id: kind.rawValue, kind: kind, title: kind.title, fileRef: kind.rawValue, adoptedOn: "2027-03-01"))
+        }
         return records
     }
 
@@ -42,7 +46,7 @@ import Testing
         records.deleteDocument("letter")
         #expect(sections(records) == ["10.33(a)(1)"])
         records.duties = []
-        #expect(Set(sections(records)) == ["10.33(a)(1)", "10.29(a)", "10.36"])
+        #expect(Set(sections(records)) == ["10.33(a)(1)", "10.29(a)", "10.36", "12 CFR 1016.4"])
         records.close(matterId: "m", on: today, entryId: "x", at: "2027-03-10T00:00:00Z")
         #expect(sections(records) == ["10.36"], "only while there is work")
     }

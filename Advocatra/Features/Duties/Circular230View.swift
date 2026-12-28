@@ -27,6 +27,7 @@ struct Circular230View: View {
                 NavigationLink { YearlyCheckView(model: model) } label: {
                     LabeledContent("Yearly Check", value: model.records.duty(.yearlyCheck).map { DayText.text($0.day) } ?? "Never")
                 }
+                NavigationLink("Firm Policies") { PoliciesView(model: model) }
                 Link("Read Circular 230", destination: URL(string: Circular230.source)!)
             } header: {
                 Text("What the app cannot see")
@@ -51,6 +52,7 @@ struct FindingRow: View {
     @State private var newConflict = false
     @State private var checkingConflict = false
     @State private var checkingPenalties = false
+    @State private var givingNotice = false
 
     var body: some View {
         Group {
@@ -62,6 +64,8 @@ struct FindingRow: View {
             case .details: NavigationLink { PracticeForm(model: model) } label: { label }
             case .education: NavigationLink { EducationView(model: model) } label: { label }
             case .yearlyCheck: NavigationLink { YearlyCheckView(model: model) } label: { label }
+            case .policies: NavigationLink { PoliciesView(model: model) } label: { label }
+            case .privacyNotice: button { givingNotice = true }
             case .concern: button { concern = finding.concernId.flatMap(model.records.concern) }
             case .conflictCheck: button { checkingConflict = true }
             case .penalties: button { checkingPenalties = true }
@@ -85,6 +89,14 @@ struct FindingRow: View {
             Text(
                 "Is this client against another one? Could what you owe to another client, a former client, somebody else or yourself hold you "
                     + "back? (10.29)")
+        }
+        .sheet(isPresented: $givingNotice) {
+            if let policy = model.records.policies?.current(.privacy) {
+                NavigationStack {
+                    PolicyPaperView(model: model, policy: policy, clientId: finding.taxpayerId)
+                }
+                .presentationSizing(.page)
+            }
         }
         .confirmationDialog(finding.title, isPresented: $checkingPenalties, titleVisibility: .visible) {
             Button("Explained, or None Is Likely") {
@@ -113,7 +125,7 @@ struct FindingRow: View {
                 }
                 if let due = finding.due { Text(DueText.text(due, today: model.today)).font(.footnote).foregroundStyle(.orange) }
                 Text(finding.about).font(.footnote).foregroundStyle(.secondary)
-                Text(finding.section.hasPrefix("26") ? finding.section : "Section \(finding.section)")
+                Text(finding.section.hasPrefix("10.") ? "Section \(finding.section)" : finding.section)
                     .font(.caption).foregroundStyle(.tertiary)
             }
         }

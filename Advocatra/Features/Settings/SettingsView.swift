@@ -12,6 +12,7 @@ struct SettingsView: View {
                 Section("Practice") {
                     NavigationLink("Your Details") { PracticeForm(model: model) }
                     NavigationLink("Engagement Letter Text") { LetterTemplateForm(model: model) }
+                    NavigationLink("Firm Policies") { PoliciesView(model: model) }
                     NavigationLink("Services and Fees") { ServicesView(model: model) }
                     NavigationLink("Client Sources") { ClientSourcesView(model: model) }
                     NavigationLink("Continuing Education") { EducationView(model: model) }

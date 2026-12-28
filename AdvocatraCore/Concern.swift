@@ -233,6 +233,8 @@ public struct DutyMark: Codable, Sendable, Equatable, Identifiable {
         case penalties
         /// What no software can see. The year is our own reminder, for 10.36.
         case yearlyCheck = "yearly-check"
+        /// 12 CFR 1016.4: the client got the firm's privacy notice.
+        case privacyNotice = "privacy-notice"
     }
 
     public var id: String

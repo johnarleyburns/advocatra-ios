@@ -149,6 +149,7 @@ final class AppModel {
         try Demo.addPapers(to: self)
         try Demo.addForm(to: self)
         Demo.addCertificate(to: self)
+        Demo.addPolicies(to: self)
     }
     #endif
 
@@ -220,6 +221,15 @@ final class AppModel {
             var course = course
             course.certificate = refs[0]
             records.education?.save(course)
+        }
+    }
+
+    /// Adopts a policy: from today on, this PDF is what the firm follows. Earlier ones stay on file.
+    func adopt(_ kind: PolicyKind, pdf: Data, title: String, missing: [String]) -> Bool {
+        file([pdf]) { records, refs in
+            records.adopt(
+                FirmPolicy(
+                    id: newId(), kind: kind, title: title, fileRef: refs[0], adoptedOn: today, missing: missing.isEmpty ? nil : missing))
         }
     }
 

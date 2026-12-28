@@ -65,6 +65,7 @@ public struct PracticeRecords: Codable, Sendable, Equatable {
     public var education: ContinuingEducation?
     public var concerns: [Concern]?
     public var duties: [DutyMark]?
+    public var policies: PolicyBook?
 
     public static let empty = PracticeRecords()
 
@@ -81,7 +82,8 @@ public struct PracticeRecords: Codable, Sendable, Equatable {
         sources: [ClientSource]? = nil,
         education: ContinuingEducation? = nil,
         concerns: [Concern]? = nil,
-        duties: [DutyMark]? = nil
+        duties: [DutyMark]? = nil,
+        policies: PolicyBook? = nil
     ) {
         self.taxpayers = taxpayers
         self.matters = matters
@@ -96,10 +98,11 @@ public struct PracticeRecords: Codable, Sendable, Equatable {
         self.education = education
         self.concerns = concerns
         self.duties = duties
+        self.policies = policies
     }
 
     private enum CodingKeys: String, CodingKey {
-        case taxpayers, matters, documents, correspondence, tasks, activity, billing, practice, forms, sources, education, concerns, duties
+        case taxpayers, matters, documents, correspondence, tasks, activity, billing, practice, forms, sources, education, concerns, duties, policies
     }
 
     public init(from decoder: Decoder) throws {
@@ -117,5 +120,6 @@ public struct PracticeRecords: Codable, Sendable, Equatable {
         education = try container.decodeIfPresent(ContinuingEducation.self, forKey: .education)
         concerns = try container.decodeIfPresent([Concern].self, forKey: .concerns)
         duties = try container.decodeIfPresent([DutyMark].self, forKey: .duties)
+        policies = try container.decodeIfPresent(PolicyBook.self, forKey: .policies)
     }
 }
