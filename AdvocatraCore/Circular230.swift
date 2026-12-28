@@ -9,7 +9,7 @@ import Foundation
 public struct Finding: Sendable, Equatable, Identifiable {
     /// What it takes to make it go away.
     public enum Remedy: Sendable, Equatable {
-        case letter, conflictCheck, concern, matter, form8867, penalties, agreement, details, education, yearlyCheck
+        case letter, conflictCheck, concern, matter, form8867, penalties, agreement, details, education, yearlyCheck, policies, privacyNotice
     }
 
     public let section: String
@@ -92,6 +92,7 @@ public enum Circular230 {
                     about: "Enrolled agents may not use the word for themselves. \u{201C}Enrolled to practice before the Internal Revenue "
                         + "Service\u{201D} is fine.", remedy: .details))
         }
+        found += policies(records, today)
         let checked = records.duty(.yearlyCheck).flatMap { CaseDay.days(from: $0.day, to: today) }
         if checked.map({ $0 > 365 }) ?? true {
             found.append(
@@ -99,6 +100,49 @@ public enum Circular230 {
                     section: "10.36", title: "Go through what only you can know",
                     about: "Once a year is our suggestion: refunds, notary work, advertising, your own returns and the rest.",
                     remedy: .yearlyCheck))
+        }
+        return found
+    }
+
+    /// The written policies: those that are missing, not lived up to, or not looked at for a year.
+    private static func policies(_ records: PracticeRecords, _ today: String) -> [Finding] {
+        let book = records.policies ?? PolicyBook()
+        var found: [Finding] = []
+        var absent: [PolicyKind] = []
+        for kind in PolicyKind.allCases where kind.isExpected(of: records.practice.designation) {
+            guard let policy = book.current(kind) else {
+                if kind == .wisp {
+                    found.append(
+                        Finding(
+                            section: kind.basis, title: "No policy on file: \(kind.title)", about: kind.about, remedy: .policies, isUrgent: true))
+                } else {
+                    absent.append(kind)
+                }
+                continue
+            }
+            let missing = policy.missing?.count ?? 0
+            if missing > 0 {
+                let name = kind == .wisp ? "your security plan" : kind.title
+                found.append(
+                    Finding(
+                        section: kind == .wisp ? "16 CFR 314.4(c)" : kind.basis,
+                        title: "\(missing == 1 ? "1 safeguard" : "\(missing) safeguards") of \(name) \(missing == 1 ? "is" : "are") not in place yet",
+                        about: "The plan says so openly. Put it in place, then adopt the plan again.", remedy: .policies))
+            }
+            if book.isDue(kind, today: today) {
+                found.append(
+                    Finding(
+                        section: kind == .wisp ? "16 CFR 314.4(g)" : kind.basis, title: "Review \(kind.title)",
+                        about: "Last looked at more than a year ago. Read it, and adopt it again if something has changed.", remedy: .policies))
+            }
+        }
+        // One line for all of them, so that they do not hide what concerns a client.
+        if let first = absent.first {
+            found.append(
+                Finding(
+                    section: absent.count == 1 ? first.basis : "Circular 230, 10.36",
+                    title: absent.count == 1 ? "No policy on file: \(first.title)" : "\(absent.count) policies are not on file",
+                    about: absent.count == 1 ? first.about : absent.map(\.title).joined(separator: ", "), remedy: .policies))
         }
         return found
     }
@@ -130,6 +174,13 @@ public enum Circular230 {
                         about: "Their interests can come apart, such as over who owes the tax. Write down how you looked at it.",
                         remedy: .conflictCheck, taxpayerId: client.id, matterId: both.id))
             }
+        }
+        if !matters.isEmpty, records.practice.designation == .enrolledAgent, records.policies?.current(.privacy) != nil,
+            records.duty(.privacyNotice, taxpayerId: client.id) == nil {
+            found.append(
+                Finding(
+                    section: "12 CFR 1016.4", title: "Privacy notice not given yet",
+                    about: "Clients get it no later than when they become clients.", remedy: .privacyNotice, taxpayerId: client.id))
         }
         for matter in matters { found += self.matter(matter, client, records, today) }
         for agreement in records.billing.engagements where agreement.taxpayerId == client.id && agreement.status == .active {

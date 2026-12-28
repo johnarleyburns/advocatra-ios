@@ -30,6 +30,16 @@ public enum DemoPractice {
         return records
     }
 
+    public static func policies(for practice: PracticeProfile) -> PolicyBook {
+        var book = PolicyBook()
+        for question in PolicyKind.allCases.flatMap({ $0.questions(book) }) {
+            book.answers[question] = PolicyKind.suggestion(for: question, practice: practice)
+        }
+        for question in PolicyKind.privacy.questions(book) { book.answers[question] = "tax software and secure email" }
+        for kind in PolicyKind.allCases { book.done.formUnion(kind.safeguards(book).prefix(5)) }
+        return book
+    }
+
     private static func addConcerns(_ records: inout PracticeRecords) {
         var miles = Concern(
             id: "concern1", taxpayerId: featuredClientId, matterId: featuredMatterId, kind: .question, topic: .car,

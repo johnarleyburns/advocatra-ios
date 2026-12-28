@@ -31,6 +31,8 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
 - Duties of Circular 230 (owner, 2026-12-28): `Circular230.swift` says what the records show, `docs/CIRCULAR-230.md` goes through
   every section. Each check names its section. It may work out the 30 days of 10.29(b)(3) and the 36 months of 10.29(c), and no
   other legal date. It never says that somebody complies.
+- Firm policies (owner, 2026-12-28): `PolicyTexts.swift` holds the starter texts with their sources. A policy never claims a safeguard the
+  owner has not marked as in place; adopted versions are PDFs that stay as they were.
 - What is private never reaches an outsider: binder for others, activity report, assistant. Ask for `isKeptPrivate`.
 - The roadmap follows IRS Publication 5341 stop by stop (owner, 2026-12-27): `docs/ROADMAP.md`. Stop ids are stored in
   records, so add stops but never remove or rename an id.

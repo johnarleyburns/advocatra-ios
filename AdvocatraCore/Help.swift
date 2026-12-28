@@ -10,6 +10,7 @@ public enum HelpTopic: Sendable, Equatable {
     case settings
     case education
     case duties
+    case policies
 }
 
 public struct HelpEntry: Sendable, Equatable, Identifiable {
@@ -49,7 +50,7 @@ public enum Help {
             return "\(here) When something happens, tap it under Roadmap."
         case .education:
             return records.education == nil ? "Enter the day you were enrolled and the group of your Social Security number." : nil
-        case .roadmap, .form, .settings, .duties:
+        case .roadmap, .form, .settings, .duties, .policies:
             return nil
         }
     }
@@ -162,6 +163,27 @@ public enum Help {
                     "Does the IRS see my concerns?",
                     "Not unless you decide so. They are private at first, and stay out of a binder for the IRS until you turn that off."),
                 .init("Is everything fine when the list is empty?", "Not for certain. Some rules leave no trace here. The yearly check goes through those."),
+            ]
+        case .policies:
+            [
+                .init(
+                    "Which one do I need first?",
+                    "The Written Information Security Plan, or WISP. Federal law requires one of every paid tax preparer, and the PTIN renewal asks "
+                        + "whether you know that."),
+                .init(
+                    "How do I make one?",
+                    "Open it, answer the questions and mark the safeguards you really have. Read the whole text, then tap Adopt. Advocatra keeps "
+                        + "it as a PDF with the date."),
+                .init(
+                    "What if a safeguard is not in place?",
+                    "Leave it off. The policy then says that it is not in place yet, and it stays on your Circular 230 list. Never adopt a policy "
+                        + "that says you do what you do not do."),
+                .init("I already have my own.", "Open that policy and tap Add Your Own PDF."),
+                .init(
+                    "An IRS examiner asks for my policies.",
+                    "Tap the share button on the policy. The security plan names your devices, providers and gaps, so give it only to those who may "
+                        + "ask for it. Clients get the privacy notice."),
+                .init("Are these texts legal advice?", "No, and no lawyer has reviewed them. They are a start. Change what does not fit your firm."),
             ]
         case .settings:
             [

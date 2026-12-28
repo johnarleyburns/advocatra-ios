@@ -66,6 +66,23 @@ the summaries here.
 household, a paid preparer completes Form 8867, works out the credit on paper, asks when something looks wrong, **writes down the
 questions and answers at the time**, and keeps it all for three years. A concern about one of these asks for Form 8867.
 
+## Written policies
+
+The owner asked for policies on file, the security plan (WISP) above all, to show to an examiner. Sources are in `PolicyTexts.swift`.
+
+| Policy | Required? |
+| --- | --- |
+| Written Information Security Plan | **Yes**, for every firm: 16 CFR 314.3(a). Outline of IRS Publication 5708 (Rev. 8-2024). Form W-12, line 11, asks about it |
+| Data breach response | In writing only from 5,000 people on (314.4(h), 314.6). The IRS template has it for all |
+| Record retention and disposal | Disposal and a periodic review are required: 314.4(c)(6) |
+| Privacy notice for clients | **Yes** for enrolled agents: 12 CFR 1016.4. Not for CPAs under 15 U.S.C. 6803(d), nor attorneys |
+| Conflicts, due diligence, practice before the IRS | Good practice for a firm of one. 10.36 asks firms for adequate procedures; 26 CFR 1.6695-2(d) counts them in the preparer's favor |
+
+- Texts are ours, not copied, and **no lawyer has reviewed them**. The owner may change every word or add his own PDF.
+- Nothing is adopted with an open question. A safeguard that is not marked as in place is listed as "Not in place yet" in the PDF.
+- **Sees** what is missing, what is not in place, and what was not looked at for a year. Once there is a privacy notice, each client without it.
+- Not there: acknowledgements by staff, a list of devices as records of their own, breach laws of states other than Texas.
+
 ## Not done yet
 
 - The form letters: consent to a conflict, notice of an error, return of records.

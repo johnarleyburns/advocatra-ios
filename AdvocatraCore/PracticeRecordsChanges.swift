@@ -90,6 +90,7 @@ extension PracticeRecords {
     /// Every file these records need: what a backup holds, and what may not be deleted.
     public var fileRefs: Set<String> {
         Set(documents.map(\.fileRef)).union((education?.courses ?? []).compactMap(\.certificate))
+            .union((policies?.adopted ?? []).map(\.fileRef))
     }
 
     /// Files that `earlier` pointed to and these records no longer do.
