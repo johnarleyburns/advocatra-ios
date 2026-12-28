@@ -13,7 +13,9 @@ struct HomeView: View {
     /// Said outright: `automatic` puts the client list away on an upright iPad.
     @State private var columns = NavigationSplitViewVisibility.all
     @State private var width: CGFloat = 0
-    @State private var pageWidth: CGFloat = 0
+    /// iPadOS then lays the client list over the page instead of beside it. Of all sizes, that is an upright iPad mini
+    /// (744 points), or a window as narrow. The next one up has 820.
+    private var listCovers: Bool { isWide && width > 0 && width < 800 }
     @Environment(\.horizontalSizeClass) private var widthClass
 
     /// Clients on the left, what they lead to on the right.
@@ -27,7 +29,6 @@ struct HomeView: View {
                     front.navigationSplitViewColumnWidth(min: 300, ideal: 350, max: 420)
                 } detail: {
                     NavigationStack(path: $path) { destinations(PracticeRoadmapView(model: model)) }
-                        .onGeometryChange(for: CGFloat.self) { $0.size.width - $0.safeAreaInsets.leading } action: { pageWidth = $0 }
                 }
                 .navigationSplitViewStyle(.balanced)
                 .environment(\.clientList, $columns)
@@ -37,7 +38,7 @@ struct HomeView: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .onChange(of: path.count) { if !path.isEmpty { uncover() } }
-        .onChange(of: pageWidth) { if !path.isEmpty { uncover() } }
+        .onChange(of: listCovers) { if !path.isEmpty { uncover() } }
         .sheet(isPresented: $showingSettings) { SettingsView(model: model).presentationSizing(.page) }
         .sheet(isPresented: $addingClient) {
             // Straight on to the client, where the next step is to add a matter.
@@ -54,10 +55,9 @@ struct HomeView: View {
         }
     }
 
-    /// On an upright iPad mini the client list lies over the page instead of beside it. It goes away when something is
-    /// opened, and the button at the top left brings it back.
+    /// A list that covers the page goes away when something is opened. The button at the top left brings it back.
     private func uncover() {
-        guard isWide, columns != .detailOnly, width > 0, pageWidth >= width - 1 else { return }
+        guard listCovers, columns != .detailOnly else { return }
         // After this layout pass, which would undo it.
         Task { withAnimation { columns = .detailOnly } }
     }

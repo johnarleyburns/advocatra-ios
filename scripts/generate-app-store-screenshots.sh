@@ -30,7 +30,7 @@ BUNDLE=guru.parso.advocatra
 SCREENS="home roadmap client client-roadmap matter form letter agreement invoice services entries filled guide new-matter settings sources backup stops matter-roadmap every-stop study education course"
 looks="light dark"
 if [ "$mode" = ipad-layouts ]; then
-    looks="landscape:1376x1032 mini:744x1133 mini-landscape:1133x744 eleven:834x1194"
+    looks="landscape:1376x1032 mini:744x1133 mini-landscape:1133x744 eleven:834x1194 air:820x1180"
     SCREENS="home client matter agreement invoice entries education"
 fi
 derived="${ADVOCATRA_DERIVED_DATA:-${RUNNER_TEMP:-/tmp}/advocatra-screenshots}"
