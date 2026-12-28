@@ -15,4 +15,12 @@ if [ -n "$matches" ]; then
     printf '%s\n' "$matches" >&2
     exit 1
 fi
+# Safari's own view shows public pages (owner, 2026-12-28). One file opens it, so that one file can be read.
+others="$(grep -RlE 'SafariServices|SFSafariViewController' Advocatra AdvocatraCore AdvocatraForms AdvocatraStorage AdvocatraViews \
+    --include='*.swift' | grep -v '^Advocatra/Features/Lookup/SourceLinks.swift$' || true)"
+if [ -n "$others" ]; then
+    echo "Offline guard: only SourceLinks.swift may open Safari's view" >&2
+    printf '%s\n' "$others" >&2
+    exit 1
+fi
 echo "Offline guard: OK"

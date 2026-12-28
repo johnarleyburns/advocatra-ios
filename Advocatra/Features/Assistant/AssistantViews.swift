@@ -112,7 +112,7 @@ struct AskAssistantView: View {
         }
         if let answer {
             Section {
-                Text(answer.answer).textSelection(.enabled)
+                SourceText(answer.answer).textSelection(.enabled)
             } header: {
                 Text("Answer from \(service.name)")
             } footer: {
@@ -152,7 +152,7 @@ struct AskAssistantView: View {
                 .disabled(question.trimmed.isEmpty || assistant.isWorking)
             } footer: {
                 // 26 CFR 301.7216-3(a)(1), with the exceptions in 301.7216-2.
-                Text(
+                SourceText(
                     "Names, numbers and addresses that Advocatra knows are taken out. Read the text below: details can still "
                         + "show whose case it is. With some exceptions, a return preparer needs the client's written consent "
                         + "before giving tax return information to someone else (26 CFR 301.7216-3).")

@@ -35,7 +35,7 @@ struct ClientView: View {
                 DocumentsSection(model: model, clientId: clientId, matterId: nil)
                 if Self.hasDetails(client) { details(client) }
                 if let notes = client.notes, !notes.isEmpty {
-                    Section("Notes") { Text(notes).textSelection(.enabled) }
+                    Section("Notes") { SourceText(notes).textSelection(.enabled) }
                 }
                 Section {
                     Button("Delete Client", role: .destructive) { confirmingDelete = true }

@@ -102,7 +102,7 @@ struct ConcernForm: View {
                     }
                     DatePicker("Noticed on", selection: $date, displayedComponents: .date)
                 } footer: {
-                    Text("\(kind.about) Circular 230, section \(kind.section).")
+                    SourceText("\(kind.about) Circular 230, section \(kind.section).")
                 }
                 Section("What it is") {
                     TextField("What looks wrong, or what you need to know", text: $text, axis: .vertical).lineLimit(3...12)

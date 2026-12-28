@@ -121,6 +121,7 @@ struct HomeView: View {
                 }
             }
             clients
+            sources
         }
         .overlay {
             if model.records.taxpayers.isEmpty {
@@ -202,6 +203,14 @@ struct HomeView: View {
                     }
                 }
             }
+        }
+    }
+
+    /// Below the clients that match, what the words mean as a form, a section or a case.
+    @ViewBuilder private var sources: some View {
+        if !search.isEmpty, search.contains(where: \.isNumber) || model.records.clients(matching: search).isEmpty {
+            let found = LawSources.lookUp(search).prefix(6)
+            if !found.isEmpty { Section("Forms, law and cases") { ForEach(found) { SourceRow(source: $0) } } }
         }
     }
 

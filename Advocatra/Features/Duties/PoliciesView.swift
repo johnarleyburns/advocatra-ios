@@ -91,7 +91,7 @@ struct PolicyView: View {
         } trailing: {
             Section {
                 NavigationLink("Read the Whole Text") {
-                    ScrollView { Text(kind.text(draft, day: model.today)).textSelection(.enabled).padding() }
+                    ScrollView { SourceText(kind.text(draft, day: model.today)).textSelection(.enabled).padding() }
                         .navigationTitle(kind.title).navigationBarTitleDisplayMode(.inline)
                 }
                 NavigationLink("Change the Wording") { PolicyTextForm(kind: kind, book: $book, keep: keep) }
@@ -111,7 +111,7 @@ struct PolicyView: View {
                 Text("If you have this policy already. It counts from today.")
             }
             if let problem { Text(problem).foregroundStyle(.red) }
-            Section { LabeledContent("Source", value: kind.basis) }
+            Section { LabeledContent("Source") { SourceButton(citation: kind.basis) } }
         }
         .myInfo(model)
         .navigationTitle(kind.title)

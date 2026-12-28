@@ -38,7 +38,7 @@ struct ServicesView: View {
                 Text("Published fees")
             } footer: {
                 // 31 CFR 10.30(b)(2).
-                Text(
+                SourceText(
                     "If you advertise your fees, Circular 230 (31 CFR 10.30) lets you charge no more than that for at "
                         + "least 30 days after you last published them. Advocatra then holds price rises back. "
                         + "Charging less, or nothing, is always fine.")
