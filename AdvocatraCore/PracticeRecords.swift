@@ -63,6 +63,8 @@ public struct PracticeRecords: Codable, Sendable, Equatable {
     public var sources: [ClientSource]?
     /// Nil until the practitioner enters when they were enrolled.
     public var education: ContinuingEducation?
+    public var concerns: [Concern]?
+    public var duties: [DutyMark]?
 
     public static let empty = PracticeRecords()
 
@@ -77,7 +79,9 @@ public struct PracticeRecords: Codable, Sendable, Equatable {
         practice: PracticeProfile = .empty,
         forms: [FormDraft] = [],
         sources: [ClientSource]? = nil,
-        education: ContinuingEducation? = nil
+        education: ContinuingEducation? = nil,
+        concerns: [Concern]? = nil,
+        duties: [DutyMark]? = nil
     ) {
         self.taxpayers = taxpayers
         self.matters = matters
@@ -90,10 +94,12 @@ public struct PracticeRecords: Codable, Sendable, Equatable {
         self.forms = forms
         self.sources = sources
         self.education = education
+        self.concerns = concerns
+        self.duties = duties
     }
 
     private enum CodingKeys: String, CodingKey {
-        case taxpayers, matters, documents, correspondence, tasks, activity, billing, practice, forms, sources, education
+        case taxpayers, matters, documents, correspondence, tasks, activity, billing, practice, forms, sources, education, concerns, duties
     }
 
     public init(from decoder: Decoder) throws {
@@ -109,5 +115,7 @@ public struct PracticeRecords: Codable, Sendable, Equatable {
         forms = try container.decodeIfPresent([FormDraft].self, forKey: .forms) ?? []
         sources = try container.decodeIfPresent([ClientSource].self, forKey: .sources)
         education = try container.decodeIfPresent(ContinuingEducation.self, forKey: .education)
+        concerns = try container.decodeIfPresent([Concern].self, forKey: .concerns)
+        duties = try container.decodeIfPresent([DutyMark].self, forKey: .duties)
     }
 }

@@ -17,13 +17,13 @@ enum Demo {
         /// Shown as sheets, to look at them. They are not in the store.
         case settings, sources, backup, stops, study, education, course
         case myInfo = "my-info"
-        case binder, contact
+        case binder, contact, duties, concern
         case binderPages = "binder-pages"
         case matterRoadmap = "matter-roadmap"
         case everyStop = "every-stop"
         case newMatter = "new-matter"
 
-        var isSheet: Bool { [.settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact].contains(self) }
+        var isSheet: Bool { [.settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern].contains(self) }
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
@@ -149,6 +149,10 @@ private struct DemoScreens: ViewModifier {
                         NavigationStack { ClientRoadmapView(model: model, clientId: "tomas", everyStop: true) }
                     case .course: CourseForm(model: model, course: model.records.education?.newestCourses.first)
                     case .myInfo: MyInfoView(model: model)
+                    case .concern:
+                        ConcernForm(
+                            model: model, clientId: DemoPractice.featuredClientId, matterId: DemoPractice.featuredMatterId,
+                            concern: model.records.concern("concern1"))
                     case .contact:
                         ContactForm(
                             model: model, clientId: DemoPractice.featuredClientId, matterId: DemoPractice.featuredMatterId,
@@ -203,13 +207,14 @@ private struct DemoDestination: View {
         case .agreement: AgreementView(model: model, agreementId: DemoPractice.featuredAgreementId)
         case .invoice: InvoiceView(model: model, invoiceId: DemoPractice.featuredInvoiceId)
         case .services: ServicesView(model: model)
+        case .duties: Circular230View(model: model)
         case .binder: BinderView(model: model, clientId: DemoPractice.featuredClientId, matterId: nil)
         case .binderPages: DemoBinder(model: model)
         case .entries: FormEditorView(model: model, draftId: Demo.formDraftId)
         case .guide: MatterView(model: model, matterId: "tomas-ia")
         case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
         case .home, .client, .matter, .settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .study, .education, .course,
-            .myInfo, .contact:
+            .myInfo, .contact, .concern:
             EmptyView()
         }
     }

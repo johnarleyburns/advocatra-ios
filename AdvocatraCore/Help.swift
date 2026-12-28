@@ -9,6 +9,7 @@ public enum HelpTopic: Sendable, Equatable {
     case form
     case settings
     case education
+    case duties
 }
 
 public struct HelpEntry: Sendable, Equatable, Identifiable {
@@ -48,7 +49,7 @@ public enum Help {
             return "\(here) When something happens, tap it under Roadmap."
         case .education:
             return records.education == nil ? "Enter the day you were enrolled and the group of your Social Security number." : nil
-        case .roadmap, .form, .settings:
+        case .roadmap, .form, .settings, .duties:
             return nil
         }
     }
@@ -85,6 +86,9 @@ public enum Help {
                     "They are in collection already. How do I say so?",
                     "Add a matter of the kind Collection, then choose the stop under Where it is now, such as Notice of federal tax lien."),
                 .init("How do I note who sent them?", "Tap Edit and choose a source. Your list of sources is in Settings."),
+                .init(
+                    "Something looks wrong. What do I do?",
+                    "Tap Raise a Concern. Choose what it is about to get the usual questions, write down the answers, and how it was settled."),
                 .init(
                     "The IRS asks for my records. What now?",
                     "Tap Show or Export the Binder. It puts the calls, notes and papers you choose into one PDF. What you marked "
@@ -139,6 +143,25 @@ public enum Help {
                         + "Tap a course to keep its certificate here. It goes into your backups."),
                 .init("I missed hours. What now?", "Circular 230, section 10.6(i), says when the IRS waives them and how to ask."),
                 .init("Do study clients count?", "No. They are for practice. Only courses from approved providers count."),
+            ]
+        case .duties:
+            [
+                .init(
+                    "What is this list?",
+                    "What your records say about the duties of tax professionals before the IRS, in Treasury Department Circular 230. Tap a line to "
+                        + "do something about it, and it goes away."),
+                .init(
+                    "What is a concern?",
+                    "Something that looks wrong or is missing, an error you found, a request of the IRS, records a client wants back, or a conflict. "
+                        + "Raise it on the client or the matter. It stays here until you write down how it was settled."),
+                .init(
+                    "Why write it down?",
+                    "It shows that you asked and what you were told. For the earned income credit, the child credit, the American opportunity "
+                        + "credit and head of household, preparers must write that down at the time."),
+                .init(
+                    "Does the IRS see my concerns?",
+                    "Not unless you decide so. They are private at first, and stay out of a binder for the IRS until you turn that off."),
+                .init("Is everything fine when the list is empty?", "Not for certain. Some rules leave no trace here. The yearly check goes through those."),
             ]
         case .settings:
             [

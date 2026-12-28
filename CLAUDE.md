@@ -28,6 +28,10 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
 - Never state a legal deadline or IRS rule in the app without a source in the code beside it. The owner
   enters deadlines; the app does not work them out. The one exception is his own enrollment as an agent (owner, 2026-12-27):
   `ContinuingEducation.swift` works out hours and dates from 31 CFR 10.6 and IRS Publication 5186.
+- Duties of Circular 230 (owner, 2026-12-28): `Circular230.swift` says what the records show, `docs/CIRCULAR-230.md` goes through
+  every section. Each check names its section. It may work out the 30 days of 10.29(b)(3) and the 36 months of 10.29(c), and no
+  other legal date. It never says that somebody complies.
+- What is private never reaches an outsider: binder for others, activity report, assistant. Ask for `isKeptPrivate`.
 - The roadmap follows IRS Publication 5341 stop by stop (owner, 2026-12-27): `docs/ROADMAP.md`. Stop ids are stored in
   records, so add stops but never remove or rename an id.
 - A study client is invented, for practice. It never reaches the practice roadmap, the deadline list, reminders or

@@ -62,6 +62,31 @@ public enum Binder {
         }
     }
 
+    /// Oldest first.
+    private static func concerns(_ clientId: String, _ options: BinderOptions, in records: PracticeRecords, isPrivate: Bool) -> [Concern] {
+        records.concerns(taxpayerId: clientId, matterId: options.matterId).filter { $0.isPrivate == isPrivate }
+            .sorted { ($0.raisedOn, $0.id) < ($1.raisedOn, $1.id) }
+    }
+
+    private static func about(_ concern: Concern, _ papers: [String]) -> String {
+        var rows = ["# \(CaseDay.american(concern.raisedOn)), \(concern.title.prefix(1).lowercased())\(concern.title.dropFirst())"]
+        rows.append(ActivityReport.plain(concern.text))
+        for asked in concern.questions {
+            rows += [ActivityReport.plain("Asked: \(asked.question)"), ActivityReport.plain("Answered: \(asked.answer)")]
+        }
+        rows += concern.kind.steps.compactMap { step in concern.day(of: step).map { "\(CaseDay.american($0)): \(step.title)" } }
+        if let line = attached(concern.documentIds, papers) { rows.append(line) }
+        if let day = concern.settledOn { rows.append(ActivityReport.plain("Settled \(CaseDay.american(day)): \(concern.outcome ?? "")")) }
+        if concern.isPrivate { rows.append("Private") }
+        return rows.joined(separator: "\n")
+    }
+
+    private static func attached(_ ids: [String], _ papers: [String]) -> String? {
+        let numbers = ids.compactMap { papers.firstIndex(of: $0) }.map { $0 + 1 }.sorted()
+        guard !numbers.isEmpty else { return nil }
+        return "Attached: \(numbers.count == 1 ? "document" : "documents") \(numbers.map(String.init).joined(separator: ", "))"
+    }
+
     /// What the practitioner should know is not in it.
     public static func leftOut(clientId: String, options: BinderOptions, in records: PracticeRecords) -> [String] {
         func count(_ number: Int, _ one: String, _ many: String) -> String? {
@@ -77,6 +102,7 @@ public enum Binder {
         return [
             isOutside ? count(here.filter(\.isKeptPrivate).count, "private entry", "private entries") : nil,
             isOutside ? count(secret.count, "private document", "private documents") : nil,
+            isOutside ? count(concerns(clientId, options, in: records, isPrivate: true).count, "private concern", "private concerns") : nil,
             count(all.count - here.count, "entry outside this matter", "entries outside this matter"),
         ].compactMap(\.self)
     }
@@ -138,15 +164,17 @@ public enum Binder {
             if options.matterId == nil, let matter = contact.matterId.flatMap(records.matter) {
                 rows.insert("Matter: \(matter.heading)", at: rows.count > 1 && rows[1].hasPrefix("With: ") ? 2 : 1)
             }
-            let attached = contact.relatedDocumentIds.compactMap { papers.firstIndex(of: $0) }.map { $0 + 1 }.sorted()
-            if !attached.isEmpty {
-                rows.append("Attached: \(attached.count == 1 ? "document" : "documents") \(attached.map(String.init).joined(separator: ", "))")
-            }
+            if let line = attached(contact.relatedDocumentIds, papers) { rows.append(line) }
             if let at = contact.recordedAt.flatMap({ moment($0, calendar) }) { rows.append("Written down: \(at)") }
             if let at = contact.changedAt.flatMap({ moment($0, calendar) }) { rows.append("Last changed: \(at)") }
             if contact.isKeptPrivate { rows.append("Private") }
             parts.append(rows.joined(separator: "\n"))
         }
+
+        let looked = [false, true].flatMap { isPrivate in
+            isPrivate && !isOwn ? [] : concerns(clientId, options, in: records, isPrivate: isPrivate)
+        }.sorted { ($0.raisedOn, $0.id) < ($1.raisedOn, $1.id) }
+        if !looked.isEmpty { parts += ["# Questions looked into"] + looked.map { about($0, papers) } }
 
         if isOwn {
             let ids = Set(matters.map(\.id))

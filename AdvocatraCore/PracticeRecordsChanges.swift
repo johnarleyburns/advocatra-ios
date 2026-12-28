@@ -149,6 +149,7 @@ extension PracticeRecords {
     public mutating func deleteDocument(_ id: String) {
         documents.removeAll { $0.id == id }
         for index in correspondence.indices { correspondence[index].relatedDocumentIds.removeAll { $0 == id } }
+        for index in (concerns ?? []).indices { concerns?[index].documentIds.removeAll { $0 == id } }
     }
 
     public mutating func save(_ contact: Correspondence) { correspondence.replaceOrAppend(contact) }
@@ -166,6 +167,8 @@ extension PracticeRecords {
             correspondence[index].taxpayerId = owner
         }
         activity.removeAll { $0.matterId == id }
+        for index in (concerns ?? []).indices where concerns?[index].matterId == id { concerns?[index].matterId = nil }
+        duties?.removeAll { $0.matterId == id }
         for index in documents.indices where documents[index].matterId == id { documents[index].matterId = nil }
         for index in forms.indices where forms[index].matterId == id { forms[index].matterId = nil }
     }
@@ -173,6 +176,8 @@ extension PracticeRecords {
     public mutating func deleteClient(_ id: String) {
         for matter in matters(taxpayerId: id) { deleteMatter(matter.id) }
         correspondence.removeAll { $0.matterId == nil && $0.taxpayerId == id }
+        concerns?.removeAll { $0.taxpayerId == id }
+        duties?.removeAll { $0.taxpayerId == id }
         documents.removeAll { $0.taxpayerId == id }
         forms.removeAll { $0.taxpayerId == id }
         let invoices = Set(billing.invoices.filter { $0.taxpayerId == id }.map(\.id))

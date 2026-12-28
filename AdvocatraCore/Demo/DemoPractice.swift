@@ -26,7 +26,24 @@ public enum DemoPractice {
         try addMatters(&records)
         try addWork(&records)
         try addContacts(&records)
+        addConcerns(&records)
         return records
+    }
+
+    private static func addConcerns(_ records: inout PracticeRecords) {
+        var miles = Concern(
+            id: "concern1", taxpayerId: featuredClientId, matterId: featuredMatterId, kind: .question, topic: .car,
+            text: "The log shows 14,000 miles for work in 2023. The repair bills point to about 11,000 in all.", raisedOn: "2027-02-21",
+            questions: [
+                .init(question: "Is there a mileage log, and was it kept at the time?", answer: "A notebook, filled in every week."),
+                .init(question: "How many miles were for work, and how many in all?", answer: ""),
+            ])
+        miles.steps = [ConcernStep.asked.rawValue: "2027-02-22"]
+        records.save(miles)
+        for (index, client) in records.taxpayers.enumerated() where index % 3 != 0 {
+            records.mark(.noConflict, taxpayerId: client.id, on: "2027-01-05", id: "demo-duty-\(index)")
+        }
+        records.mark(.yearlyCheck, taxpayerId: nil, on: "2027-01-02", id: "demo-yearly")
     }
 
     private static func addContacts(_ records: inout PracticeRecords) throws {
