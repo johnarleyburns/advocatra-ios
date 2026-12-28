@@ -13,18 +13,19 @@ struct HomeView: View {
     /// Said outright: `automatic` puts the client list away on an upright iPad.
     @State private var columns = NavigationSplitViewVisibility.all
     @State private var width: CGFloat = 0
-    /// iPadOS then lays the client list over the page instead of beside it. Of all sizes, that is an upright iPad mini
-    /// (744 points), or a window as narrow. The next one up has 820.
-    private var listCovers: Bool { isWide && width > 0 && width < 800 }
     @Environment(\.horizontalSizeClass) private var widthClass
 
-    /// Clients on the left, what they lead to on the right.
-    private var isWide: Bool { widthClass == .regular }
+    /// Clients on the left, what they lead to on the right. On an upright iPad mini (744 points) the list would lie over
+    /// the page instead of beside it, so there each page has the whole screen. The next iPad up has 820.
+    private var isWide: Bool { widthClass == .regular && width >= 800 }
 
     var body: some View {
         // Not a Group: a sheet has to outlive the change from one layout to the other.
         ZStack {
-            if isWide {
+            // Nothing before the width is known: a change of layout would start the page over.
+            if width == 0 {
+                Color.clear
+            } else if isWide {
                 NavigationSplitView(columnVisibility: $columns) {
                     front.navigationSplitViewColumnWidth(min: 300, ideal: 350, max: 420)
                 } detail: {
@@ -37,8 +38,6 @@ struct HomeView: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .onChange(of: path.count) { if !path.isEmpty { uncover() } }
-        .onChange(of: listCovers) { if !path.isEmpty { uncover() } }
         .sheet(isPresented: $showingSettings) { SettingsView(model: model).presentationSizing(.page) }
         .sheet(isPresented: $addingClient) {
             // Straight on to the client, where the next step is to add a matter.
@@ -53,13 +52,6 @@ struct HomeView: View {
         } message: {
             Text(model.saveError ?? "")
         }
-    }
-
-    /// A list that covers the page goes away when something is opened. The button at the top left brings it back.
-    private func uncover() {
-        guard listCovers, columns != .detailOnly else { return }
-        // After this layout pass, which would undo it.
-        Task { withAnimation { columns = .detailOnly } }
     }
 
     private func destinations(_ root: some View) -> some View {
@@ -81,8 +73,6 @@ struct HomeView: View {
 
     /// From the front page, so beside it nothing is left of what was open before.
     private func open(_ route: some Hashable) {
-        // Here too: another client in place of this one leaves the count of pages as it was.
-        uncover()
         if isWide {
             path = NavigationPath()
             // It is what stands there when nothing else is open.
