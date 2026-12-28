@@ -78,8 +78,8 @@ struct EducationView: View {
             }
         }
         .sheet(isPresented: $settingUp) { EnrollmentForm(model: model, education: model.records.education) }
-        .sheet(isPresented: $adding) { CourseForm(model: model, course: nil) }
-        .sheet(item: $editing) { CourseForm(model: model, course: $0) }
+        .sheet(isPresented: $adding) { CourseForm(model: model, course: nil).presentationSizing(.page) }
+        .sheet(item: $editing) { CourseForm(model: model, course: $0).presentationSizing(.page) }
     }
 
     @ViewBuilder private func standing(_ education: ContinuingEducation) -> some View {

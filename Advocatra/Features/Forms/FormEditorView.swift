@@ -18,6 +18,10 @@ struct FormEditorView: View {
     @State private var notice: String?
     @State private var width: CGFloat = 0
     @FocusState private var focus: String?
+    /// The client list was put away for this screen, and comes back after it.
+    @State private var hidList = false
+    @State private var hasMadeRoom = false
+    @Environment(\.clientList) private var clientList
     @Environment(\.scenePhase) private var scenePhase
 
     enum Side: String, CaseIterable {
@@ -47,7 +51,8 @@ struct FormEditorView: View {
     }
 
     /// Room for the entries and the page at once.
-    private var isWide: Bool { width >= 760 }
+    private var isWide: Bool { width >= Self.wide }
+    private static let wide: CGFloat = 740
     private var showsPage: Bool { isWide || shows == .page }
 
     private var draft: FormDraft? { draftId.flatMap { model.records.form($0) } }
@@ -58,7 +63,7 @@ struct FormEditorView: View {
             if let map, let info {
                 HStack(spacing: 0) {
                     if isWide || shows == .entries {
-                        entries(map, info).frame(maxWidth: isWide ? 400 : .infinity)
+                        entries(map, info).frame(maxWidth: isWide ? min(400, width * 0.42) : .infinity)
                     }
                     if showsPage {
                         if let result {
@@ -84,7 +89,11 @@ struct FormEditorView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .background(Color(.systemGroupedBackground))
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+            self.width = width
+            makeRoom()
+        }
         .navigationTitle(info?.name ?? "Form")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -109,7 +118,22 @@ struct FormEditorView: View {
             if isWide { make(map, info) }
         }
         .onChange(of: scenePhase) { save() }
-        .onDisappear(perform: save)
+        .onDisappear {
+            save()
+            if hidList, clientList?.wrappedValue == .detailOnly { clientList?.wrappedValue = .all }
+        }
+    }
+
+    /// An upright iPad has room for the entries and the page once the client list is away. It is done one time,
+    /// so whoever brings the list back keeps it.
+    private func makeRoom() {
+        guard !hasMadeRoom, width > 0, let clientList else { return }
+        // The first width can be that of the whole screen, so having room now settles nothing.
+        guard !isWide, clientList.wrappedValue != .detailOnly else { return }
+        hasMadeRoom = true
+        hidList = true
+        // After this layout pass, which would undo it.
+        Task { withAnimation { clientList.wrappedValue = .detailOnly } }
     }
 
     private func entries(_ map: FormMap, _ info: FormInfo) -> some View {

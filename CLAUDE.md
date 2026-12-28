@@ -40,6 +40,7 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
 - Swift 6 mode, complete strict concurrency, no warnings. Xcode 27, iOS 27.0 or later.
 - SwiftUI with system components. `@Observable` only.
 - iPad (owner, 2026-12-26): clients beside what is open, `ListColumns` for long lists, entries beside the form.
+  A sheet with more than a few fields, or a paper in it, gets `.presentationSizing(.page)`.
 - XcodeGen: edit `project.yml`, never the Xcode project.
 - The demo practice is Debug-only and invented; screenshots, store text and site: `marketing/README.md`.
 - Bundle id `guru.parso.advocatra`, team `3264Y8YUGV`.

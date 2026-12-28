@@ -49,6 +49,7 @@ struct RoadmapSection: View {
                     StopsView(category: matter.category, current: here.id) { found = $0 }
                         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { isListing = false } } }
                 }
+                .presentationSizing(.page)
             }
             if let page = URL(string: here.source) { Link("What the IRS Says", destination: page) }
             if matter.status != .closed {

@@ -96,6 +96,23 @@ enum Demo {
     }
 }
 
+/// The app at the size of an iPad on its side, drawn small enough for one that stands upright, because a simulator
+/// cannot be turned from a script. Sheets still come up at the size of the real window.
+struct DemoCanvas: ViewModifier {
+    private static let isOn = UserDefaults.standard.bool(forKey: "AdvocatraDemoLandscape")
+
+    func body(content: Content) -> some View {
+        if Self.isOn {
+            GeometryReader { window in
+                content.frame(width: 1376, height: 1032)
+                    .scaleEffect(window.size.width / 1376, anchor: .topLeading)
+            }
+        } else {
+            content
+        }
+    }
+}
+
 extension View {
     func demoScreen(model: AppModel, path: Binding<NavigationPath>) -> some View {
         modifier(DemoScreens(model: model, path: path))
@@ -111,22 +128,25 @@ private struct DemoScreens: ViewModifier {
         content
             .navigationDestination(for: Demo.Screen.self) { DemoDestination(model: model, screen: $0) }
             .sheet(isPresented: $isShown) {
-                switch Demo.screen {
-                case .settings: SettingsView(model: model)
-                case .backup: NavigationStack { BackupView(model: model) }
-                case .stops: NavigationStack { StopsView(category: .collection, current: "submitted") { _ in } }
-                case .matterRoadmap:
-                    NavigationStack {
-                        List {
-                            if let matter = model.records.matter("walter-exam") { RoadmapSection(model: model, matter: matter) { _ in } }
+                Group {
+                    switch Demo.screen {
+                    case .settings: SettingsView(model: model)
+                    case .backup: NavigationStack { BackupView(model: model) }
+                    case .stops: NavigationStack { StopsView(category: .collection, current: "submitted") { _ in } }
+                    case .matterRoadmap:
+                        NavigationStack {
+                            List {
+                                if let matter = model.records.matter("walter-exam") { RoadmapSection(model: model, matter: matter) { _ in } }
+                            }
                         }
+                    case .everyStop:
+                        NavigationStack { ClientRoadmapView(model: model, clientId: "tomas", everyStop: true) }
+                    case .course: CourseForm(model: model, course: model.records.education?.newestCourses.first)
+                    case .sources: NavigationStack { ClientSourcesView(model: model) }
+                    default: MatterForm(model: model, clientId: DemoPractice.featuredClientId, matter: nil)
                     }
-                case .everyStop:
-                    NavigationStack { ClientRoadmapView(model: model, clientId: "tomas", everyStop: true) }
-                case .course: CourseForm(model: model, course: model.records.education?.newestCourses.first)
-                case .sources: NavigationStack { ClientSourcesView(model: model) }
-                default: MatterForm(model: model, clientId: DemoPractice.featuredClientId, matter: nil)
                 }
+                .presentationSizing(.page)
             }
             .task {
                 guard let screen = Demo.screen else { return }

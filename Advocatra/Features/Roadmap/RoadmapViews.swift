@@ -30,14 +30,19 @@ struct PracticeRoadmapView: View {
         let board = model.records.roadmapBoard(waitingOn: filter.waitingOn, everyStop: everyStop)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Picker("Waiting on", selection: $filter) {
-                    ForEach(Filter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                if width >= 600 {
+                    HStack(spacing: 32) {
+                        waitingOn.frame(maxWidth: 480)
+                        Spacer(minLength: 0)
+                        Toggle("Show every stop", isOn: $everyStop).fixedSize()
+                    }
+                    RoadmapOverview(board: board)
+                } else {
+                    waitingOn
+                    RoadmapOverview(board: board)
+                    Toggle("Show every stop", isOn: $everyStop)
                 }
-                .pickerStyle(.segmented)
-                .frame(maxWidth: 480)
-                RoadmapOverview(board: board)
-                Toggle("Show every stop", isOn: $everyStop).frame(maxWidth: 480)
-                RoadmapMap(board: board, today: model.today, columns: max(1, min(3, Int(width / 340))),
+                RoadmapMap(board: board, today: model.today, columns: max(1, min(4, Int(width / 330))),
                     detail: everyStop ? .letters : .none) { entry, label in
                     NavigationLink(value: MatterRoute(id: entry.id)) { label }.buttonStyle(.plain)
                 }
@@ -57,6 +62,13 @@ struct PracticeRoadmapView: View {
         .navigationTitle("Roadmap")
         .navigationBarTitleDisplayMode(.inline)
     }
+
+    private var waitingOn: some View {
+        Picker("Waiting on", selection: $filter) {
+            ForEach(Filter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        }
+        .pickerStyle(.segmented)
+    }
 }
 
 /// The whole way of each of one client's open matters, with the stops still ahead.
@@ -73,7 +85,8 @@ struct ClientRoadmapView: View {
 
     var body: some View {
         ScrollView {
-            Toggle("Show every stop", isOn: $everyStop).frame(maxWidth: 480).padding([.horizontal, .top])
+            Toggle("Show every stop", isOn: $everyStop).fixedSize()
+                .frame(maxWidth: .infinity, alignment: .leading).padding([.horizontal, .top])
             LazyVGrid(
                 columns: [GridItem(.adaptive(minimum: 300), spacing: 32, alignment: .top)], alignment: .leading, spacing: 24
             ) {

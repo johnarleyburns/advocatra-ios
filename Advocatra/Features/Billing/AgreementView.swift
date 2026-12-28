@@ -19,7 +19,7 @@ struct AgreementView: View {
             let hours = model.records.time(engagementId: agreementId)
             let invoices = model.records.invoices(engagementId: agreementId)
             let unbilled = model.records.unbilledCents(engagementId: agreementId)
-            List {
+            ListColumns {
                 Section {
                     Text(agreement.feeText)
                     if unbilled > 0 {
@@ -29,6 +29,7 @@ struct AgreementView: View {
                     if let problem { Text(problem).foregroundStyle(.red) }
                 }
                 if !invoices.isEmpty { InvoiceRows(model: model, invoices: invoices) }
+            } trailing: {
                 Section {
                     ForEach(hours) { entry in
                         Button {
@@ -80,7 +81,7 @@ struct AgreementView: View {
                 }
             }
             .sheet(isPresented: $editing) {
-                AgreementForm(model: model, clientId: agreement.taxpayerId, agreement: agreement)
+                AgreementForm(model: model, clientId: agreement.taxpayerId, agreement: agreement).presentationSizing(.page)
             }
             .sheet(isPresented: $addingTime) { TimeForm(model: model, agreement: agreement, entry: nil) }
             .sheet(item: $editingTime) { TimeForm(model: model, agreement: agreement, entry: $0) }

@@ -34,6 +34,7 @@ struct DocumentsSection: View {
             }
             .sheet(item: $incoming) {
                 DocumentForm(model: model, clientId: clientId, matterId: matterId, incoming: $0)
+                    .presentationSizing(.page)
             }
         }
     }
