@@ -67,6 +67,7 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 - [ ] 2.6b Open an old backup to read it beside the current records, without restoring it.
 - [x] 2.7 iPad: clients beside their matters, and entries beside the form.
 - [x] 2.7b iPad: roomy sheets, invoice and form pages in full, and the sideways layout captured too.
+- [x] 2.7c iPad mini: upright, each page has the whole screen. Store and website pictures of 2026-12-28.
 - [x] 2.8 Assistant for matters with the owner's own key.
 - [x] 2.8b Roadmap in the detail of Publication 5341, with ways on and search by letter number.
 - [x] 2.8c Study clients: invented, to practice on, and never mixed with the practice.
