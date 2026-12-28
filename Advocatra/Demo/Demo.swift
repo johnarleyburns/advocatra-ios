@@ -96,16 +96,19 @@ enum Demo {
     }
 }
 
-/// The app at the size of an iPad on its side, drawn small enough for one that stands upright, because a simulator
-/// cannot be turned from a script. Sheets still come up at the size of the real window.
+/// The app at the size of another iPad, or of one on its side, such as `-AdvocatraDemoCanvas 744x1133`. It is drawn
+/// to fit the window, because a simulator cannot be turned from a script. Sheets keep to the real window.
 struct DemoCanvas: ViewModifier {
-    private static let isOn = UserDefaults.standard.bool(forKey: "AdvocatraDemoLandscape")
+    private static let size: CGSize? = {
+        let numbers = (UserDefaults.standard.string(forKey: "AdvocatraDemoCanvas") ?? "").split(separator: "x").compactMap { Double($0) }
+        return numbers.count == 2 ? CGSize(width: numbers[0], height: numbers[1]) : nil
+    }()
 
     func body(content: Content) -> some View {
-        if Self.isOn {
+        if let size = Self.size {
             GeometryReader { window in
-                content.frame(width: window.size.height, height: window.size.width)
-                    .scaleEffect(window.size.width / window.size.height, anchor: .topLeading)
+                content.frame(width: size.width, height: size.height)
+                    .scaleEffect(min(window.size.width / size.width, window.size.height / size.height), anchor: .topLeading)
             }
         } else {
             content

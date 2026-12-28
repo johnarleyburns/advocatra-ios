@@ -3,10 +3,10 @@
 #
 # App Store screenshots of the demo practice, from a Debug build, on a Mac.
 #
-#   scripts/generate-app-store-screenshots.sh --mode iphone|iphone-large|ipad|ipad-landscape|ipad-mini|ipad-mini-landscape --output DIR
+#   scripts/generate-app-store-screenshots.sh --mode iphone|iphone-large|ipad|ipad-layouts --output DIR
 #
-# The -landscape modes draw the app at the size of an iPad on its side. They and ipad-mini are only for looking at
-# the layout.
+# ipad-layouts draws the app at the size of an iPad on its side and of an iPad mini, both ways up. It is only for
+# looking at the layout.
 #
 # One simulator per run: several on one runner can crash the simulator service.
 # Light and dark are both captured. The app is started with
@@ -28,17 +28,11 @@ mkdir -p "$output"
 
 BUNDLE=guru.parso.advocatra
 SCREENS="home roadmap client client-roadmap matter form letter agreement invoice services entries filled guide new-matter settings sources backup stops matter-roadmap every-stop study education course"
-appearances="light dark"
-landscape=NO
-case "$mode" in *-landscape) landscape=YES ;; esac
-case "$mode" in
-    ipad-landscape | ipad-mini*)
-        appearances=light
-        SCREENS="home client client-roadmap matter agreement invoice services entries education study"
-        ;;
-esac
-# Sheets come up at the size of the real window, so sideways they would show nothing new.
-[ "$mode" = ipad-mini ] && SCREENS="$SCREENS form settings new-matter stops"
+looks="light dark"
+if [ "$mode" = ipad-layouts ]; then
+    looks="landscape:1376x1032 mini:744x1133 mini-landscape:1133x744"
+    SCREENS="home client client-roadmap matter agreement invoice services entries education study form"
+fi
 derived="${ADVOCATRA_DERIVED_DATA:-${RUNNER_TEMP:-/tmp}/advocatra-screenshots}"
 
 # The newest device of the size, and the sizes that App Store Connect takes:
@@ -46,9 +40,7 @@ derived="${ADVOCATRA_DERIVED_DATA:-${RUNNER_TEMP:-/tmp}/advocatra-screenshots}"
 case "$mode" in
     iphone) devices=$'iPhone 18 Pro\niPhone 17 Pro\niPhone 17'; sizes="1206x2622 1179x2556" ;;
     iphone-large) devices=$'iPhone 18 Pro Max\niPhone 17 Pro Max\niPhone 16 Pro Max'; sizes="1320x2868 1290x2796 1260x2736" ;;
-    ipad) devices=$'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Air 13-inch (M4)\niPad Air 13-inch (M3)'; sizes="2064x2752 2048x2732" ;;
-    ipad-landscape) devices=$'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Air 13-inch (M4)\niPad Air 13-inch (M3)'; sizes="2064x2752 2048x2732" ;;
-    ipad-mini | ipad-mini-landscape) devices=$'iPad mini (A17 Pro)\niPad mini (6th generation)'; sizes="1488x2266" ;;
+    ipad | ipad-layouts) devices=$'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Air 13-inch (M4)\niPad Air 13-inch (M3)'; sizes="2064x2752 2048x2732" ;;
     *) echo "unknown mode: $mode" >&2; exit 2 ;;
 esac
 
@@ -87,15 +79,20 @@ xcrun simctl uninstall "$udid" "$BUNDLE" 2>/dev/null || true
 xcrun simctl install "$udid" "$derived/Build/Products/Debug-iphonesimulator/Advocatra.app"
 marker="$(xcrun simctl get_app_container "$udid" "$BUNDLE" data)/Documents/demo-ready"
 
-for appearance in $appearances; do
-    xcrun simctl ui "$udid" appearance "$appearance"
+for look in $looks; do
+    canvas=none
     prefix="$mode"
-    [ "$appearance" = dark ] && prefix="$mode-dark"
+    appearance=light
+    case "$look" in
+        dark) appearance=dark; prefix="$mode-dark" ;;
+        *:*) canvas="${look#*:}"; prefix="ipad-${look%:*}" ;;
+    esac
+    xcrun simctl ui "$udid" appearance "$appearance"
     for screen in $SCREENS; do
         xcrun simctl terminate "$udid" "$BUNDLE" 2>/dev/null || true
         rm -f "$marker"
         xcrun simctl launch "$udid" "$BUNDLE" -AdvocatraDemo "$screen" \
-            -AdvocatraDemoLandscape "$landscape" -AppleLanguages "(en-US)" \
+            -AdvocatraDemoCanvas "$canvas" -AppleLanguages "(en-US)" \
             -AppleLocale en_US >/dev/null
         waited=0
         until [ -f "$marker" ]; do
@@ -116,8 +113,8 @@ for appearance in $appearances; do
     done
 done
 
-xcrun swift scripts/flatten-png.swift "$output/$mode"-*.png
-for file in "$output/$mode"-*.png; do
+xcrun swift scripts/flatten-png.swift "$output"/*.png
+for file in "$output"/*.png; do
     if sips -g hasAlpha "$file" | grep -q 'hasAlpha: yes'; then
         echo "$file still has an alpha channel" >&2
         exit 1

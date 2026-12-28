@@ -18,6 +18,9 @@ on:
         type: choice
         default: screenshots
         options: [screenshots, inspect, apply, apply-screenshots]
+      modes:
+        description: Which to capture, as a JSON list (screenshots only). Empty is all.
+        required: false
       run_id:
         description: Run whose screenshots to publish (apply and apply-screenshots)
         required: false
@@ -38,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [ipad-mini, ipad-mini-landscape, ipad-landscape, ipad, iphone, iphone-large]
+        mode: ${{ fromJSON(inputs.modes || '["iphone", "iphone-large", "ipad", "ipad-layouts"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
