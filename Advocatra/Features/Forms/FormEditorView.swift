@@ -89,6 +89,7 @@ struct FormEditorView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemGroupedBackground))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
             self.width = width
             makeRoom()
@@ -119,7 +120,7 @@ struct FormEditorView: View {
         .onChange(of: scenePhase) { save() }
         .onDisappear {
             save()
-            if hidList, clientList?.wrappedValue == .detailOnly { clientList?.wrappedValue = .automatic }
+            if hidList, clientList?.wrappedValue == .detailOnly { clientList?.wrappedValue = .all }
         }
     }
 

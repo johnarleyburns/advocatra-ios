@@ -111,6 +111,7 @@ struct InvoiceView: View {
                 if let pdf, isWide { PDFPreview(data: pdf) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(.systemGroupedBackground))
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .navigationTitle("Invoice \(String(invoice.invoiceNumber))")
             .navigationBarTitleDisplayMode(.inline)

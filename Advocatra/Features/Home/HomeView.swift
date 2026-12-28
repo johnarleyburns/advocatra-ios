@@ -10,7 +10,8 @@ struct HomeView: View {
     @State private var addingClient = false
     @State private var showingSettings = false
     @State private var path = NavigationPath()
-    @State private var columns = NavigationSplitViewVisibility.automatic
+    /// Said outright: `automatic` puts the client list away on an upright iPad.
+    @State private var columns = NavigationSplitViewVisibility.all
     @Environment(\.horizontalSizeClass) private var widthClass
 
     /// Clients on the left, what they lead to on the right.
@@ -25,6 +26,7 @@ struct HomeView: View {
                 } detail: {
                     NavigationStack(path: $path) { destinations(PracticeRoadmapView(model: model)) }
                 }
+                .navigationSplitViewStyle(.balanced)
                 .environment(\.clientList, $columns)
             } else {
                 NavigationStack(path: $path) { destinations(front) }
