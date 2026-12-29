@@ -29,17 +29,27 @@ public struct BackupPlan: Codable, Sendable, Equatable {
     /// Finds the folder again.
     public var mark: Data
     public var folder: String
-    /// Behind the password in the Keychain. Changing it means starting a new plan.
+    /// False only in a plan of 2026-12-28 or earlier. Such a plan writes nothing more until it has a recovery code.
     public let isLocked: Bool
+    /// Which recovery code locks the files. Nil in a plan from before there was one.
+    public private(set) var key: String?
     /// Days whose file was written here, oldest first. No other file is ever removed.
     public private(set) var days: [String] = []
     /// A digest of the records in the last one, to see whether there is something new.
     public private(set) var contents: String?
 
-    public init(mark: Data, folder: String, isLocked: Bool) {
+    public init(mark: Data, folder: String, key: String) {
         self.mark = mark
         self.folder = folder
-        self.isLocked = isLocked
+        self.key = key
+        isLocked = true
+    }
+
+    /// The same folder with a recovery code. Files that were locked before keep their place in the 7 years.
+    public func locked(with key: String) -> BackupPlan {
+        var plan = BackupPlan(mark: mark, folder: folder, key: key)
+        if isLocked { plan.days = days }
+        return plan
     }
 
     public mutating func made(on day: String, contents: String?) {

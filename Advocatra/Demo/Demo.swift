@@ -18,13 +18,14 @@ enum Demo {
         case settings, sources, backup, stops, study, education, course
         case myInfo = "my-info"
         case binder, contact, duties, concern, policies, policy, lookup, conflict
+        case recoveryCode = "recovery-code"
         case dutyLetter = "duty-letter"
         case binderPages = "binder-pages"
         case matterRoadmap = "matter-roadmap"
         case everyStop = "every-stop"
         case newMatter = "new-matter"
 
-        var isSheet: Bool { [.settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern, .conflict].contains(self) }
+        var isSheet: Bool { [.settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern, .conflict, .recoveryCode].contains(self) }
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
@@ -158,6 +159,7 @@ private struct DemoScreens: ViewModifier {
                         NavigationStack { ClientRoadmapView(model: model, clientId: "tomas", everyStop: true) }
                     case .course: CourseForm(model: model, course: model.records.education?.newestCourses.first)
                     case .myInfo: MyInfoView(model: model)
+                    case .recoveryCode: RecoveryCodeView(model: model, code: RecoveryCode(random: Data(count: 15)), isConfirming: true)
                     case .conflict: ConflictCheckView(model: model, clientId: DemoPractice.featuredClientId, isAboutSpouses: false) {}
                     case .concern:
                         ConcernForm(
@@ -243,7 +245,7 @@ private struct DemoDestination: View {
         case .guide: MatterView(model: model, matterId: "tomas-ia")
         case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
         case .home, .client, .matter, .settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .study, .education, .course,
-            .myInfo, .contact, .concern, .conflict:
+            .myInfo, .contact, .concern, .conflict, .recoveryCode:
             EmptyView()
         }
     }

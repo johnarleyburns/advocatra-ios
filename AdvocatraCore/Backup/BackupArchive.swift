@@ -103,16 +103,6 @@ public struct BackupReader {
     }
 }
 
-public enum BackupPassword {
-    public static let shortest = 8
-
-    /// Why these cannot be used, or nil when they can.
-    public static func problem(_ password: String, again: String) -> String? {
-        if password.count < shortest { return "Use at least \(shortest) characters." }
-        return password == again ? nil : "The two passwords are not the same."
-    }
-}
-
 public enum BackupReminder {
     private static let days = 7
     /// It shows on a locked phone, so it names nobody.

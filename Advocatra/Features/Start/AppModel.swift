@@ -86,6 +86,7 @@ final class AppModel {
         errorMessage = nil
         lastBackup = store.lastBackup()
         backupPlan = store.loadBackupPlan()
+        savedKey = store.savedKey()
         isBackedUp = backupPlan?.contents != nil && backupPlan?.contents == store.digest()
         stage = .open
         scheduleReminders()
@@ -313,22 +314,54 @@ final class AppModel {
     /// Nothing changed since the last backup in the folder.
     private var isBackedUp = false
 
-    /// Begins with the first backup, so that a folder that does not work is noticed now.
-    /// Without a password, anyone who has a backup can read it.
-    func backUpByItself(in folder: URL, password: String?) async {
-        backupProblem = nil
+    /// The code that locks the backups, once the person has shown to have saved it.
+    private(set) var savedKey: String?
+    /// A plan from before there were recovery codes. Without a password of its own it writes nothing until there is one.
+    var needsCode: Bool { backupPlan.map { $0.key == nil } ?? false }
+
+    /// The same code on every device of the person. A new one is kept at once, so that what was printed stays right.
+    func recoveryCode() async -> RecoveryCode? {
+        guard stage == .open, await DeviceLock.ask("Show your recovery code") else { return nil }
+        if let code = savedKey.flatMap(BackupKeys.load) { return code }
+        if let code = BackupKeys.all().first { return code }
+        let code = BackupKeys.make()
         do {
-            if let password {
-                try DeviceSecret.backupPassword.store(Data(password.utf8))
-            } else {
+            try BackupKeys.store(code)
+        } catch {
+            backupProblem = "This device could not keep the recovery code. Is there room, and a passcode?"
+            return nil
+        }
+        return code
+    }
+
+    /// The person has it on paper or somewhere else. Backups that were waiting for it go on.
+    func codeWasSaved(_ code: RecoveryCode) async -> Bool {
+        let name = BackupKeys.name(of: code)
+        do {
+            try store.setSavedKey(name)
+            savedKey = name
+            if let plan = backupPlan, plan.key != name {
+                let locked = plan.locked(with: name)
+                try store.saveBackupPlan(locked)
+                backupPlan = locked
                 DeviceSecret.backupPassword.forget()
             }
         } catch {
-            return backupProblem = "This device could not keep the password safely."
+            backupProblem = "That could not be saved on this device."
+            return false
         }
+        backupProblem = nil
+        await backUp(evenIfUnchanged: true)
+        return true
+    }
+
+    /// Begins with the first backup, so that a folder that does not work is noticed now.
+    func backUpByItself(in folder: URL) async {
+        backupProblem = nil
+        guard let savedKey else { return }
         do {
             let (mark, name) = try BackupFolder.remember(folder)
-            let plan = BackupPlan(mark: mark, folder: name, isLocked: password != nil)
+            let plan = BackupPlan(mark: mark, folder: name, key: savedKey)
             try store.saveBackupPlan(plan)
             backupPlan = plan
         } catch {
@@ -337,25 +370,37 @@ final class AppModel {
         await backUp(evenIfUnchanged: true)
     }
 
-    /// The files stay where they are.
+    /// The files stay where they are, and so does the code that opens them.
     func stopBackingUp() {
         try? store.saveBackupPlan(nil)
-        DeviceSecret.backupPassword.forget()
         backupPlan = nil
         backupProblem = nil
         isBackedUp = false
     }
 
-    private var backupPassword: String? {
-        DeviceSecret.backupPassword.load().map { String(decoding: $0, as: UTF8.self) }
+    /// What locks the next backup. Nil also says why.
+    private func backupSecret() -> String? {
+        if let plan = backupPlan, plan.key == nil {
+            if plan.isLocked, let old = DeviceSecret.backupPassword.load() { return String(decoding: old, as: UTF8.self) }
+        } else if let code = savedKey.flatMap(BackupKeys.load) {
+            return code.text
+        }
+        // While the device is locked nothing can be read. It is tried again when the app comes back.
+        if UIApplication.shared.isProtectedDataAvailable {
+            // Gone from the Keychain, or never saved: the page then asks for one again.
+            savedKey = nil
+            backupProblem = "Backups are waiting for your recovery code. Open Settings, then Backup."
+        }
+        return nil
     }
 
     /// When the app is opened and when it is left, if there is something new.
     func backUp(evenIfUnchanged: Bool = false) async {
         guard stage == .open, let plan = backupPlan, !isBackingUp, evenIfUnchanged || !isBackedUp else { return }
+        guard let password = backupSecret() else { return }
         isBackingUp = true
         defer { isBackingUp = false }
-        let (store, day, password) = (store, today, plan.isLocked ? backupPassword : nil)
+        let (store, day) = (store, today)
         do {
             let done = try await Task.detached(priority: .utility) {
                 try Backup.run(plan, from: store, password: password, today: day)
@@ -368,8 +413,6 @@ final class AppModel {
             isBackedUp = done.contents == store.digest()
             backupWasSaved()
             if stage == .open { scheduleReminders() }
-        } catch Backup.Problem.needsPassword {
-            backupProblem = "This device no longer has the password for your backups. Turn backups off and on again."
         } catch BackupArchive.Problem.tooLarge {
             backupProblem = "No backup was made: there are more than 4 GB of documents, which is more than one backup can hold."
         } catch is DocumentProblem {
@@ -379,19 +422,12 @@ final class AppModel {
         }
     }
 
-    /// One file to put anywhere, for the caller to move or discard. With backups on, it is locked the same way as those.
-    func makeBackup(password: String?) async -> URL? {
+    /// One file to put anywhere, for the caller to move or discard. It is locked the same way as the others.
+    func makeBackup() async -> URL? {
         guard stage == .open else { return nil }
-        var password = password
-        if let backupPlan {
-            password = backupPlan.isLocked ? backupPassword : nil
-            if backupPlan.isLocked, password == nil {
-                backupProblem = "This device no longer has the password for your backups. Turn backups off and on again."
-                return nil
-            }
-        }
-        let (store, day, secret) = (store, today, password)
         backupProblem = nil
+        guard let secret = backupSecret() else { return nil }
+        let (store, day) = (store, today)
         let file = await Task.detached { try? Backup.make(from: store, password: secret, today: day) }.value
         if file == nil {
             backupProblem = "The backup was not made, because a record or document could not be read."
@@ -408,30 +444,42 @@ final class AppModel {
         lastBackup = store.lastBackup()
     }
 
-    func restore(_ file: URL, password: String?) async -> Bool {
-        guard stage == .welcome || stage == .damaged else { return false }
+    enum RestoreResult { case done, needsCode, failed }
+
+    /// Tries the codes in iCloud Keychain first, so that most people never type one.
+    func restore(_ file: URL, typed: String) async -> RestoreResult {
+        guard stage == .welcome || stage == .damaged else { return .failed }
         errorMessage = nil
         isLoading = true
         defer { isLoading = false }
         // Somebody's files are here already, even if they do not open.
-        if stage == .damaged { guard await DeviceLock.ask("Restore your client files") else { return false } }
+        if stage == .damaged { guard await DeviceLock.ask("Restore your client files") else { return .failed } }
         let store = store
+        let code = RecoveryCode(typed: typed)
+        // A password of one's own, from before there were codes, is tried as it was typed.
+        let passwords = (code.map { [$0.text] } ?? []) + BackupKeys.all().map(\.text) + (typed.isEmpty ? [] : [typed])
         do {
             let restored = try await Task.detached {
-                try Backup.restore(file, password: password, into: store)
+                try Backup.restore(file, passwords: passwords, into: store)
                 return try store.load()
             }.value
-            guard let restored else { return false }
+            guard let restored else { return .failed }
+            if let code {
+                // It is in the person's hands already, so nothing has to be printed again.
+                try? BackupKeys.store(code)
+                try? store.setSavedKey(BackupKeys.name(of: code))
+            }
             show(restored)
-            return true
-        } catch Backup.Problem.wrongPassword, Backup.Problem.needsPassword {
-            errorMessage = "That is not the password of this backup."
+            return .done
+        } catch Backup.Problem.wrongKey {
+            if !typed.isEmpty { errorMessage = "That does not open this backup. Look for a mistyped character, or an older code." }
+            return .needsCode
         } catch BackupArchive.Problem.notABackup {
             errorMessage = "This is not an Advocatra backup."
         } catch {
             errorMessage = "This backup is damaged or incomplete. Nothing was restored."
         }
-        return false
+        return .failed
     }
 
     var today: String {

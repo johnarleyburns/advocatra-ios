@@ -29,6 +29,7 @@ public struct PracticeStore: Sendable {
     private var recordsURL: URL { directory.appendingPathComponent("records.json") }
     private var documentsURL: URL { directory.appendingPathComponent("documents", isDirectory: true) }
     private var lastBackupURL: URL { directory.appendingPathComponent("last-backup.txt") }
+    private var savedKeyURL: URL { directory.appendingPathComponent("recovery-code.txt") }
     private var backupPlanURL: URL { directory.appendingPathComponent("backup-plan.json") }
 
     private func write(_ data: Data, to url: URL) throws {
@@ -109,6 +110,13 @@ public struct PracticeStore: Sendable {
     }
 
     public func setLastBackup(_ day: String) throws { try write(Data(day.utf8), to: lastBackupURL) }
+
+    /// The name of the recovery code that the person has shown to have saved. Never the code.
+    public func savedKey() -> String? {
+        (try? readIfExists(savedKeyURL)).flatMap { $0 }.map { String(decoding: $0, as: UTF8.self) }
+    }
+
+    public func setSavedKey(_ name: String) throws { try write(Data(name.utf8), to: savedKeyURL) }
 
     public func loadBackupPlan() -> BackupPlan? {
         (try? readIfExists(backupPlanURL)).flatMap { $0 }.flatMap { try? JSONDecoder().decode(BackupPlan.self, from: $0) }

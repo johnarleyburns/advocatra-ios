@@ -115,11 +115,6 @@ import Testing
         #expect(Zip.crc32(Data("123456789".utf8)) == 0xCBF4_3926)
     }
 
-    @Test func aPasswordIsLongEnoughAndTypedTwice() {
-        #expect(BackupPassword.problem("short", again: "short") != nil)
-        #expect(BackupPassword.problem("long enough", again: "long enuogh") != nil)
-        #expect(BackupPassword.problem("long enough", again: "long enough") == nil)
-    }
 }
 
 @Suite struct BackupReminderTests {

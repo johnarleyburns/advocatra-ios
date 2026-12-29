@@ -35,7 +35,8 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
     private let day = "2027-01-05"
 
     private func make(_ store: PracticeStore, _ password: String?) throws -> URL {
-        try Backup.make(from: store, password: password, today: day, work: 4)
+        guard let password else { return try Backup.makeOpen(from: store, today: day) }
+        return try Backup.make(from: store, password: password, today: day, work: 4)
     }
 
     private func file(_ data: Data) throws -> URL {
@@ -52,7 +53,7 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         #expect(Backup.isLocked(file) == isLocked)
 
         let new = PracticeStore(directory: directory())
-        try Backup.restore(file, password: isLocked ? password : nil, into: new)
+        try Backup.restore(file, passwords: isLocked ? [password] : [], into: new)
         #expect(try new.load() == records)
         #expect(try new.loadDocument(records.documents[0].fileRef) == scan)
         #expect(try new.loadDocument(#require(records.education?.courses[0].certificate)) == certificate)
@@ -73,8 +74,8 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         _ = try filled(store)
         let file = try make(store, password)
         let new = PracticeStore(directory: directory())
-        #expect(throws: Backup.Problem.wrongPassword) { try Backup.restore(file, password: "something else", into: new) }
-        #expect(throws: Backup.Problem.needsPassword) { try Backup.restore(file, password: nil, into: new) }
+        #expect(throws: Backup.Problem.wrongKey) { try Backup.restore(file, passwords: ["something else"], into: new) }
+        #expect(throws: Backup.Problem.wrongKey) { try Backup.restore(file, passwords: [], into: new) }
         #expect(try new.load() == nil)
     }
 
@@ -82,7 +83,7 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         let store = PracticeStore(directory: directory())
         _ = try filled(store)
         let file = try make(store, nil)
-        #expect(throws: Backup.Problem.alreadyInUse) { try Backup.restore(file, password: nil, into: store) }
+        #expect(throws: Backup.Problem.alreadyInUse) { try Backup.restore(file, passwords: [], into: store) }
     }
 
     @Test func damagedRecordsMakeRoomForABackupAndAreKept() throws {
@@ -97,12 +98,12 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         try damaged.write(to: folder.appendingPathComponent("records.json"))
         #expect(try store.isDamaged())
         // A file that is no backup changes nothing.
-        #expect(throws: (any Error).self) { try Backup.restore(file(Data("no".utf8)), password: nil, into: store) }
+        #expect(throws: (any Error).self) { try Backup.restore(file(Data("no".utf8)), passwords: [], into: store) }
         #expect(try store.isDamaged())
-        try Backup.restore(whole, password: nil, into: store)
+        try Backup.restore(whole, passwords: [], into: store)
         #expect(try store.load() == records)
         #expect(try Data(contentsOf: folder.appendingPathComponent("records-damaged-1.json")) == damaged)
-        #expect(throws: Backup.Problem.alreadyInUse) { try Backup.restore(whole, password: nil, into: store) }
+        #expect(throws: Backup.Problem.alreadyInUse) { try Backup.restore(whole, passwords: [], into: store) }
     }
 
     @Test func aBackupIsNotMadeWhenADocumentIsGone() throws {
@@ -119,7 +120,7 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         archive.documents[paper] = nil
         let packed = try file(archive.encoded(on: day))
         let new = PracticeStore(directory: directory())
-        #expect(throws: Backup.Problem.incomplete) { try Backup.restore(packed, password: nil, into: new) }
+        #expect(throws: Backup.Problem.incomplete) { try Backup.restore(packed, passwords: [], into: new) }
         store.deleteDocument(paper)
         #expect(throws: DocumentProblem.self) { try make(store, nil) }
     }
@@ -131,7 +132,7 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         archive.documents = [:]
         let packed = try file(archive.encoded(on: day))
         let new = PracticeStore(directory: directory())
-        #expect(throws: Backup.Problem.incomplete) { try Backup.restore(packed, password: nil, into: new) }
+        #expect(throws: Backup.Problem.incomplete) { try Backup.restore(packed, passwords: [], into: new) }
         #expect(try new.load() == nil)
     }
 
@@ -151,7 +152,7 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         let made = try make(store, isLocked ? password : nil)
         #expect(made.lastPathComponent == "Advocatra 2027-01-05.zip" + (isLocked ? ".age" : ""))
         let new = PracticeStore(directory: directory())
-        try Backup.restore(Backup.copy(of: made), password: password, into: new)
+        try Backup.restore(Backup.copy(of: made), passwords: ["another", password], into: new)
         #expect(try new.load() == records)
         for document in records.documents { #expect(try new.loadDocument(document.fileRef) == store.loadDocument(document.fileRef)) }
         Backup.discard(made)
@@ -164,41 +165,48 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
 
     // MARK: By itself
 
-    @Test(arguments: [true, false])
-    func aFolderGetsOneFileADayAndLosesOldOnes(isLocked: Bool) throws {
+    @Test func aFolderGetsOneFileADayAndLosesOldOnes() throws {
         let store = PracticeStore(directory: directory())
         let records = try filled(store)
         let folder = directory()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         // A file that is not ours stays, whatever its age.
-        let end = isLocked ? "zip.age" : "zip"
-        try Data().write(to: folder.appendingPathComponent("Advocatra 2010-01-01.\(end)"))
+        try Data().write(to: folder.appendingPathComponent("Advocatra 2010-01-01.zip.age"))
         let place = try BackupFolder.remember(folder)
-        var plan = BackupPlan(mark: place.mark, folder: place.name, isLocked: isLocked)
+        let code = BackupKeys.make()
+        var plan = BackupPlan(mark: place.mark, folder: place.name, key: BackupKeys.name(of: code))
         for day in ["2027-01-05", "2027-01-05"] + (1...20).map({ String(format: "2034-03-%02d", $0) }) {
-            plan = try Backup.run(plan, from: store, password: password, today: day, work: 1)
+            plan = try Backup.run(plan, from: store, password: code.text, today: day, work: 1)
         }
         #expect(plan.contents == store.digest())
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
-        #expect(names.count == 14 + 1 && names.first == "Advocatra 2010-01-01.\(end)")
+        #expect(names.count == 14 + 1 && names.first == "Advocatra 2010-01-01.zip.age")
 
-        let file = folder.appendingPathComponent("Advocatra 2034-03-20.\(end)")
-        #expect(Backup.isLocked(file) == isLocked)
+        let file = folder.appendingPathComponent("Advocatra 2034-03-20.zip.age")
+        #expect(Backup.isLocked(file))
         let new = PracticeStore(directory: directory())
-        try Backup.restore(file, password: password, into: new)
+        try Backup.restore(file, passwords: [BackupKeys.make().text, code.text], into: new)
         #expect(try new.load() == records)
     }
 
-    /// It must never fall back to a file that anyone can read.
-    @Test func aLockedPlanWithoutItsPasswordWritesNothing() throws {
+    /// Nothing is written that anyone can read.
+    @Test func aPlanWithoutALockWritesNothing() throws {
         let store = PracticeStore(directory: directory())
         _ = try filled(store)
         let folder = directory()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let place = try BackupFolder.remember(folder)
-        let plan = BackupPlan(mark: place.mark, folder: place.name, isLocked: true)
-        #expect(throws: Backup.Problem.needsPassword) { try Backup.run(plan, from: store, password: nil, today: day) }
+        let mark = try BackupFolder.remember(folder).mark.base64EncodedString()
+        let old = Data(#"{"mark":"\#(mark)","folder":"Backups","isLocked":false,"days":[]}"#.utf8)
+        let plan = try JSONDecoder().decode(BackupPlan.self, from: old)
+        #expect(throws: Backup.Problem.needsCode) { try Backup.run(plan, from: store, password: "x", today: day) }
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
+    }
+
+    @Test func aCodeHasANameThatDoesNotGiveItAway() {
+        let code = BackupKeys.make()
+        #expect(BackupKeys.name(of: code) == BackupKeys.name(of: code) && BackupKeys.name(of: code).count == 8)
+        #expect(BackupKeys.make() != code && BackupKeys.name(of: BackupKeys.make()) != BackupKeys.name(of: code))
+        #expect(RecoveryCode(typed: code.text) == code)
     }
 }
 
@@ -242,11 +250,18 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
 
     @Test func thePlanIsKeptUntilItIsTurnedOff() throws {
         let store = PracticeStore(directory: directory())
-        let plan = BackupPlan(mark: Data([1]), folder: "Backups", isLocked: false)
+        let plan = BackupPlan(mark: Data([1]), folder: "Backups", key: "k")
         try store.saveBackupPlan(plan)
         #expect(store.loadBackupPlan() == plan)
         try store.saveBackupPlan(nil)
         #expect(store.loadBackupPlan() == nil)
+    }
+
+    @Test func theSavedCodeIsRemembered() throws {
+        let store = PracticeStore(directory: directory())
+        #expect(store.savedKey() == nil)
+        try store.setSavedKey("0A1B2C3D")
+        #expect(store.savedKey() == "0A1B2C3D")
     }
 }
 
