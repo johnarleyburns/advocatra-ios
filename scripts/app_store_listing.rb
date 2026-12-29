@@ -10,6 +10,7 @@
 #   ruby scripts/app_store_listing.rb screenshots --screenshots DIR --confirm UPDATE   # the pictures, no text
 #
 #   ruby scripts/app_store_listing.rb text --confirm UPDATE                           # the text, no pictures
+#   ruby scripts/app_store_listing.rb details --confirm UPDATE                        # category, rating, countries, review notes, build
 #
 # `apply` writes the text and replaces the screenshots of the version that is
 # being prepared. It never submits anything for review.
@@ -25,6 +26,7 @@ require "uri"
 API = "https://api.appstoreconnect.apple.com/v1"
 BUNDLE_ID = "guru.parso.advocatra"
 LOCALE = "en-US"
+DETAILS = File.expand_path("../marketing/app-details.json", __dir__)
 METADATA = File.expand_path("../marketing/en-US.json", __dir__)
 
 # In the order in which the store shows them. Ten is the most it takes.
@@ -84,8 +86,15 @@ class Api
     write(Net::HTTP::Post, path, { type: type, attributes: attributes, relationships: relationships })
   end
 
-  def patch(path, type, id, attributes)
-    write(Net::HTTP::Patch, path, { type: type, id: id, attributes: attributes })
+  def patch(path, type, id, attributes, relationships = {})
+    write(Net::HTTP::Patch, path, { type: type, id: id, attributes: attributes, relationships: relationships })
+  end
+
+  # A whole body, for the few calls that need more than one resource.
+  def send_body(verb, url, body)
+    request = verb.new(URI(url))
+    request.body = JSON.generate(body)
+    send_request(request)
   end
 
   def delete(path) = send_request(Net::HTTP::Delete.new(URI("#{API}#{path}")))
@@ -176,6 +185,85 @@ def missing(api)
     puts "upload #{build['attributes'].slice('version', 'processingState', 'usesNonExemptEncryption', 'minOsVersion', 'expired')}"
   end
   puts "Not visible from here: App Privacy answers, EU trader status, agreements"
+end
+
+# The answers of the owner in marketing/app-details.json, and the newest build. Each part says how it went, so that one
+# refusal does not hide the others. The price and the phone number are his to enter.
+def details(api, wanted)
+  id = app_id(api)
+  failed = []
+  step = lambda do |name, &work|
+    puts "#{name}: #{work.call}"
+  rescue SystemExit => e
+    failed << name
+    puts "#{name}: REFUSED #{e.message[0, 600]}"
+  end
+  info = list(api, "/apps/#{id}/appInfos").find { |item| EDITABLE.include?(item.dig("attributes", "appStoreState") || item.dig("attributes", "state")) }
+  version = editable_version(api, id)
+
+  step.call("content rights") do
+    api.patch("/apps/#{id}", "apps", id, { contentRightsDeclaration: wanted["contentRights"] }).dig("attributes", "contentRightsDeclaration")
+  end
+  step.call("categories") do
+    links = wanted["categories"].to_h { |name, category| [name, { data: { type: "appCategories", id: category } }] }
+    api.patch("/appInfos/#{info['id']}", "appInfos", info["id"], {}, links)
+    wanted["categories"].values.join(", ")
+  end
+  step.call("age rating") do
+    rating = api.get("/appInfos/#{info['id']}/ageRatingDeclaration")["data"]
+    answers = wanted["ageRating"]["none"].to_h { |name| [name, "NONE"] }.merge(wanted["ageRating"]["no"].to_h { |name| [name, false] })
+    api.patch("/ageRatingDeclarations/#{rating['id']}", "ageRatingDeclarations", rating["id"], answers)
+    api.get("/appInfos/#{info['id']}")["data"]["attributes"].slice("appStoreAgeRating")
+  end
+  step.call("copyright") do
+    api.patch("/appStoreVersions/#{version['id']}", "appStoreVersions", version["id"], { copyright: wanted["copyright"] }).dig("attributes", "copyright")
+  end
+  step.call("review") do
+    found = begin
+      api.get("/appStoreVersions/#{version['id']}/appStoreReviewDetail")["data"]
+    rescue SystemExit
+      nil
+    end
+    if found
+      api.patch("/appStoreReviewDetails/#{found['id']}", "appStoreReviewDetails", found["id"], wanted["review"])
+    else
+      api.post("/appStoreReviewDetails", "appStoreReviewDetails", wanted["review"],
+               { appStoreVersion: { data: { type: "appStoreVersions", id: version["id"] } } })
+    end
+    "contact and notes set"
+  end
+  step.call("countries") { countries(api, id, wanted["territories"]) }
+  step.call("build") do
+    newest = api.get("/builds", "filter[app]" => id, "filter[processingState]" => "VALID", "sort" => "-uploadedDate", "limit" => 1)["data"].first
+    api.send_body(Net::HTTP::Patch, "#{API}/appStoreVersions/#{version['id']}/relationships/build", { data: { type: "builds", id: newest["id"] } })
+    newest.dig("attributes", "version")
+  end
+  missing(api)
+  abort "Refused: #{failed.join(', ')}" unless failed.empty?
+end
+
+def countries(api, id, wanted)
+  existing = begin
+    api.get("/apps/#{id}/appAvailabilityV2")["data"]
+  rescue SystemExit
+    nil
+  end
+  return "set already, change it by hand" if existing
+
+  all = api.get("/territories", "limit" => 200)["data"].map { |item| item["id"] }
+  abort "Unknown: #{(wanted - all).join(', ')}" unless (wanted - all).empty?
+  name = ->(code) { "${#{code.downcase}}" }
+  api.send_body(Net::HTTP::Post, API.sub("/v1", "/v2") + "/appAvailabilities", {
+    data: { type: "appAvailabilities", attributes: { availableInNewTerritories: false }, relationships: {
+      app: { data: { type: "apps", id: id } },
+      territoryAvailabilities: { data: all.map { |code| { type: "territoryAvailabilities", id: name.call(code) } } }
+    } },
+    included: all.map do |code|
+      { type: "territoryAvailabilities", id: name.call(code), attributes: { available: wanted.include?(code) },
+        relationships: { territory: { data: { type: "territories", id: code } } } }
+    end
+  })
+  "#{wanted.join(', ')} only"
 end
 
 def localization(api, parent_path, child, type, parent_type, parent_id, attributes)
@@ -291,10 +379,13 @@ when "text"
   abort "Type UPDATE in --confirm to change the listing" unless options[:confirm] == "UPDATE"
   check(metadata)
   update_text(Api.new, metadata)
+when "details"
+  abort "Type UPDATE in --confirm to change the listing" unless options[:confirm] == "UPDATE"
+  details(Api.new, JSON.parse(File.read(DETAILS)))
 when "apply", "screenshots"
   abort "Type UPDATE in --confirm to change the listing" unless options[:confirm] == "UPDATE"
   abort "--screenshots is required" unless options[:screenshots]
   check(metadata)
   apply(Api.new, command == "apply" ? metadata : nil, options[:screenshots])
-else abort "Use check, inspect, text, apply or screenshots"
+else abort "Use check, inspect, text, details, apply or screenshots"
 end

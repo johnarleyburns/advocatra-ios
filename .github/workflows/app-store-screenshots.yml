@@ -17,7 +17,7 @@ on:
         description: What to do
         type: choice
         default: screenshots
-        options: [screenshots, inspect, text, apply, apply-screenshots]
+        options: [screenshots, inspect, text, details, apply, apply-screenshots]
       modes:
         description: Which to capture, as a JSON list (screenshots only). Empty is all.
         required: false
@@ -88,6 +88,11 @@ jobs:
         env:
           CONFIRM: ${{ inputs.confirm }}
         run: ruby scripts/app_store_listing.rb text --confirm "$CONFIRM"
+      - name: Details
+        if: inputs.action == 'details'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: ruby scripts/app_store_listing.rb details --confirm "$CONFIRM"
       - name: Get the screenshots
         if: startsWith(inputs.action, 'apply')
         env:
