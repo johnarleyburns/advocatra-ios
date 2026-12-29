@@ -88,7 +88,7 @@ struct ClientView: View {
             Section("Before you start") {
                 ForEach(steps) { step in
                     let label = Label(step.kind.rawValue, systemImage: step.isDone ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(step.isDone ? .secondary : .primary)
+                        .foregroundStyle(step.isDone ? Color.quiet : .primary)
                         .accessibilityValue(step.isDone ? "Done" : "To do")
                     if step.isDone || step.kind == .identification {
                         label
@@ -120,7 +120,7 @@ struct ClientView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(agreement.description)
-                        Text(Self.terms(agreement)).font(.footnote).foregroundStyle(.secondary)
+                        Text(Self.terms(agreement)).font(.footnote).foregroundStyle(Color.quiet)
                     }
                 }
             }

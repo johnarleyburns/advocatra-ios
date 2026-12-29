@@ -8,7 +8,7 @@ and the criteria of the Accessibility Nutrition Labels in App Store Connect.
 
 | Subject | Rule | Where |
 | --- | --- | --- |
-| Color | Labels, grounds and separators are the system's. Ours are in `Palette`: 4.5:1 for small text in light and dark, 7:1 with Increase Contrast. | `PaletteTests` |
+| Color | Labels, grounds and separators are the system's. Ours, the quiet gray included, are in `Palette`: 4.5:1 for small text in light and dark, 7:1 with Increase Contrast. | `PaletteTests` |
 | Accent | The light of actinium: deep blue on white, pale blue in the dark. Only for what can be tapped. | `AccentColor` |
 | Text | System styles, which grow with the setting. Nothing under 11 points. | |
 | Large text | Columns become one list, and the overview of the roadmap becomes a list. | `ListColumns`, `RoadmapOverview` |
@@ -41,4 +41,4 @@ A label in App Store Connect says that all of the common tasks work that way, so
 - **Signing on the screen** needs a finger. A paper can be printed, signed and scanned instead.
 - **IRS forms** are the official files. How well a screen reader reads the finished page depends on them. The entries beside the
   page are ordinary fields with names.
-- **Secondary text** is the system's gray, which is under 4.5:1 until Increase Contrast is on.
+- **Values and notes that the system draws** in its lists keep its gray, which is under 4.5:1 until Increase Contrast is on. Our own words use `Palette.quiet`.

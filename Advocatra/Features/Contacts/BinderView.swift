@@ -77,7 +77,7 @@ struct BinderView: View {
                                     [document.type.title, document.taxYear.map(String.init), document.isKeptPrivate ? "Private" : nil]
                                         .compactMap(\.self).joined(separator: " · ")
                                 )
-                                .font(.footnote).foregroundStyle(document.isKeptPrivate ? Color.problem : .secondary)
+                                .font(.footnote).foregroundStyle(document.isKeptPrivate ? Color.problem : Color.quiet)
                             }
                         }
                     }

@@ -40,6 +40,7 @@ extension Color {
     public static let attention = Palette.attention.shades.color
     public static let problem = Palette.problem.shades.color
     public static let onFill = Palette.onFill.color
+    public static let quiet = Palette.quiet.color
 }
 
 extension RoadmapLine {

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 
 struct SettingsView: View {
@@ -61,7 +62,7 @@ private struct MakerSection: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(Maker.name).font(.headline)
                 Text(Maker.credential).font(.subheadline)
-                Text(Maker.firm).font(.subheadline).foregroundStyle(.secondary)
+                Text(Maker.firm).font(.subheadline).foregroundStyle(Color.quiet)
             }
             .accessibilityElement(children: .combine)
             Text(Maker.services)

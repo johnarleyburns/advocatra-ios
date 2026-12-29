@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 
 /// One agreement: its hours, what is still to bill, and its invoices.
@@ -42,10 +43,10 @@ struct AgreementView: View {
                                         DayText.text(entry.date) + (entry.invoiceId == nil ? "" : " · Billed")
                                             + (entry.billable ? "" : " · Not billable")
                                     )
-                                    .font(.footnote).foregroundStyle(.secondary)
+                                    .font(.footnote).foregroundStyle(Color.quiet)
                                 }
                                 Spacer()
-                                Text("\(entry.durationHours.formatted()) h").foregroundStyle(.secondary).monospacedDigit()
+                                Text("\(entry.durationHours.formatted()) h").foregroundStyle(Color.quiet).monospacedDigit()
                             }
                         }
                         .foregroundStyle(.primary)

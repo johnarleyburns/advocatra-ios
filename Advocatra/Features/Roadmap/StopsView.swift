@@ -83,7 +83,7 @@ struct StopLabel: View {
                 if !stop.letters.isEmpty {
                     Text(stop.letters.joined(separator: ", ")).font(.footnote).foregroundStyle(Color.primary)
                 }
-                Text(stop.about).font(.footnote).foregroundStyle(Color.secondary)
+                Text(stop.about).font(.footnote).foregroundStyle(Color.quiet)
             }
             Spacer(minLength: 0)
             if isHere { Image(systemName: "checkmark").foregroundStyle(Color.accentColor).accessibilityLabel("Here now") }

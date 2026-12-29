@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 
 /// The documents of a client, or of one matter, and the ways to add one.
@@ -21,7 +22,7 @@ struct DocumentsSection: View {
                             [document.type.title, document.taxYear.map(String.init), document.isKeptPrivate ? "Private" : nil].compactMap(\.self)
                                 .joined(separator: " · ")
                         )
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.quiet)
                     }
                 }
             }

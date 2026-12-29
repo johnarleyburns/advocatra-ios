@@ -47,6 +47,19 @@ import Testing
         for ground in dark { #expect(problem.dark.contrast(with: shades.dark.mixed(into: ground, Palette.tint)) >= 4.5) }
     }
 
+    /// The system's gray for less important words is 3.4:1 on a grouped page, so those words have a gray of ours.
+    @Test func quietWordsReadOnEveryGround() {
+        let quiet = Palette.quiet
+        #expect(worst(quiet.light, on: light) >= 4.5)
+        #expect(worst(quiet.dark, on: dark) >= 4.5)
+        #expect(worst(quiet.lightHighContrast, on: light) >= 7)
+        #expect(worst(quiet.darkHighContrast, on: dark) >= 7)
+        for line in RoadmapLine.allCases.map(\.palette.shades) {
+            for ground in light { #expect(quiet.light.contrast(with: line.light.mixed(into: ground, Palette.tint)) >= 4.5) }
+            for ground in dark { #expect(quiet.dark.contrast(with: line.dark.mixed(into: ground, Palette.tint)) >= 4.5) }
+        }
+    }
+
     /// What can be tapped has a color that means nothing else.
     @Test func theAccentIsNoLine() {
         #expect(!RoadmapLine.allCases.map(\.palette).contains(.accent))

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -46,7 +47,7 @@ struct LedgerExportView: View {
             Section {
                 Button("Save \(count) \(count == 1 ? "Payment" : "Payments") as CSV") { exporting = true }
                     .disabled(count == 0)
-                if let result { Text(result).foregroundStyle(.secondary) }
+                if let result { Text(result).foregroundStyle(Color.quiet) }
             } footer: {
                 Text("The file is not encrypted.")
             }

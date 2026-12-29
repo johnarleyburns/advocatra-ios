@@ -20,7 +20,7 @@ struct InvoiceRows: View {
                         VStack(alignment: .trailing) {
                             Text(Cents.text(invoiceSubtotalCents(invoice)))
                             Text(state.rawValue).font(.footnote)
-                                .foregroundStyle(state == .overdue ? Color.problem : .secondary)
+                                .foregroundStyle(state == .overdue ? Color.problem : Color.quiet)
                         }
                     } label: {
                         Text(showsClient ? model.records.taxpayer(invoice.taxpayerId)?.name ?? "" : "Invoice \(String(invoice.invoiceNumber))")

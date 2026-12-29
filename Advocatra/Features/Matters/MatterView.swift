@@ -110,13 +110,17 @@ struct MatterView: View {
         Section("Deadlines and tasks") {
             ForEach(model.records.openTasks(matterId: matterId)) { task in
                 HStack {
-                    Button("Done", systemImage: "circle") {
+                    Button {
                         var done = task
                         done.status = .done
                         model.save { $0.save(done) }
+                    } label: {
+                        // 44 points is the least that Apple asks for. The circle stays where it was.
+                        Image(systemName: "circle").frame(width: 44, height: 44, alignment: .leading).contentShape(.rect)
                     }
-                    .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
+                    .padding(.trailing, -16)
+                    .accessibilityLabel("Done: \(task.title)")
                     Button {
                         taskSheet = .edit(task)
                     } label: {

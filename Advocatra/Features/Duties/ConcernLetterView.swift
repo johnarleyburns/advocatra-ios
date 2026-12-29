@@ -92,7 +92,7 @@ struct ConflictCheckView: View {
                             Text(match.client.name)
                             Text(match.reasons.joined(separator: ", ")).font(.footnote).foregroundStyle(Color.attention)
                             if let matter = model.records.matters(taxpayerId: match.id).first {
-                                Text(matter.heading).font(.footnote).foregroundStyle(.secondary)
+                                Text(matter.heading).font(.footnote).foregroundStyle(Color.quiet)
                             }
                         }
                     }

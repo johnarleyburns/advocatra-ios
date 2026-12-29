@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 
 /// The ? on a screen: what to do next here, and how things are done. The words are in `Help`.
@@ -29,7 +30,7 @@ private struct HelpView: View {
                     ForEach(entries) { entry in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(entry.question).font(.headline)
-                            SourceText(entry.answer).foregroundStyle(.secondary)
+                            SourceText(entry.answer).foregroundStyle(Color.quiet)
                         }
                         .padding(.vertical, 4)
                         .accessibilityElement(children: .combine)

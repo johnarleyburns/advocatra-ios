@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
 import AdvocatraForms
+import AdvocatraViews
 import SwiftUI
 
 /// Any official form: its entries as a list, and the page they go on.
@@ -154,11 +155,11 @@ struct FormEditorView: View {
             }
             Section {
                 HStack {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                    Image(systemName: "magnifyingglass").foregroundStyle(Color.quiet).accessibilityHidden(true)
                     TextField("Find an entry", text: $search).autocorrectionDisabled()
                     if !search.isEmpty {
                         Button("Clear", systemImage: "xmark.circle.fill") { search = "" }
-                            .labelStyle(.iconOnly).buttonStyle(.borderless).foregroundStyle(.secondary)
+                            .labelStyle(.iconOnly).buttonStyle(.borderless).foregroundStyle(Color.quiet)
                     }
                 }
             }
@@ -210,7 +211,7 @@ struct FormEditorView: View {
             }
         case .text:
             VStack(alignment: .leading, spacing: 4) {
-                Text(field.label).font(.footnote).foregroundStyle(.secondary)
+                Text(field.label).font(.footnote).foregroundStyle(Color.quiet)
                 TextField("Empty", text: binding(field, map), axis: field.lines == true ? .vertical : .horizontal)
                     .focused($focus, equals: field.id)
                     .autocorrectionDisabled()
