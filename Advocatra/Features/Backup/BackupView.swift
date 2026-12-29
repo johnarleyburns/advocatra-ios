@@ -7,7 +7,8 @@ import UniformTypeIdentifiers
 /// Where backups go, and whether they are locked. The same as in Saldima.
 struct BackupView: View {
     let model: AppModel
-    @State private var usesPassword = true
+    /// Off unless the person asks for one: a lost password loses every backup (owner, 2026-12-28).
+    @State private var usesPassword = false
     @State private var password = ""
     @State private var again = ""
     @State private var isChoosing = false
@@ -57,8 +58,9 @@ struct BackupView: View {
         } footer: {
             Text(
                 usesPassword
-                    ? "Nobody can open a locked backup without the password, and nobody can recover it. Write it down."
-                    : "Anyone who gets the file can read every client's records, Social Security numbers and documents.")
+                    ? "Nobody can open a locked backup without the password, and nobody can recover it. If you lose it, your backups are lost."
+                    : "There is no password to lose. But anyone who gets the file can read every client's records, Social Security numbers "
+                        + "and documents, so choose a place that only you can open.")
         }
         Section {
             Button("Choose a Folder") { isChoosing = true }

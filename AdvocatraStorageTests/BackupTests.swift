@@ -79,6 +79,26 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         #expect(throws: Backup.Problem.alreadyInUse) { try Backup.restore(file, password: nil, into: store) }
     }
 
+    @Test func damagedRecordsMakeRoomForABackupAndAreKept() throws {
+        let old = PracticeStore(directory: directory())
+        let records = try filled(old)
+        let file = try make(old, nil)
+
+        let folder = directory()
+        let store = PracticeStore(directory: folder)
+        #expect(try !store.isDamaged())
+        let damaged = Data("{\"taxpayers\":".utf8)
+        try damaged.write(to: folder.appendingPathComponent("records.json"))
+        #expect(try store.isDamaged())
+        // A file that is no backup changes nothing.
+        #expect(throws: (any Error).self) { try Backup.restore(Data("no".utf8), password: nil, into: store) }
+        #expect(try store.isDamaged())
+        try Backup.restore(file, password: nil, into: store)
+        #expect(try store.load() == records)
+        #expect(try Data(contentsOf: folder.appendingPathComponent("records-damaged-1.json")) == damaged)
+        #expect(throws: Backup.Problem.alreadyInUse) { try Backup.restore(file, password: nil, into: store) }
+    }
+
     @Test func aBackupIsNotMadeWhenADocumentIsGone() throws {
         let store = PracticeStore(directory: directory())
         let records = try filled(store)

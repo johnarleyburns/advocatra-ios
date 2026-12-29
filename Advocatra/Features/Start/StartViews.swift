@@ -37,6 +37,26 @@ struct LockedView: View {
     }
 }
 
+/// The records are there, but cannot be read. Nothing is thrown away, and a backup brings them back.
+struct DamagedView: View {
+    let model: AppModel
+    @State private var restoring = false
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("Your Records Cannot Be Opened", systemImage: "exclamationmark.triangle")
+        } description: {
+            Text(
+                "The file is damaged, or a newer version of Advocatra wrote it. Update the app first if you can. Otherwise restore your last "
+                    + "backup: the damaged file is kept.")
+        } actions: {
+            Button("Try Again") { Task { await model.open() } }.buttonStyle(.borderedProminent)
+            Button("Restore from a Backup") { restoring = true }
+        }
+        .sheet(isPresented: $restoring) { RestoreView(model: model) }
+    }
+}
+
 /// iOS encrypts files with the help of the passcode, so without one they are not protected.
 struct NoPasscodeView: View {
     let model: AppModel

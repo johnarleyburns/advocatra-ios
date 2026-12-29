@@ -46,6 +46,21 @@ public struct PracticeStore: Sendable {
         try JSONDecoder().decode(PracticeRecords.self, from: data)
     }
 
+    /// The file is there and can be read, but what is in it makes no sense. A device that is locked is something else, and throws.
+    public func isDamaged() throws -> Bool {
+        guard let data = try loadData() else { return false }
+        return (try? Self.decode(data)) == nil
+    }
+
+    /// Puts damaged records out of the way, without losing them. Records that open are never moved.
+    func setDamagedAside() throws {
+        guard try isDamaged() else { return }
+        var number = 1
+        func place() -> URL { directory.appendingPathComponent("records-damaged-\(number).json") }
+        while FileManager.default.fileExists(atPath: place().path) { number += 1 }
+        try FileManager.default.moveItem(at: recordsURL, to: place())
+    }
+
     public func save(_ records: PracticeRecords) throws {
         let encoder = JSONEncoder()
         // The same records always make the same file.
