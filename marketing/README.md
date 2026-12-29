@@ -34,10 +34,11 @@ To see one screen in Xcode, add the launch argument `-AdvocatraDemo roadmap` to 
 ## Publishing the listing
 
 This changes App Store Connect, so only the owner starts it. It needs a version there that can be edited.
-It replaces the text and the screenshots, and never submits for review.
+`apply` replaces the text and the screenshots. Nothing here ever submits for review.
 
 ```sh
 gh workflow run app-store -f action=inspect
+gh workflow run app-store -f action=text -f confirm=UPDATE   # no screenshots
 gh workflow run app-store -f action=apply -f run_id=RUN -f confirm=UPDATE
 gh workflow run app-store -f action=apply-screenshots -f run_id=RUN -f confirm=UPDATE   # no text
 ```
