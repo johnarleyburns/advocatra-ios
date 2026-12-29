@@ -25,7 +25,8 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
   `SourceLinks.swift` opens it in Safari's own view over the app, only on a tap. A citation it does not know gets no link. An address
   goes in after it was opened once. Nothing about a client goes into an address, but a docket number does when the owner taps it.
 - **iOS encrypts the files, not us** (owner, 2026-12-27). Every file is written with complete protection and there is
-  no encryption layer of our own. Only a backup can have a password, in the public `age` format, and he may turn it off.
+  no encryption layer of our own. A backup has no password unless the person asks for one
+  (owner, 2026-12-28: nobody should lose access over a password). It is then locked in the public `age` format.
 - Whatever goes in can come out: a feature that keeps a new kind of file adds it to the backup in the
   same PR, with a round-trip test.
 - Never state a legal deadline or IRS rule in the app without a source in the code beside it. The owner
@@ -80,6 +81,7 @@ Do not run a simulator unless the owner asks.
 - Work is billed once. An invoice is voided, never edited or deleted, and its number is not used again.
 - Names, SSNs, EINs and file titles never appear in a log, an error message or a file name on disk.
 - From the format of 2026-12-27 on, older records and backups must open for ever. Never change a fixture to make a test pass.
+  `LastingFormatTests` holds a whole file with every field: a PR that adds a field adds a new sample beside it.
 - Never commit real client data, keys, tokens or certificates. Fixtures are invented.
 
 ## Git and delivery

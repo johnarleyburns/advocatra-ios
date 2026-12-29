@@ -34,11 +34,11 @@ public enum Backup {
 
     public static func isLocked(_ file: Data) -> Bool { Age.isLocked(file) }
 
-    /// Puts a backup on a device that has no records. Everything in it is checked
+    /// Puts a backup on a device that has no records, or only damaged ones, which are kept beside it. Everything in it is checked
     /// first, and the records are written last, so a restore that is cut short
     /// leaves nothing that looks whole.
     public static func restore(_ file: Data, password: String?, into store: PracticeStore) throws {
-        guard try store.loadData() == nil else { throw Problem.alreadyInUse }
+        guard try store.loadData() == nil || store.isDamaged() else { throw Problem.alreadyInUse }
         var file = file
         if isLocked(file) {
             guard let password else { throw Problem.needsPassword }
@@ -56,6 +56,7 @@ public enum Backup {
         for ref in records.fileRefs {
             if let pdf = archive.documents[ref] { try store.saveDocument(pdf) }
         }
+        try store.setDamagedAside()
         try store.save(records)
     }
 

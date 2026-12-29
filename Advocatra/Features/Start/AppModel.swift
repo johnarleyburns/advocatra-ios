@@ -22,6 +22,8 @@ final class AppModel {
         case welcome
         case noPasscode
         case locked
+        /// There are records, but they cannot be read.
+        case damaged
         case open
     }
 
@@ -61,8 +63,9 @@ final class AppModel {
             show(found)
         } catch {
             // Never carry on with empty records here: the next save would replace the real ones.
-            errorMessage = "The records on this device could not be read. Nothing was changed."
-            stage = .locked
+            let isDamaged = (try? store.isDamaged()) ?? false
+            errorMessage = isDamaged ? nil : "The records on this device could not be read. Nothing was changed. Please try again."
+            stage = isDamaged ? .damaged : .locked
         }
     }
 
@@ -364,6 +367,8 @@ final class AppModel {
             if stage == .open { scheduleReminders() }
         } catch Backup.Problem.needsPassword {
             backupProblem = "This device no longer has the password for your backups. Turn backups off and on again."
+        } catch is DocumentProblem {
+            backupProblem = Self.lostDocument
         } catch {
             backupProblem = "The backup could not be saved in \(plan.folder)"
         }
@@ -389,16 +394,22 @@ final class AppModel {
         return file
     }
 
+    private static let lostDocument =
+        "No backup was made, because the file of a document or certificate is missing or damaged. Look for one that does not open, and "
+        + "delete it or add it again."
+
     func backupWasSaved() {
         try? store.setLastBackup(today)
         lastBackup = store.lastBackup()
     }
 
     func restore(_ file: Data, password: String?) async -> Bool {
-        guard stage == .welcome else { return false }
+        guard stage == .welcome || stage == .damaged else { return false }
         errorMessage = nil
         isLoading = true
         defer { isLoading = false }
+        // Somebody's files are here already, even if they do not open.
+        if stage == .damaged { guard await DeviceLock.ask("Restore your client files") else { return false } }
         let store = store
         do {
             let restored = try await Task.detached {

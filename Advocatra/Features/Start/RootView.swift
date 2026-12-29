@@ -21,6 +21,8 @@ struct RootView: View {
                 NoPasscodeView(model: model)
             case .locked:
                 LockedView(model: model)
+            case .damaged:
+                DamagedView(model: model)
             case .open:
                 HomeView(model: model)
                     #if DEBUG

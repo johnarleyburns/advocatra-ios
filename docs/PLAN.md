@@ -27,7 +27,7 @@ Decided by the owner on 2026-12-27:
 
 - **No vault of our own.** Files are ordinary files that iOS encrypts, as in Saldima, with no passphrase or
   recovery code. Face ID or the passcode opens the app, and that can be turned off.
-- A backup is a ZIP file, locked with a password in the `age` format unless he turns the password off.
+- A backup is a ZIP file without a password, unless he asks for one (2026-12-28). It is then locked in the `age` format.
 - Nothing from before has to open, because the app is not released.
 - **The roadmap has the detail of the IRS publication** (5341): every stop, fork and letter. Audit:
   [`ROADMAP.md`](ROADMAP.md).
