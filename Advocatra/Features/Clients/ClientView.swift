@@ -20,7 +20,7 @@ struct ClientView: View {
             ListColumns {
                 if client.isStudy {
                     Section {
-                        Label("Study client", systemImage: "graduationcap").foregroundStyle(.purple)
+                        Label("Study client", systemImage: "graduationcap").foregroundStyle(RoadmapLine.appeals.color)
                     } footer: {
                         Text("Invented, for practice. Not in your deadlines, the practice roadmap or billing.")
                     }

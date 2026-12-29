@@ -12,9 +12,9 @@ struct WelcomeView: View {
             Text(
                 "Your client files stay on this device, encrypted by iOS behind your passcode. There is no account. "
                     + "Set up a backup in Settings once you have added a client.")
-            if let message = model.errorMessage { Text(message).foregroundStyle(.red) }
+            if let message = model.errorMessage { ProblemText(message) }
         } actions: {
-            Button("Start") { model.start() }.buttonStyle(.borderedProminent)
+            Button("Start") { model.start() }.mainAction()
             Button("Restore from a Backup") { restoring = true }
         }
         .sheet(isPresented: $restoring) { RestoreView(model: model) }
@@ -28,10 +28,10 @@ struct LockedView: View {
         ContentUnavailableView {
             Label("Advocatra Is Locked", systemImage: "lock")
         } description: {
-            if let message = model.errorMessage { Text(message).foregroundStyle(.red) }
+            if let message = model.errorMessage { ProblemText(message) }
         } actions: {
             Button("Unlock") { Task { await model.open() } }
-                .buttonStyle(.borderedProminent)
+                .mainAction()
                 .disabled(model.isLoading)
         }
     }
@@ -50,7 +50,7 @@ struct DamagedView: View {
                 "The file is damaged, or a newer version of Advocatra wrote it. Update the app first if you can. Otherwise restore your last "
                     + "backup: the damaged file is kept.")
         } actions: {
-            Button("Try Again") { Task { await model.open() } }.buttonStyle(.borderedProminent)
+            Button("Try Again") { Task { await model.open() } }.mainAction()
             Button("Restore from a Backup") { restoring = true }
         }
         .sheet(isPresented: $restoring) { RestoreView(model: model) }
@@ -69,7 +69,7 @@ struct NoPasscodeView: View {
                 "Client files are protected by this device's passcode. Turn one on in the Settings app, under Face ID or "
                     + "Touch ID & Passcode. Then come back.")
         } actions: {
-            Button("Try Again") { Task { await model.open() } }.buttonStyle(.borderedProminent)
+            Button("Try Again") { Task { await model.open() } }.mainAction()
         }
     }
 }

@@ -73,10 +73,11 @@ struct StopsView: View {
 struct StopLabel: View {
     let stop: RoadmapStop
     let isHere: Bool
+    @ScaledMetric(relativeTo: .body) private var symbol: CGFloat = 24
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: stop.kind.symbol).foregroundStyle(stop.line.color).frame(width: 24).accessibilityHidden(true)
+            Image(systemName: stop.kind.symbol).foregroundStyle(stop.line.color).frame(width: symbol).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(stop.title).fontWeight(isHere ? .semibold : .regular).foregroundStyle(Color.primary)
                 if !stop.letters.isEmpty {

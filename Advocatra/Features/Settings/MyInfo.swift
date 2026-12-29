@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 import UIKit
 
@@ -48,7 +49,7 @@ struct MyInfoView: View {
                             }
                             Spacer(minLength: 12)
                             Image(systemName: copied == fact.label ? "checkmark" : "doc.on.doc")
-                                .foregroundStyle(copied == fact.label ? Color.green : Color.accentColor)
+                                .foregroundStyle(copied == fact.label ? Color.good : Color.accentColor)
                                 .contentTransition(.symbolEffect(.replace))
                         }
                         .contentShape(Rectangle())
@@ -65,7 +66,7 @@ struct MyInfoView: View {
                     } description: {
                         Text("Add your EA number, PTIN and CAF number once, and copy them from here.")
                     } actions: {
-                        NavigationLink("Add Your Details") { PracticeForm(model: model) }.buttonStyle(.borderedProminent)
+                        NavigationLink("Add Your Details") { PracticeForm(model: model) }.mainAction()
                     }
                 }
             }

@@ -170,7 +170,7 @@ private struct FormPicker: View {
     var body: some View {
         NavigationStack {
             List {
-                if let problem { Text(problem).foregroundStyle(.red) }
+                if let problem { ProblemText(problem) }
                 ForEach(FormInfo.Topic.allCases, id: \.self) { topic in
                     let forms = FormCatalog.matching(search).filter { $0.topic == topic }
                     if !forms.isEmpty {

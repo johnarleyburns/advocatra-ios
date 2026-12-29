@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
 import AdvocatraForms
+import AdvocatraViews
 import SwiftUI
 
 struct InvoiceRows: View {
@@ -19,7 +20,7 @@ struct InvoiceRows: View {
                         VStack(alignment: .trailing) {
                             Text(Cents.text(invoiceSubtotalCents(invoice)))
                             Text(state.rawValue).font(.footnote)
-                                .foregroundStyle(state == .overdue ? .red : .secondary)
+                                .foregroundStyle(state == .overdue ? Color.problem : .secondary)
                         }
                     } label: {
                         Text(showsClient ? model.records.taxpayer(invoice.taxpayerId)?.name ?? "" : "Invoice \(String(invoice.invoiceNumber))")
@@ -159,7 +160,7 @@ private struct PaymentForm: View {
                 }
                 DatePicker("Received", selection: $date, in: ...Date(), displayedComponents: .date)
                 TextField(method == .check ? "Check number" : "Confirmation or note", text: $reference)
-                if let problem { Text(problem).foregroundStyle(.red) }
+                if let problem { ProblemText(problem) }
             }
             .myInfo(model)
             .navigationTitle("Record a Payment")

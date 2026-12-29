@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 
 /// Shows a document, then either gives it out unsigned for ink, or takes the
@@ -40,12 +41,12 @@ struct SignAndFileView: View {
         VStack(spacing: 0) {
             if let pdf { PDFPreview(data: pdf) } else { ProgressView().frame(maxHeight: .infinity) }
             VStack(spacing: 12) {
-                if let problem { Text(problem).foregroundStyle(.red) }
+                if let problem { ProblemText(problem) }
                 if let note { Text(note).font(.footnote).foregroundStyle(.secondary) }
                 if filed {
-                    Label("Signed and filed", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    Label("Signed and filed", systemImage: "checkmark.circle.fill").foregroundStyle(Color.good)
                 } else if isSigned {
-                    Button("File with the Client", action: file).buttonStyle(.borderedProminent)
+                    Button("File with the Client", action: file).mainAction()
                 } else {
                     HStack {
                         if let clientSigner { signButton("\(clientSigner) signs", .client, clientMark) }

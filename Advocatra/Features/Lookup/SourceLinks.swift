@@ -36,7 +36,7 @@ struct SourceButton: View {
         if let url = LawSources.source(for: citation).flatMap({ URL(string: $0.url) }) {
             Button(title ?? citation) { openURL(url) }.buttonStyle(.borderless).accessibilityHint("Opens the source")
         } else {
-            Text(title ?? citation).foregroundStyle(.tertiary)
+            Text(title ?? citation).foregroundStyle(.secondary)
         }
     }
 }
@@ -122,5 +122,18 @@ extension View {
         let safari = SFSafariViewController(url: url)
         safari.modalPresentationStyle = .pageSheet
         top.present(safari, animated: true)
+    }
+}
+
+struct OpensSource: ViewModifier {
+    let citation: String
+    @Environment(\.openURL) private var openURL
+
+    func body(content: Content) -> some View {
+        if let url = LawSources.source(for: citation).flatMap({ URL(string: $0.url) }) {
+            content.accessibilityAction(named: "Open the source") { openURL(url) }
+        } else {
+            content
+        }
     }
 }

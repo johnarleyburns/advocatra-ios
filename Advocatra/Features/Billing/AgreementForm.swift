@@ -72,7 +72,7 @@ struct AgreementForm: View {
                         TextField("Amount in dollars", text: $amount).keyboardType(.decimalPad)
                     }
                 }
-                if let problem { Text(problem).foregroundStyle(.red) }
+                if let problem { ProblemText(problem) }
             }
             .myInfo(model)
             .navigationTitle(agreement == nil ? "New Fee Agreement" : "Edit Fee Agreement")

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 
 /// "40 more hours in 2026", with the day, in the color of its urgency.
@@ -34,9 +35,9 @@ struct CEStandingLabel: View {
 
     private var color: Color {
         switch status.standing {
-        case .current: .green
-        case .due: .orange
-        case .behind: .red
+        case .current: .good
+        case .due: .attention
+        case .behind: .problem
         }
     }
 }
@@ -65,7 +66,7 @@ struct EducationView: View {
                 } description: {
                     Text("Enter the day you became an enrolled agent. Then you see how many hours you need, and by when.")
                 } actions: {
-                    Button("Get Started") { settingUp = true }.buttonStyle(.borderedProminent)
+                    Button("Get Started") { settingUp = true }.mainAction()
                 }
             }
         }
@@ -87,12 +88,12 @@ struct EducationView: View {
         let status = education.status(today: model.today)
         Section {
             if status.standing == .current {
-                Label("You are current", systemImage: "checkmark.seal.fill").foregroundStyle(.green).font(.headline)
+                Label("You are current", systemImage: "checkmark.seal.fill").foregroundStyle(Color.good).font(.headline)
             }
             ForEach(status.needs) { need in
                 VStack(alignment: .leading, spacing: 6) {
                     Text(need.text)
-                    Text(due(need)).font(.footnote).foregroundStyle(need.isOverdue(on: model.today) ? .red : .secondary)
+                    Text(due(need)).font(.footnote).foregroundStyle(need.isOverdue(on: model.today) ? Color.problem : .secondary)
                     if let done = doneTitle(need.kind) {
                         Button(done) { model.save { $0.education?.markDone(need.kind) } }.buttonStyle(.bordered)
                     }
@@ -154,7 +155,7 @@ struct EducationView: View {
                         )
                         .font(.footnote).foregroundStyle(.secondary)
                         if !education.counts(course) {
-                            Text("Before you were enrolled, so it does not count").font(.footnote).foregroundStyle(.red)
+                            ProblemText("Before you were enrolled, so it does not count").font(.footnote)
                         }
                     }
                 }
@@ -220,7 +221,7 @@ private struct HoursBar: View {
         VStack(alignment: .leading, spacing: 4) {
             LabeledContent(title, value: "\(counted) of \(needed) hours")
             ProgressView(value: Double(min(counted, needed)), total: Double(max(needed, 1)))
-                .tint(counted >= needed && ethicsMissing == 0 ? .green : .accentColor)
+                .tint(counted >= needed && ethicsMissing == 0 ? Color.good : .accentColor)
                 .accessibilityHidden(true)
             if ethicsMissing > 0 {
                 Text("\(ethicsMissing) of ethics missing").font(.footnote).foregroundStyle(.secondary)
@@ -354,7 +355,7 @@ struct CourseForm: View {
                     // 31 CFR 10.6(h)(1).
                     Text("Keep it for four years after your renewal. It goes into your backups.")
                 }
-                if let problem { Text(problem).foregroundStyle(.red) }
+                if let problem { ProblemText(problem) }
             }
             .interactiveDismissDisabled(newCertificate != nil)
             .myInfo(model)

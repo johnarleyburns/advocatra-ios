@@ -8,6 +8,7 @@ on:
     paths:
       - AdvocatraCore/Demo/**
       - Advocatra/Demo/**
+      - Advocatra/Resources/AppIcon.icon/**
       - scripts/generate-app-store-screenshots.sh
       - scripts/flatten-png.swift
       - .github/workflows/app-store-screenshots.yml
@@ -17,7 +18,7 @@ on:
         description: What to do
         type: choice
         default: screenshots
-        options: [screenshots, inspect, text, apply, apply-screenshots]
+        options: [screenshots, audit, inspect, text, apply, apply-screenshots]
       modes:
         description: Which to capture, as a JSON list (screenshots only). Empty is all.
         required: false
@@ -32,6 +33,11 @@ permissions:
   contents: read
   actions: read
 
+# The Macs are shared, so a newer push replaces the run of an older one.
+concurrency:
+  group: app-store-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   screenshots:
     name: Screenshots (${{ matrix.mode }})
@@ -41,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: ${{ fromJSON(inputs.modes || '["iphone", "iphone-large", "ipad", "ipad-layouts"]') }}
+        mode: ${{ fromJSON(inputs.modes || (github.event_name == 'pull_request' && '["iphone", "ipad"]' || '["iphone", "iphone-large", "iphone-access", "ipad", "ipad-layouts"]')) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,9 +71,33 @@ jobs:
           path: ${{ runner.temp }}/screenshots
           if-no-files-found: error
 
+  accessibility:
+    name: Icon and accessibility audit
+    if: inputs.action == 'audit'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: The icon as iOS draws it
+        run: bash scripts/render-icon.sh "$RUNNER_TEMP/icon"
+      - name: Upload the icon
+        uses: actions/upload-artifact@v4
+        with:
+          name: icon
+          path: ${{ runner.temp }}/icon
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Audit every screen
+        run: bash scripts/audit-accessibility.sh
+
   listing:
     name: App Store listing (${{ inputs.action }})
-    if: github.event_name == 'workflow_dispatch' && inputs.action != 'screenshots'
+    if: github.event_name == 'workflow_dispatch' && inputs.action != 'screenshots' && inputs.action != 'audit'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: ios-release

@@ -17,7 +17,8 @@ struct SignaturePad: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
-                Text(statement).font(.subheadline).foregroundStyle(.secondary)
+                ScrollView { Text(statement).font(.subheadline).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading) }
+                    .scrollBounceBehavior(.basedOnSize)
                 GeometryReader { pad in
                     Canvas { context, size in
                         var path = Path()
@@ -56,9 +57,10 @@ struct SignaturePad: View {
                 .background(.white, in: RoundedRectangle(cornerRadius: 16))
                 .overlay { RoundedRectangle(cornerRadius: 16).stroke(.separator) }
                 .accessibilityLabel("Signature of \(name)")
+                .accessibilityValue(signature.isBlank ? "Empty" : "Signed")
+                .accessibilityHint("Draw with one finger. You can also print the paper and scan it once it is signed.")
                 .accessibilityAddTraits(.allowsDirectInteraction)
                 Text(name).font(.headline)
-                Spacer()
             }
             .padding()
             .navigationTitle("Sign")

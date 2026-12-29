@@ -185,7 +185,7 @@ struct ContactForm: View {
                 asked
                 attachments
                 PrivateSection(isPrivate: $isPrivate)
-                if let problem { Text(problem).foregroundStyle(.red) }
+                if let problem { ProblemText(problem) }
             }
             .myInfo(model)
             .navigationTitle(contact == nil ? "Log for the Binder" : "Edit")

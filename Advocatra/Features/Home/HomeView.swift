@@ -130,7 +130,7 @@ struct HomeView: View {
                 } description: {
                     Text("Add a client, then open a matter for a return or an IRS case.")
                 } actions: {
-                    Button("Add a Client") { addingClient = true }.buttonStyle(.borderedProminent)
+                    Button("Add a Client") { addingClient = true }.mainAction()
                 }
             }
         }
@@ -197,9 +197,9 @@ struct HomeView: View {
                             Text(findings.isEmpty ? "Nothing to do" : findings.count == 1 ? "1 thing to look at" : "\(findings.count) things to look at")
                         } icon: {
                             Image(systemName: findings.isEmpty ? "checkmark.seal.fill" : "checklist")
-                                .foregroundStyle(findings.isEmpty ? .green : urgent > 0 ? .orange : .accentColor)
+                                .foregroundStyle(findings.isEmpty ? Color.good : urgent > 0 ? .attention : .accentColor)
                         }
-                        if urgent > 0 { Text("\(urgent) to do first").font(.footnote).foregroundStyle(.orange) }
+                        if urgent > 0 { Text("\(urgent) to do first").font(.footnote).foregroundStyle(Color.attention) }
                     }
                 }
             }
@@ -301,7 +301,7 @@ struct TaskLabel: View {
             HStack(spacing: 6) {
                 if let due = task.dueDate {
                     Text(DueText.text(due, today: today))
-                        .foregroundStyle(isTaskOverdue(task, today: today) ? .red : .secondary)
+                        .foregroundStyle(isTaskOverdue(task, today: today) ? Color.problem : .secondary)
                 }
                 if let context { Text(context).foregroundStyle(.secondary) }
             }

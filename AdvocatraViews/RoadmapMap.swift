@@ -5,21 +5,6 @@
 import AdvocatraCore
 import SwiftUI
 
-extension RoadmapLine {
-    public var color: Color {
-        switch self {
-        case .preparation: .blue
-        case .processing: .teal
-        case .exam: .orange
-        case .appeals: .purple
-        case .litigation: .red
-        case .collection: .green
-        case .other: .brown
-        case .done: .gray
-        }
-    }
-}
-
 extension RoadmapStopKind {
     /// After the key of the IRS map.
     public var symbol: String {
@@ -86,15 +71,14 @@ public struct RoadmapMap<Row: View>: View {
         HStack(spacing: 8) {
             Text(line.kind.rawValue)
                 .font(.subheadline.bold())
-                .foregroundStyle(line.stations.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white))
+                .foregroundStyle(line.stations.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.onFill))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)
                 .background {
                     if line.stations.isEmpty {
-                        Capsule().stroke(line.kind.color.opacity(0.5), lineWidth: 1.5)
+                        Capsule().stroke(line.kind.color, lineWidth: 1.5)
                     } else {
-                        // Darkened, so that white text reads on every line's color.
-                        Capsule().fill(line.kind.color).overlay(Capsule().fill(.black.opacity(0.25)))
+                        Capsule().fill(line.kind.color)
                     }
                 }
             if !isOneMatter {
@@ -179,7 +163,7 @@ public struct RoadmapEntryLabel: View {
                 if let due = entry.nextDue {
                     Text(due < today ? "Overdue since \(CaseDay.american(due))" : "Next deadline \(CaseDay.american(due))")
                         .font(.footnote)
-                        .foregroundStyle(due < today ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(due < today ? AnyShapeStyle(Color.problem) : AnyShapeStyle(.secondary))
                 }
                 if entry.openForms > 0 {
                     Text(entry.openForms == 1 ? "1 form to finish" : "\(entry.openForms) forms to finish")
@@ -194,49 +178,72 @@ public struct RoadmapEntryLabel: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-        .background(color.opacity(0.13), in: RoundedRectangle(cornerRadius: 12))
+        .background(color.opacity(Palette.tint), in: RoundedRectangle(cornerRadius: 12))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
 
 /// All lines side by side with how many matters stand on each: the whole
-/// practice in one glance.
+/// practice in one glance. With large text the lines stand under each other.
 public struct RoadmapOverview: View {
     private let board: RoadmapBoard
+    @ScaledMetric(relativeTo: .footnote) private var circle: CGFloat = 28
 
     public init(board: RoadmapBoard) { self.board = board }
 
     public var body: some View {
-        HStack(alignment: .top, spacing: 2) {
-            ForEach(board.lines) { line in
-                VStack(spacing: 4) {
-                    ZStack {
-                        Capsule().fill(line.kind.color.opacity(line.count == 0 ? 0.3 : 1)).frame(height: 6)
-                        if line.count > 0 {
-                            Circle().fill(.background).stroke(line.kind.color, lineWidth: 4).frame(width: 28, height: 28)
-                            Text("\(line.count)").font(.system(size: 13, weight: .bold)).monospacedDigit()
-                        }
-                    }
-                    .frame(height: 34)
-                    Text(line.kind.shortTitle)
-                        .font(.system(size: 10))
-                        .foregroundStyle(line.count == 0 ? .secondary : .primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-                .frame(maxWidth: .infinity)
-            }
+        ViewThatFits(in: .horizontal) {
+            strip
+            list
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Roadmap of all clients")
         .accessibilityValue(
             board.lines.filter { $0.count > 0 }.map { "\($0.kind.rawValue): \($0.count)" }.joined(separator: ", "))
     }
+
+    private var strip: some View {
+        HStack(alignment: .top, spacing: 2) {
+            ForEach(board.lines) { line in
+                VStack(spacing: 4) {
+                    ZStack {
+                        // Nobody on a line: thinner, not only paler.
+                        Capsule().fill(line.kind.color).frame(height: line.count == 0 ? 2 : 6)
+                        if line.count > 0 { count(line) }
+                    }
+                    .frame(height: circle + 6)
+                    Text(line.kind.shortTitle)
+                        .font(.caption2)
+                        .foregroundStyle(line.count == 0 ? .secondary : .primary)
+                        .fixedSize()
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(board.lines.filter { $0.count > 0 }) { line in
+                HStack(spacing: 12) {
+                    count(line)
+                    Text(line.kind.rawValue).font(.subheadline)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func count(_ line: RoadmapBoardLine) -> some View {
+        Text("\(line.count)").font(.footnote.bold()).monospacedDigit().fixedSize()
+            .frame(minWidth: circle, minHeight: circle)
+            .background { Circle().fill(.background).stroke(line.kind.color, lineWidth: 4) }
+    }
 }
 
 /// One matter's own line, small enough for a list row: the last stops behind it, where it stands, and
-/// the first ones of the usual way ahead.
+/// the first ones of the usual way ahead. What is behind is filled, and what is ahead is hollow.
 public struct MatterTrack: View {
     private let matter: Matter
 
@@ -250,18 +257,16 @@ public struct MatterTrack: View {
             ForEach(Array((behind + [here] + ahead).enumerated()), id: \.element.id) { index, stop in
                 let color = stop.line.color
                 if index > 0 {
-                    Rectangle().fill(color.opacity(index <= behind.count ? 1 : 0.3)).frame(height: 4)
+                    Rectangle().fill(color).frame(height: index <= behind.count ? 4 : 1.5)
                 }
                 Circle()
-                    .fill(
-                        stop == here
-                            ? AnyShapeStyle(.background) : AnyShapeStyle(color.opacity(index < behind.count ? 1 : 0.3)))
-                    .stroke(color, lineWidth: stop == here ? 4 : 0)
+                    .fill(index < behind.count ? AnyShapeStyle(color) : AnyShapeStyle(.background))
+                    .stroke(color, lineWidth: stop == here ? 4 : 1.5)
                     .frame(width: stop == here ? 16 : 8, height: stop == here ? 16 : 8)
             }
         }
         .frame(height: 22)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("On the \(here.line.rawValue) line")
+        .accessibilityLabel("On the \(here.line.rawValue) line, at \(here.title)")
     }
 }

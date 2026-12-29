@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
 import AdvocatraForms
+import AdvocatraViews
 import SwiftUI
 
 /// The letter of a concern: the draft to change, then signing and filing.
@@ -89,7 +90,7 @@ struct ConflictCheckView: View {
                     ForEach(matches) { match in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(match.client.name)
-                            Text(match.reasons.joined(separator: ", ")).font(.footnote).foregroundStyle(.orange)
+                            Text(match.reasons.joined(separator: ", ")).font(.footnote).foregroundStyle(Color.attention)
                             if let matter = model.records.matters(taxpayerId: match.id).first {
                                 Text(matter.heading).font(.footnote).foregroundStyle(.secondary)
                             }
