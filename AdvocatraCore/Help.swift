@@ -193,9 +193,13 @@ public enum Help {
         case .settings:
             [
                 .init("What should I set up first?", "Your Details: your name, CAF number and address go on letters and forms."),
-                .init("What if I lose this phone?", "A backup brings everything back on a new one, with its password if you gave it one. Without a backup it is gone."),
-                .init("How are backups made?", "Under Backup, choose a folder once. From then on a backup is made when something has changed."),
-                .init("Who can read my clients' data?", "Whoever can unlock this device. iOS encrypts the files, and other apps cannot read them. A backup without a password can be read by anyone who has it."),
+                .init("What if I lose this phone?", "A backup brings everything back on a new one, and your recovery code opens it if iCloud Keychain does not. Without a backup it is gone."),
+                .init("How are backups made?", "Under Backup, save your recovery code and choose a folder once. From then on a backup is made when something has changed."),
+                .init(
+                    "What is the recovery code for?",
+                    "It locks every backup, so that nobody else can read one. iCloud Keychain keeps it for you. The printed code is for the day when "
+                        + "you cannot get into your Apple Account. If you lose both, nobody can open your backups."),
+                .init("Who can read my clients' data?", "Whoever can unlock this device. iOS encrypts the files, and other apps cannot read them. Backups are always locked with your recovery code."),
             ]
         }
     }

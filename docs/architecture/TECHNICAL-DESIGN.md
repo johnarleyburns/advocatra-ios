@@ -39,13 +39,14 @@ Application Support/Practice/
 - `PracticeRecords.fileRefs` is every file the records need. Backup, restore and clean-up go by it, so a new kind of
   file has to be added there.
 - `BackupArchive` is a plain ZIP file: `records.json` and the PDFs. Any computer opens it.
-- A password locks it in the public [age](https://age-encryption.org) format: `age -d backup.zip.age`. `Age` and
+- A recovery code locks it in the public [age](https://age-encryption.org) format: `age -d backup.zip.age`. `Age` and
   `Scrypt` are Saldima's, and CryptoKit does the sealing. iOS has no ready-made format for a file with a password.
 - It is made and opened from file to file, one document at a time, so its size does not count against memory. The most is 4 GB
   and 65,534 documents, because the format is plain ZIP.
-- There is no password unless the person asks for one. Whoever has the file can then read it, and the screen says so.
+- The app makes the code: 120 random bits and a check character. Without its last 5 characters typed from a copy, no backup is made.
+- `BackupKeys` keeps it in iCloud Keychain, under the name of the code, and never deletes or replaces one. Restoring tries them all first.
 - Damaged records never block a restore: they are moved to `records-damaged-N.json` once the backup has been checked.
-- `DeviceSecret` keeps it in the Keychain, on this device only. A locked plan without its password writes nothing.
+- A plan from before (own password, or none) still opens. One with a password goes on until the code is saved; one without writes nothing.
 - A backup is opened and checked before it is handed over, and never replaces records that exist.
 - `Backup.run` writes to a folder the owner picked: one file for each day with changes. `BackupKeeping` keeps the
   newest 14, and the last one of each month for 7 years. Only files that this device wrote are ever removed.

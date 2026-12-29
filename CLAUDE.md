@@ -25,8 +25,9 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
   `SourceLinks.swift` opens it in Safari's own view over the app, only on a tap. A citation it does not know gets no link. An address
   goes in after it was opened once. Nothing about a client goes into an address, but a docket number does when the owner taps it.
 - **iOS encrypts the files, not us** (owner, 2026-12-27). Every file is written with complete protection and there is
-  no encryption layer of our own. A backup has no password unless the person asks for one
-  (owner, 2026-12-28: nobody should lose access over a password). It is then locked in the public `age` format.
+  no encryption layer of our own. **Every backup is locked** (owner, 2026-12-29, for 16 CFR
+  314.4(c)(3)), in the public `age` format, with a recovery code that the app makes. Nobody has to remember it: iCloud Keychain
+  (`BackupKeys`) and a printed copy keep it. Never delete or replace a stored code, and never write an open backup outside `Backup`.
 - Whatever goes in can come out: a feature that keeps a new kind of file adds it to the backup in the
   same PR, with a round-trip test.
 - Never state a legal deadline or IRS rule in the app without a source in the code beside it. The owner

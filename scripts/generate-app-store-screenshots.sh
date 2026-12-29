@@ -27,7 +27,7 @@ test -n "$output" || { echo "--output is required" >&2; exit 2; }
 mkdir -p "$output"
 
 BUNDLE=guru.parso.advocatra
-SCREENS="home roadmap client client-roadmap matter form letter agreement invoice services entries filled guide new-matter settings sources backup stops matter-roadmap every-stop study education course my-info binder binder-pages contact duties concern policies policy lookup conflict duty-letter"
+SCREENS="home roadmap client client-roadmap matter form letter agreement invoice services entries filled guide new-matter settings sources backup stops matter-roadmap every-stop study education course my-info binder binder-pages contact duties concern policies policy lookup conflict duty-letter recovery-code"
 looks="light dark"
 if [ "$mode" = ipad-layouts ]; then
     looks="landscape:1376x1032 mini:744x1133 mini-landscape:1133x744 eleven:834x1194 air:820x1180"
