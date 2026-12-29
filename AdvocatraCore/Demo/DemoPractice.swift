@@ -267,7 +267,7 @@ public enum DemoPractice {
         return EngagementLetter(
             template: EngagementLetter.starterTemplate, client: client, practice: practice,
             services: "Represent you before the IRS in the office audit of your 2023 and 2024 income tax returns.",
-            years: [2023, 2024], fee: fee.feeText, day: "2027-01-05")
+            years: [2023, 2024], fee: fee.feeText, day: "2027-01-05", isPreparation: false)
     }
 
     /// Loops of uneven height that look like handwriting and are nobody's

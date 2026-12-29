@@ -99,6 +99,10 @@ public enum Help {
                     "In Mail, tap Reply, then Print, then the share button, and choose Advocatra. Or tap Log a Call, Email or Note and "
                         + "paste its text."),
                 .init("How do I get their signature?", "Under Letters and forms: the engagement letter and Form 2848 are signed on this phone."),
+                .init(
+                    "Does the engagement letter fit my client's state?",
+                    "Yes. The law of the state in your address governs it, and it names the tax agency of the client's state. If you wrote a "
+                        + "letter of your own in Settings, that one is used as it is. Have an attorney read yours once."),
             ]
         case .matter:
             [

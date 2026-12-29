@@ -10,6 +10,8 @@ struct LetterForm: View {
     @State private var services = ""
     @State private var years = ""
     @State private var fee = ""
+    @State private var isPreparation = true
+    @State private var state: String?
     @State private var signerName = ""
     @State private var signerTitle = ""
     @Environment(\.dismiss) private var dismiss
@@ -26,8 +28,25 @@ struct LetterForm: View {
                     }
                 }
                 Section("What you will do") {
+                    Picker("Kind of work", selection: $isPreparation) {
+                        Text("Preparing returns").tag(true)
+                        Text("Representation").tag(false)
+                    }
                     TextField("Services", text: $services, axis: .vertical).lineLimit(3...12)
                     TextField("Tax years", text: $years).keyboardType(.numbersAndPunctuation)
+                }
+                Section {
+                    Picker("Client's state", selection: $state) {
+                        Text("Choose").tag(String?.none)
+                        ForEach(Jurisdiction.all) { Text($0.name).tag(Optional($0.code)) }
+                    }
+                    if let reminder = letter.clientState?.reminder(for: model.records.practice.designation, preparesReturns: isPreparation) {
+                        Label(reminder, systemImage: "exclamationmark.triangle")
+                    }
+                } footer: {
+                    Text(
+                        letter.practiceState.map { "The letter names this state's tax agency. The law of \($0.nameInText), where you practice, governs it." }
+                            ?? "Your address has no state yet. Add it in Settings, under Your Details, because its law governs the letter.")
                 }
                 Section("Fee") {
                     TextField("Such as $500, due when the return is ready", text: $fee, axis: .vertical).lineLimit(2...8)
@@ -51,6 +70,7 @@ struct LetterForm: View {
             .interactiveDismissDisabled(!services.isEmpty)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
             .onAppear {
+                if state == nil { state = Jurisdiction.inAddress(client.address ?? "")?.code }
                 guard matterId == nil else { return }
                 matterId = model.records.matters(taxpayerId: client.id).first { $0.status != .closed }?.id
             }
@@ -62,7 +82,7 @@ struct LetterForm: View {
         EngagementLetter(
             template: model.records.practice.letterTemplate ?? EngagementLetter.starterTemplate, client: client,
             practice: model.records.practice, services: services.trimmed, years: TaxYears.parse(years) ?? [],
-            fee: fee.trimmed, day: model.today)
+            fee: fee.trimmed, day: model.today, isPreparation: isPreparation, clientState: state.flatMap(Jurisdiction.with(code:)))
     }
 
     private var problems: [String] {
@@ -97,6 +117,7 @@ struct LetterForm: View {
     private func suggest() {
         guard let matter = matterId.flatMap({ model.records.matter($0) }) else { return }
         years = TaxYears.text(matter.taxYears)
+        isPreparation = matter.category == .returnPreparation
         if fee.isEmpty, let agreed = model.records.engagements(taxpayerId: client.id).first(where: { $0.matterId == matter.id }) {
             fee = agreed.feeText
         }
