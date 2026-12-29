@@ -15,7 +15,7 @@ public struct BackupArchive: Sendable, Equatable {
     /// PDFs by reference (64 hexadecimal digits).
     public var documents: [String: Data]
 
-    private static let recordsName = "records.json"
+    static let recordsName = "records.json"
 
     public init(records: Data, documents: [String: Data]) {
         self.records = records
@@ -31,34 +31,75 @@ public struct BackupArchive: Sendable, Equatable {
         }
     }
 
+    /// All of it at once. For a real backup, `BackupReader` takes one document at a time.
     public init(reading file: Data) throws(Problem) {
-        guard Zip.isArchive(file) else { throw .notABackup }
-        guard let entries = try? Zip.unpack(file) else { throw .damaged }
-        var records: Data?
+        let reader = try BackupReader(MemoryBytes(file))
         var documents: [String: Data] = [:]
-        for (name, data) in entries {
-            if name == Self.recordsName {
-                guard records == nil else { throw .damaged }
-                records = data
-            } else if let ref = Self.reference(in: name) {
-                documents[ref] = data
-            } else {
-                throw .notABackup
-            }
-        }
-        guard let records else { throw .notABackup }
-        self.init(records: records, documents: documents)
-    }
-
-    private static func reference(in name: String) -> String? {
-        guard name.hasPrefix("documents/"), name.hasSuffix(".pdf") else { return nil }
-        let ref = String(name.dropFirst(10).dropLast(4))
-        return isReference(ref) ? ref : nil
+        for ref in reader.references { documents[ref] = try reader.document(ref) }
+        self.init(records: reader.records, documents: documents)
     }
 
     /// References become file names, so nothing else may pass.
     public static func isReference(_ text: some StringProtocol) -> Bool {
         text.utf8.count == 64 && text.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
+    }
+}
+
+/// Writes a backup piece by piece: the records, then each document as it is handed over.
+public struct BackupWriter {
+    private var packer: Zip.Packer
+
+    public init(records: Data, day: String, write: @escaping (Data) throws -> Void) throws {
+        packer = Zip.Packer(day: day, write: write)
+        try add(BackupArchive.recordsName, records)
+    }
+
+    public mutating func add(document: Data, reference: String) throws { try add("documents/\(reference).pdf", document) }
+
+    private mutating func add(_ name: String, _ data: Data) throws {
+        do { try packer.add(name, data) } catch Zip.Problem.tooLarge { throw BackupArchive.Problem.tooLarge }
+    }
+
+    public func finish() throws { try packer.finish() }
+}
+
+/// Opens a backup without reading the documents, and then gives them one at a time.
+public struct BackupReader {
+    private let source: any ByteSource
+    private let items: [String: Zip.Item]
+    public let records: Data
+    public var references: Set<String> { Set(items.keys) }
+
+    public init(_ source: any ByteSource) throws(BackupArchive.Problem) {
+        guard let start = try? source.bytes(0..<min(4, source.count)), Zip.isArchive(start) else { throw .notABackup }
+        guard let found = try? Zip.items(in: source) else { throw .damaged }
+        var records: Data?
+        var items: [String: Zip.Item] = [:]
+        for item in found {
+            if item.name == BackupArchive.recordsName {
+                guard records == nil, let data = try? Zip.data(of: item, in: source) else { throw .damaged }
+                records = data
+            } else if let ref = Self.reference(in: item.name) {
+                items[ref] = item
+            } else {
+                throw .notABackup
+            }
+        }
+        guard let records else { throw .notABackup }
+        self.source = source
+        self.items = items
+        self.records = records
+    }
+
+    public func document(_ reference: String) throws(BackupArchive.Problem) -> Data {
+        guard let item = items[reference], let data = try? Zip.data(of: item, in: source) else { throw .damaged }
+        return data
+    }
+
+    private static func reference(in name: String) -> String? {
+        guard name.hasPrefix("documents/"), name.hasSuffix(".pdf") else { return nil }
+        let ref = String(name.dropFirst(10).dropLast(4))
+        return BackupArchive.isReference(ref) ? ref : nil
     }
 }
 

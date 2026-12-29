@@ -41,6 +41,8 @@ Application Support/Practice/
 - `BackupArchive` is a plain ZIP file: `records.json` and the PDFs. Any computer opens it.
 - A password locks it in the public [age](https://age-encryption.org) format: `age -d backup.zip.age`. `Age` and
   `Scrypt` are Saldima's, and CryptoKit does the sealing. iOS has no ready-made format for a file with a password.
+- It is made and opened from file to file, one document at a time, so its size does not count against memory. The most is 4 GB
+  and 65,534 documents, because the format is plain ZIP.
 - There is no password unless the person asks for one. Whoever has the file can then read it, and the screen says so.
 - Damaged records never block a restore: they are moved to `records-damaged-N.json` once the backup has been checked.
 - `DeviceSecret` keeps it in the Keychain, on this device only. A locked plan without its password writes nothing.

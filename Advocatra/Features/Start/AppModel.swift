@@ -39,11 +39,14 @@ final class AppModel {
     /// In memory only while the app is unlocked.
     private(set) var records: PracticeRecords = .empty
 
+    /// Once, however often SwiftUI makes a model.
+    private static let cleanedUp: Void = Backup.cleanUp()
     private let store: PracticeStore
     private var leftAt: Date?
 
     init(store: PracticeStore = .default) {
         self.store = store
+        _ = Self.cleanedUp
     }
 
     // MARK: Opening
@@ -367,6 +370,8 @@ final class AppModel {
             if stage == .open { scheduleReminders() }
         } catch Backup.Problem.needsPassword {
             backupProblem = "This device no longer has the password for your backups. Turn backups off and on again."
+        } catch BackupArchive.Problem.tooLarge {
+            backupProblem = "No backup was made: there are more than 4 GB of documents, which is more than one backup can hold."
         } catch is DocumentProblem {
             backupProblem = Self.lostDocument
         } catch {
@@ -374,8 +379,8 @@ final class AppModel {
         }
     }
 
-    /// One file to put anywhere. With backups on, it is locked the same way as those.
-    func makeBackup(password: String?) async -> Data? {
+    /// One file to put anywhere, for the caller to move or discard. With backups on, it is locked the same way as those.
+    func makeBackup(password: String?) async -> URL? {
         guard stage == .open else { return nil }
         var password = password
         if let backupPlan {
@@ -403,7 +408,7 @@ final class AppModel {
         lastBackup = store.lastBackup()
     }
 
-    func restore(_ file: Data, password: String?) async -> Bool {
+    func restore(_ file: URL, password: String?) async -> Bool {
         guard stage == .welcome || stage == .damaged else { return false }
         errorMessage = nil
         isLoading = true

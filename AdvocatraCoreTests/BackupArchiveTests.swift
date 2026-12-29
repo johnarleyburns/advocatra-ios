@@ -67,6 +67,50 @@ import Testing
         #expect(try BackupArchive(reading: padded.dropFirst(3)) == sample())
     }
 
+    /// Remembers the most that was read in one go.
+    private final class Watched: ByteSource {
+        let data: Data
+        var most = 0
+        var count: Int { data.count }
+        init(_ data: Data) { self.data = data }
+        func bytes(_ range: Range<Int>) throws -> Data {
+            most = max(most, range.count)
+            return try MemoryBytes(data).bytes(range)
+        }
+    }
+
+    /// However large the practice is, no more than one document is in memory.
+    @Test func aBackupIsWrittenAndReadOneDocumentAtATime() throws {
+        var file = Data(), longest = 0
+        var writer = try BackupWriter(records: Data("{}".utf8), day: "2027-01-05") {
+            file += $0
+            longest = max(longest, $0.count)
+        }
+        let refs = (10..<60).map { String(repeating: "\($0)", count: 32) }
+        for ref in refs { try writer.add(document: Data(repeating: 7, count: 100_000), reference: ref) }
+        try writer.finish()
+        #expect(file.count > 5_000_000 && longest == 100_000)
+
+        let source = Watched(file)
+        let reader = try BackupReader(source)
+        #expect(reader.references == Set(refs) && source.most < 70_000, "opening it reads no document")
+        for ref in refs { #expect(try reader.document(ref).count == 100_000) }
+        #expect(source.most == 100_000)
+        #expect(throws: BackupArchive.Problem.damaged) { try reader.document(String(repeating: "ff", count: 32)) }
+    }
+
+    @Test func aFileOnDiskReadsLikeOneInMemory() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let whole = try sample().encoded(on: "2027-01-05")
+        try whole.write(to: url)
+        let file = try FileBytes(url)
+        #expect(file.count == whole.count)
+        #expect(try file.bytes(0..<whole.count) == whole)
+        #expect(try BackupReader(file).document(ref) == Data([0, 1, 2]))
+        #expect(throws: (any Error).self) { try file.bytes(0..<whole.count + 1) }
+    }
+
     @Test func theChecksumIsTheStandardOne() {
         #expect(Zip.crc32(Data("123456789".utf8)) == 0xCBF4_3926)
     }

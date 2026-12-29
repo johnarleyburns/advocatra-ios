@@ -66,6 +66,18 @@ private struct FakeCryptography: Cryptography {
         }
     }
 
+    @Test
+    func aPieceAtATime() throws {
+        let file = Data((0..<300_000).map { UInt8(truncatingIfNeeded: $0) })
+        var locked = Data(), opened = Data(), longest = 0
+        try age.lock(MemoryBytes(file), password: "x", work: 1) {
+            locked += $0
+            longest = max(longest, $0.count)
+        }
+        try age.unlock(MemoryBytes(locked), password: "x") { opened += $0 }
+        #expect(opened == file && longest < 70_000)
+    }
+
     /// A file that asks for too much work is not tried.
     @Test
     func work() throws {

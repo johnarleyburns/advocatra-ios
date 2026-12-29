@@ -12,7 +12,7 @@ struct BackupView: View {
     @State private var password = ""
     @State private var again = ""
     @State private var isChoosing = false
-    @State private var copy: BackupFile?
+    @State private var copy: URL?
     @State private var isExporting = false
     @State private var isCopying = false
     @State private var isStopping = false
@@ -34,16 +34,18 @@ struct BackupView: View {
                 if model.backupPlan != nil { (password, again) = ("", "") }
             }
         }
-        .fileExporter(
-            isPresented: $isExporting, document: copy, contentType: isCopyLocked ? .data : .zip,
-            defaultFilename: BackupKeeping.fileName(on: model.today, isLocked: isCopyLocked)
-        ) { result in
-            copy = nil
+        .fileMover(isPresented: $isExporting, file: copy) { result in
             if case .success = result { model.backupWasSaved() }
+            discardCopy()
+        } onCancellation: {
+            discardCopy()
         }
     }
 
-    private var isCopyLocked: Bool { copy.map { Backup.isLocked($0.data) } ?? true }
+    private func discardCopy() {
+        if let copy { Backup.discard(copy) }
+        copy = nil
+    }
 
     @ViewBuilder private var setup: some View {
         Section {
@@ -107,7 +109,8 @@ struct BackupView: View {
             Task {
                 defer { isCopying = false }
                 guard let file = await model.makeBackup(password: secret) else { return }
-                copy = BackupFile(data: file)
+                discardCopy()
+                copy = file
                 isExporting = true
             }
         } label: {
@@ -116,8 +119,9 @@ struct BackupView: View {
     }
 }
 
-struct BackupFile: FileDocument {
-    static let readableContentTypes: [UTType] = [.data, .zip, .commaSeparatedText]
+/// Something short to save, such as the payments file.
+struct SavedFile: FileDocument {
+    static let readableContentTypes: [UTType] = [.commaSeparatedText]
     let data: Data
 
     init(data: Data) { self.data = data }
@@ -134,12 +138,18 @@ struct BackupFile: FileDocument {
 struct RestoreView: View {
     let model: AppModel
     @State private var choosing = false
-    @State private var file: Data?
+    /// A copy of our own.
+    @State private var file: URL?
     @State private var fileName = ""
     @State private var secret = ""
     @Environment(\.dismiss) private var dismiss
 
     private var isLocked: Bool { file.map(Backup.isLocked) ?? false }
+
+    private func discardFile() {
+        if let file { Backup.discard(file) }
+        file = nil
+    }
 
     var body: some View {
         NavigationStack {
@@ -166,16 +176,19 @@ struct RestoreView: View {
             }
             .navigationTitle("Restore")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(model.isLoading) } }
             .fileImporter(isPresented: $choosing, allowedContentTypes: [.data]) { result in
                 guard case let .success(url) = result else { return }
                 let mayRead = url.startAccessingSecurityScopedResource()
                 defer { if mayRead { url.stopAccessingSecurityScopedResource() } }
                 model.errorMessage = nil
-                file = try? Data(contentsOf: url)
+                discardFile()
+                file = try? Backup.copy(of: url)
                 fileName = url.lastPathComponent
                 if file == nil { model.errorMessage = "That file could not be read." }
             }
+            .onDisappear { discardFile() }
+            .interactiveDismissDisabled(model.isLoading)
         }
     }
 }
