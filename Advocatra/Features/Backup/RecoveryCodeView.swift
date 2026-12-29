@@ -23,7 +23,7 @@ struct RecoveryCodeView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text(code.text).font(.title2.monospaced().weight(.semibold)).minimumScaleFactor(0.5)
+                    Text(code.text).font(.title2.monospaced().weight(.semibold)).lineLimit(1).minimumScaleFactor(0.4)
                         .frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 8).textSelection(.enabled)
                         .accessibilityLabel(code.text.map(String.init).joined(separator: " "))
                     if let pdf = Self.pdf(code) { SharePDFButton(pdf: pdf, name: "Advocatra recovery code") }

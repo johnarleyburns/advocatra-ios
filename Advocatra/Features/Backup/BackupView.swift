@@ -46,13 +46,14 @@ struct BackupView: View {
         copy = nil
     }
 
-    private func showCode(confirming: Bool) {
-        Task { shown = await model.recoveryCode().map { ShownCode(code: $0, isConfirming: confirming) } }
+    /// A code that this device has not seen saved is never shown as if it were the one in use.
+    private func showCode() {
+        Task { shown = await model.recoveryCode().map { ShownCode(code: $0, isConfirming: model.needsCode || BackupKeys.name(of: $0) != model.savedKey) } }
     }
 
     private var codeFirst: some View {
         Section {
-            Button("Get Your Recovery Code") { showCode(confirming: true) }
+            Button("Get Your Recovery Code") { showCode() }
         } header: {
             Text("First")
         } footer: {
@@ -80,7 +81,7 @@ struct BackupView: View {
     }
 
     private var codeAgain: some View {
-        Section { Button("Show the Recovery Code") { showCode(confirming: false) } }
+        Section { Button("Show the Recovery Code") { showCode() } }
     }
 
     @ViewBuilder private func running(_ plan: BackupPlan) -> some View {
