@@ -83,8 +83,8 @@ import Testing
             ("2025-05-01", .taxLaw, 14), ("2025-06-01", .ethics, 2), ("2026-05-01", .taxLaw, 14), ("2026-06-01", .ethics, 2),
         ], ptins: [2027]).status(today: "2026-12-27")
         #expect(status.standing == .current)
-        #expect(status.needs.map(\.kind) == [.cycleHours(2028)])
-        #expect(status.needs[0].text == "40 more hours, 2 of them ethics, to finish the cycle")
+        #expect(status.needs.map(\.kind) == [.yearHours(2027), .cycleHours(2028)])
+        #expect(status.needs[1].text == "40 more hours in the whole cycle, 2 of them ethics")
         #expect(status.needs[0].due == "2027-12-31")
     }
 
@@ -174,6 +174,26 @@ import Testing
         var records = PracticeRecords.empty
         records.education = education("2026-05-20", .fourToSix, [("2026-07-01", .update, 5)], renewals: [2029], ptins: [2027])
         #expect(try JSONDecoder().decode(PracticeRecords.self, from: JSONEncoder().encode(records)) == records)
+    }
+
+    /// The owner, 2026-12-28: with this year done, only the end of the cycle showed, as if everything could wait for it.
+    @Test func everyComingYearOfTheCycleHasItsOwnMinimum() {
+        let status = education("2026-11-10", .fourToSix, [("2026-11-20", .taxLaw, 2), ("2026-12-05", .ethics, 2)], ptins: [2027])
+            .status(today: "2026-12-28")
+        #expect(
+            status.needs.map { "\($0.text) | \($0.due)" } == [
+                "At least 16 hours in 2027, 2 of them ethics | 2027-12-31",
+                "At least 16 hours in 2028, 2 of them ethics | 2028-12-31",
+                "48 more hours in the whole cycle, 4 of them ethics | 2028-12-31",
+            ])
+        #expect(status.standing == .current && status.next?.kind == .yearHours(2027))
+    }
+
+    /// Hours beyond the minimum of a year count for the cycle, and not for the next year.
+    @Test func moreThanEnoughInOneYearDoesNotReplaceTheNext() {
+        let status = education("2015-06-01", .fourToSix, [("2026-02-01", .taxLaw, 60), ("2026-02-02", .ethics, 2)], renewals: [2026], ptins: [2027])
+            .status(today: "2026-12-28")
+        #expect(status.needs.filter { $0.text.hasPrefix("At least 16 hours") }.map(\.kind) == [.yearHours(2027), .yearHours(2028)])
     }
 
     @Test func aCertificateIsOneOfTheFilesOfThePractice() throws {
