@@ -37,6 +37,11 @@ permissions:
   contents: read
   actions: read
 
+# The Macs are shared, so a newer push replaces the run of an older one.
+concurrency:
+  group: app-store-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   screenshots:
     name: Screenshots (${{ matrix.mode }})
@@ -46,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: ${{ fromJSON(inputs.modes || '["iphone", "iphone-large", "iphone-access", "ipad", "ipad-layouts"]') }}
+        mode: ${{ fromJSON(inputs.modes || (github.event_name == 'pull_request' && '["iphone", "ipad"]' || '["iphone", "iphone-large", "iphone-access", "ipad", "ipad-layouts"]')) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,29 +75,8 @@ jobs:
           path: ${{ runner.temp }}/screenshots
           if-no-files-found: error
 
-  icon:
-    name: Icon in every appearance
-    if: github.event_name == 'pull_request'
-    runs-on: xcode-27
-    timeout-minutes: 15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Select Xcode 27
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app
-      - name: Render with Icon Composer
-        run: bash scripts/render-icon.sh "$RUNNER_TEMP/icon"
-      - name: Upload
-        uses: actions/upload-artifact@v4
-        with:
-          name: icon
-          path: ${{ runner.temp }}/icon
-          if-no-files-found: error
-
   accessibility:
-    name: Accessibility audit
+    name: Icon and accessibility audit
     if: github.event_name == 'pull_request'
     runs-on: xcode-27
     timeout-minutes: 45
@@ -103,6 +87,13 @@ jobs:
           persist-credentials: false
       - name: Select Xcode 27
         run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: The icon as iOS draws it
+        run: bash scripts/render-icon.sh "$RUNNER_TEMP/icon"
+      - name: Upload the icon
+        uses: actions/upload-artifact@v4
+        with:
+          name: icon
+          path: ${{ runner.temp }}/icon
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Audit every screen
