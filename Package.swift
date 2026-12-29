@@ -18,6 +18,7 @@ var targets: [Target] = [
         name: "AdvocatraCoreTests",
         dependencies: ["AdvocatraCore"],
         path: "AdvocatraCoreTests",
+            exclude: ["Records"],
         swiftSettings: [.swiftLanguageMode(.v6)]
     ),
 ]
