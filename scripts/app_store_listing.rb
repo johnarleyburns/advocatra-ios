@@ -139,6 +139,43 @@ def inspect_listing(api)
   end
 end
 
+# What App Review needs besides the text. Says whether it is there, and prints nothing personal.
+def missing(api)
+  id = app_id(api)
+  look = lambda do |path|
+    api.get(path)["data"]
+  rescue SystemExit
+    nil
+  end
+  filled = ->(data, *names) { names.map { |name| "#{name}: #{data&.dig('attributes', name).to_s.empty? ? 'MISSING' : 'set'}" }.join(", ") }
+
+  app = look.call("/apps/#{id}")
+  puts "content rights: #{app&.dig('attributes', 'contentRightsDeclaration') || 'MISSING'}"
+  prices = look.call("/appPriceSchedules/#{id}/manualPrices")
+  puts "price: #{prices.nil? || prices.empty? ? 'MISSING' : 'set'}"
+  places = look.call("/apps/#{id}/appAvailabilityV2")
+  puts "availability: #{places ? 'set' : 'MISSING'}"
+  list(api, "/apps/#{id}/appInfos").each do |info|
+    category = look.call("/appInfos/#{info['id']}/primaryCategory")
+    puts "category: #{category ? category['id'] : 'MISSING'}"
+    rating = look.call("/appInfos/#{info['id']}/ageRatingDeclaration")
+    open = (rating || {}).fetch("attributes", {}).select { |_, value| value.nil? }.keys
+    puts "age rating: #{rating ? "#{open.length} of #{rating['attributes'].length} answers open" : 'MISSING'} (#{info.dig('attributes', 'appStoreAgeRating') || 'no rating'})"
+  end
+  list(api, "/apps/#{id}/appStoreVersions").each do |version|
+    puts "version #{version.dig('attributes', 'versionString')}: #{version.dig('attributes', 'appStoreState')}, " +
+         filled.call(version, "copyright", "releaseType")
+    build = look.call("/appStoreVersions/#{version['id']}/build")
+    puts "  build chosen: #{build ? build.dig('attributes', 'version') : 'NONE'}"
+    review = look.call("/appStoreVersions/#{version['id']}/appStoreReviewDetail")
+    puts "  review: #{review ? filled.call(review, 'contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail', 'notes') : 'MISSING'}"
+  end
+  api.get("/builds", "filter[app]" => id, "sort" => "-uploadedDate", "limit" => 3)["data"].each do |build|
+    puts "upload #{build['attributes'].slice('version', 'processingState', 'usesNonExemptEncryption', 'minOsVersion', 'expired')}"
+  end
+  puts "Not visible from here: App Privacy answers, EU trader status, agreements"
+end
+
 def localization(api, parent_path, child, type, parent_type, parent_id, attributes)
   path = "#{parent_path}/#{child}"
   found = list(api, path).find { |item| item.dig("attributes", "locale") == LOCALE }
@@ -244,7 +281,10 @@ metadata = JSON.parse(File.read(METADATA))
 
 case command
 when "check" then check(metadata)
-when "inspect" then inspect_listing(Api.new)
+when "inspect"
+  api = Api.new
+  inspect_listing(api)
+  missing(api)
 when "text"
   abort "Type UPDATE in --confirm to change the listing" unless options[:confirm] == "UPDATE"
   check(metadata)

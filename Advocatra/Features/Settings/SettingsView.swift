@@ -28,7 +28,11 @@ struct SettingsView: View {
                 SecuritySection(model: model)
                 Section {
                     LabeledContent("Version", value: Self.version)
-                    Link("Source code", destination: URL(string: "https://github.com/johnarleyburns/advocatra-ios")!)
+                    // App Review Guideline 5.1.1(i): the policy has to be easy to find in the app.
+                    Link("Privacy Policy", destination: URL(string: "https://johnarleyburns.github.io/advocatra-ios/privacy.html")!)
+                    Link("Terms", destination: URL(string: "https://johnarleyburns.github.io/advocatra-ios/terms.html")!)
+                    Link("Support", destination: URL(string: "https://johnarleyburns.github.io/advocatra-ios/support.html")!)
+                    Link("Source Code", destination: URL(string: "https://github.com/johnarleyburns/advocatra-ios")!)
                 } header: {
                     Text("About")
                 } footer: {
