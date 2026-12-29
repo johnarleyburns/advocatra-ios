@@ -161,6 +161,8 @@ def missing(api)
     rating = look.call("/appInfos/#{info['id']}/ageRatingDeclaration")
     open = (rating || {}).fetch("attributes", {}).select { |_, value| value.nil? }.keys
     puts "age rating: #{rating ? "#{open.length} of #{rating['attributes'].length} answers open" : 'MISSING'} (#{info.dig('attributes', 'appStoreAgeRating') || 'no rating'})"
+    puts "  open: #{open.join(', ')}" unless open.empty?
+    puts "  answered: #{(rating || {}).fetch('attributes', {}).compact}"
   end
   list(api, "/apps/#{id}/appStoreVersions").each do |version|
     puts "version #{version.dig('attributes', 'versionString')}: #{version.dig('attributes', 'appStoreState')}, " +
