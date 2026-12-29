@@ -11,10 +11,11 @@ struct ListColumns<Leading: View, Trailing: View>: View {
     @ViewBuilder let leading: Leading
     @ViewBuilder let trailing: Trailing
     @State private var width: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         Group {
-            if width >= 640 {
+            if width >= 640, !textSize.isAccessibilitySize {
                 HStack(spacing: 0) {
                     List { leading }
                     List { trailing }

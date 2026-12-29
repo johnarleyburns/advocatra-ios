@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
 import AdvocatraForms
+import AdvocatraViews
 import SwiftUI
 
 enum PolicyPaper {
@@ -53,11 +54,11 @@ struct PoliciesView: View {
                         Text(isExpected ? "Not on file" : "Optional for you")
                     }
                 }
-                .font(.footnote).foregroundStyle(policy == nil && isExpected || isDue ? Color.orange : .secondary)
+                .font(.footnote).foregroundStyle(policy == nil && isExpected || isDue ? Color.attention : .secondary)
             }
         } icon: {
             Image(systemName: policy == nil ? "circle.dashed" : isDue ? "clock.badge.exclamationmark" : "checkmark.circle.fill")
-                .foregroundStyle(policy != nil && !isDue ? Color.green : .secondary)
+                .foregroundStyle(policy != nil && !isDue ? Color.good : .secondary)
         }
     }
 }
@@ -110,7 +111,7 @@ struct PolicyView: View {
             } footer: {
                 Text("If you have this policy already. It counts from today.")
             }
-            if let problem { Text(problem).foregroundStyle(.red) }
+            if let problem { ProblemText(problem) }
             Section { LabeledContent("Source") { SourceButton(citation: kind.basis) } }
         }
         .myInfo(model)
@@ -264,19 +265,18 @@ struct PolicyPaperView: View {
                 ContentUnavailableView("This policy could not be opened", systemImage: "doc.badge.exclamationmark")
             }
         }
-        .safeAreaInset(edge: .top) {
+        .safeAreaBar(edge: .top) {
             if policy.kind.isSensitive {
                 Text("Names your devices, providers and gaps. Share it only with somebody who may ask for it.")
                     .font(.footnote).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal).padding(.vertical, 8)
-                    .background(.bar)
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaBar(edge: .bottom) {
             if let clientId {
                 Button("The Client Got It") {
                     if model.save({ $0.mark(.privacyNotice, taxpayerId: clientId, on: model.today, id: model.newId()) }) { dismiss() }
                 }
-                .buttonStyle(.borderedProminent).controlSize(.large).padding()
+                .mainAction().controlSize(.large).padding()
             }
         }
         .navigationTitle(policy.title)

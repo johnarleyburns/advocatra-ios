@@ -158,7 +158,7 @@ struct ConcernForm: View {
                     Text("How it was settled")
                 }
                 PrivateSection(isPrivate: $isPrivate)
-                if let problem { Text(problem).foregroundStyle(.red) }
+                if let problem { ProblemText(problem) }
                 if concern != nil { Button("Delete Concern", role: .destructive) { confirmingDelete = true } }
             }
             .myInfo(model)

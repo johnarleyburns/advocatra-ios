@@ -23,6 +23,7 @@ struct FormEditorView: View {
     @State private var hasMadeRoom = false
     @Environment(\.clientList) private var clientList
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     enum Side: String, CaseIterable {
         case entries = "Entries"
@@ -77,7 +78,7 @@ struct FormEditorView: View {
                 ContentUnavailableView("This form could not be opened", systemImage: "doc")
             }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
+        .safeAreaBar(edge: .top, spacing: 0) {
             if !isWide {
                 Picker("Show", selection: $shows) {
                     ForEach(Side.allCases, id: \.self) { Text($0.rawValue).tag($0) }
@@ -85,7 +86,6 @@ struct FormEditorView: View {
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
                 .padding(.vertical, 8)
-                .background(.bar)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -134,7 +134,7 @@ struct FormEditorView: View {
         hasMadeRoom = true
         hidList = true
         // After this layout pass, which would undo it.
-        Task { withAnimation { clientList.wrappedValue = .detailOnly } }
+        Task { withAnimation(reduceMotion ? nil : .default) { clientList.wrappedValue = .detailOnly } }
     }
 
     private func entries(_ map: FormMap, _ info: FormInfo) -> some View {
@@ -216,7 +216,7 @@ struct FormEditorView: View {
                     .autocorrectionDisabled()
                     .accessibilityLabel(field.label)
                 if let max = field.max, let count = values[field.id]?.count, count > max {
-                    Text("The form has room for \(max) characters.").font(.footnote).foregroundStyle(.red)
+                    ProblemText("The form has room for \(max) characters.").font(.footnote)
                 }
             }
         }

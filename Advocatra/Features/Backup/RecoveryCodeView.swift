@@ -23,9 +23,16 @@ struct RecoveryCodeView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text(code.text).font(.title2.monospaced().weight(.semibold)).lineLimit(1).minimumScaleFactor(0.4)
-                        .frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 8).textSelection(.enabled)
-                        .accessibilityLabel(code.text.map(String.init).joined(separator: " "))
+                    // On one line if it fits, and never broken inside a group.
+                    ViewThatFits(in: .horizontal) {
+                        Text(code.text).lineLimit(1).fixedSize()
+                        Text(code.text).font(.headline.monospaced()).lineLimit(1).fixedSize()
+                        Text(code.text.replacingOccurrences(of: "-", with: "-\n"))
+                    }
+                    .font(.title2.monospaced().weight(.semibold))
+                    .frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 8).textSelection(.enabled)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(code.text.map(String.init).joined(separator: " "))
                     if let pdf = Self.pdf(code) { SharePDFButton(pdf: pdf, name: "Advocatra recovery code") }
                 } footer: {
                     Text(

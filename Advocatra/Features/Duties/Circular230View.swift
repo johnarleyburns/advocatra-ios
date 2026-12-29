@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 
 /// What the records say about the duties of Circular 230, for the whole practice, as a list to work through.
@@ -13,7 +14,7 @@ struct Circular230View: View {
         ListColumns {
             if findings.isEmpty {
                 Section {
-                    Label("Nothing to do that shows in your records", systemImage: "checkmark.seal.fill").foregroundStyle(.green)
+                    Label("Nothing to do that shows in your records", systemImage: "checkmark.seal.fill").foregroundStyle(Color.good)
                 }
             }
             if !urgent.isEmpty {
@@ -104,20 +105,20 @@ struct FindingRow: View {
     }
 
     private func button(_ action: @escaping () -> Void) -> some View {
-        Button(action: action) { label.contentShape(Rectangle()) }.foregroundStyle(.primary)
+        Button(action: action) { label.contentShape(Rectangle()) }.foregroundStyle(.primary).opensSource(finding.section)
     }
 
     private var label: some View {
         HStack(alignment: .firstTextBaseline) {
             Image(systemName: finding.isUrgent ? "exclamationmark.circle.fill" : "circle")
-                .foregroundStyle(finding.isUrgent ? Color.orange : .secondary)
+                .foregroundStyle(finding.isUrgent ? Color.attention : .secondary)
                 .accessibilityLabel(finding.isUrgent ? "Do first" : "To do")
             VStack(alignment: .leading, spacing: 2) {
                 Text(finding.title)
                 if showsClient, let client = finding.taxpayerId.flatMap(model.records.taxpayer) {
                     Text(client.name).font(.footnote).foregroundStyle(.secondary)
                 }
-                if let due = finding.due { Text(DueText.text(due, today: model.today)).font(.footnote).foregroundStyle(.orange) }
+                if let due = finding.due { Text(DueText.text(due, today: model.today)).font(.footnote).foregroundStyle(Color.attention) }
                 Text(finding.about).font(.footnote).foregroundStyle(.secondary)
                 SourceButton(citation: finding.section, title: finding.section.hasPrefix("10.") ? "Section \(finding.section)" : nil)
                     .font(.caption)
@@ -146,6 +147,7 @@ struct YearlyCheckView: View {
                             SourceButton(citation: question.section, title: "Section \(question.section)").font(.caption)
                         }
                     }
+                    .opensSource(question.section)
                 }
             } footer: {
                 Text("In our words, not those of the law. If one is not true, put it right before you tick it.")

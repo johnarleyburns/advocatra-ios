@@ -85,7 +85,7 @@ struct DocumentForm: View {
                 }
                 TextField("Tax year, if it has one", text: $year).keyboardType(.numberPad)
                 PrivateSection(isPrivate: $isPrivate)
-                if let problem { Text(problem).foregroundStyle(.red) }
+                if let problem { ProblemText(problem) }
                 Section { PDFPreview(data: incoming.pdf).frame(height: 360) }
             }
             .myInfo(model)

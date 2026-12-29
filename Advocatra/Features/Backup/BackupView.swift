@@ -24,7 +24,7 @@ struct BackupView: View {
         Form {
             if model.needsCode { codeFirst }
             if let plan = model.backupPlan { running(plan) } else { setup }
-            if let problem = model.backupProblem { Text(problem).foregroundStyle(.red) }
+            if let problem = model.backupProblem { ProblemText(problem) }
         }
         .navigationTitle("Backup")
         .navigationBarTitleDisplayMode(.inline)
@@ -199,7 +199,7 @@ struct RestoreView: View {
                                 + "by itself after a few minutes. A backup from before December 29, 2026 may have a password of yours instead.")
                     }
                 }
-                if let message = model.errorMessage { Text(message).foregroundStyle(.red) }
+                if let message = model.errorMessage { ProblemText(message) }
                 Button {
                     Task {
                         guard let file else { return }

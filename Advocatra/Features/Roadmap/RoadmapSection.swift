@@ -32,7 +32,6 @@ struct RoadmapSection: View {
                 }
             }
             .padding(.vertical, 4)
-            .accessibilityElement(children: .combine)
             .confirmationDialog(
                 "Go on in \(leaving?.category.title ?? "")?", isPresented: Binding(get: { leaving != nil }, set: { if !$0 { leaving = nil } }),
                 titleVisibility: .visible, presenting: leaving

@@ -82,7 +82,7 @@ private struct ServiceForm: View {
                     Text("By the hour").tag(ServicePricing.hourly)
                 }
                 TextField("Amount in dollars", text: $amount).keyboardType(.decimalPad)
-                if let problem { Text(problem).foregroundStyle(.red) }
+                if let problem { ProblemText(problem) }
             }
             .navigationTitle(service == nil ? "New Service" : "Edit Service")
             .navigationBarTitleDisplayMode(.inline)

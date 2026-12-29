@@ -26,7 +26,7 @@ struct AgreementView: View {
                         LabeledContent("Not billed yet", value: Cents.text(unbilled))
                         Button("Make an Invoice", systemImage: "doc.badge.plus") { invoicing = true }
                     }
-                    if let problem { Text(problem).foregroundStyle(.red) }
+                    if let problem { ProblemText(problem) }
                 }
                 if !invoices.isEmpty { InvoiceRows(model: model, invoices: invoices) }
             } trailing: {
@@ -146,7 +146,7 @@ private struct TimeForm: View {
                 TextField("Hours, such as 0.25", text: $hours).keyboardType(.decimalPad)
                 DatePicker("Day", selection: $date, in: ...Date(), displayedComponents: .date)
                 if agreement.pricingType == .hourly { Toggle("Billable", isOn: $billable) }
-                if let problem { Text(problem).foregroundStyle(.red) }
+                if let problem { ProblemText(problem) }
             }
             .myInfo(model)
             .navigationTitle(entry == nil ? "Add Time" : "Edit Time")

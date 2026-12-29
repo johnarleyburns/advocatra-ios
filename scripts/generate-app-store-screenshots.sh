@@ -3,10 +3,12 @@
 #
 # App Store screenshots of the demo practice, from a Debug build, on a Mac.
 #
-#   scripts/generate-app-store-screenshots.sh --mode iphone|iphone-large|ipad|ipad-layouts --output DIR
+#   scripts/generate-app-store-screenshots.sh --mode iphone|iphone-large|iphone-access|ipad|ipad-layouts --output DIR
 #
 # ipad-layouts draws the app at the size of an iPad on its side, an iPad mini both ways up and an 11-inch iPad. It is only for
 # looking at the layout.
+#
+# iphone-access uses the largest text with Increase Contrast, also only for looking.
 #
 # One simulator per run: several on one runner can crash the simulator service.
 # Light and dark are both captured. The app is started with
@@ -33,12 +35,15 @@ if [ "$mode" = ipad-layouts ]; then
     looks="landscape:1376x1032 mini:744x1133 mini-landscape:1133x744 eleven:834x1194 air:820x1180"
     SCREENS="home client matter agreement invoice entries education"
 fi
+if [ "$mode" = iphone-access ]; then
+    SCREENS="home roadmap client matter stops recovery-code duties policies education agreement invoice entries settings backup"
+fi
 derived="${ADVOCATRA_DERIVED_DATA:-${RUNNER_TEMP:-/tmp}/advocatra-screenshots}"
 
 # The newest device of the size, and the sizes that App Store Connect takes:
 # developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications
 case "$mode" in
-    iphone) devices=$'iPhone 18 Pro\niPhone 17 Pro\niPhone 17'; sizes="1206x2622 1179x2556" ;;
+    iphone | iphone-access) devices=$'iPhone 18 Pro\niPhone 17 Pro\niPhone 17'; sizes="1206x2622 1179x2556" ;;
     iphone-large) devices=$'iPhone 18 Pro Max\niPhone 17 Pro Max\niPhone 16 Pro Max'; sizes="1320x2868 1290x2796 1260x2736" ;;
     ipad | ipad-layouts) devices=$'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Air 13-inch (M4)\niPad Air 13-inch (M3)'; sizes="2064x2752 2048x2732" ;;
     *) echo "unknown mode: $mode" >&2; exit 2 ;;
@@ -77,6 +82,10 @@ xcrun simctl status_bar "$udid" override --time "$clock" --batteryState charged 
     --wifiBars 3 --cellularBars 4 || true
 xcrun simctl uninstall "$udid" "$BUNDLE" 2>/dev/null || true
 xcrun simctl install "$udid" "$derived/Build/Products/Debug-iphonesimulator/Advocatra.app"
+if [ "$mode" = iphone-access ]; then
+    xcrun simctl ui "$udid" content_size accessibility-extra-extra-extra-large
+    xcrun simctl ui "$udid" increase_contrast enabled
+fi
 marker="$(xcrun simctl get_app_container "$udid" "$BUNDLE" data)/Documents/demo-ready"
 
 for look in $looks; do

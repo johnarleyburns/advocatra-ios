@@ -89,7 +89,7 @@ struct MatterForm: View {
                 Section("Notes") {
                     TextField("Notes", text: $notes, axis: .vertical).lineLimit(3...10)
                 }
-                if let problem { Text(problem).foregroundStyle(.red) }
+                if let problem { ProblemText(problem) }
             }
             .myInfo(model)
             .navigationTitle(matter == nil ? "New Matter" : "Edit Matter")

@@ -53,6 +53,10 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
 - SwiftUI with system components. `@Observable` only.
 - iPad (owner, 2026-12-26): clients beside what is open, `ListColumns` for long lists, entries beside the form.
   A sheet with more than a few fields, or a paper in it, gets `.presentationSizing(.page)`.
+- Design (owner, 2026-12-29): Apple's guidelines. System text styles only, nothing under 11 points. Liquid Glass comes from the
+  system's bars and controls, never from us in content. Our own colors are in `Palette`, where tests measure their contrast.
+- Everybody can use it (owner, 2026-12-29): `docs/ACCESSIBILITY.md`. No meaning by color alone, `ProblemText` for errors, a name for
+  every control, and every page works at the largest text. `scripts/audit-accessibility.sh` runs Apple's audit on every screen.
 - XcodeGen: edit `project.yml`, never the Xcode project.
 - The demo practice is Debug-only and invented; screenshots, store text and site: `marketing/README.md`.
 - Bundle id `guru.parso.advocatra`, team `3264Y8YUGV`.

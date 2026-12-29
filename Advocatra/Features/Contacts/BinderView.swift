@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
 import AdvocatraForms
+import AdvocatraViews
 import SwiftUI
 
 /// Chooses what goes into a client's binder. Nothing leaves the app before the finished PDF has been shown.
@@ -63,7 +64,7 @@ struct BinderView: View {
                     if isMaking { ProgressView() } else { Label("Make the Binder", systemImage: "books.vertical") }
                 }
                 .disabled(isMaking)
-                if failed { Text("The binder could not be made.").foregroundStyle(.red) }
+                if failed { ProblemText("The binder could not be made.") }
             }
         } trailing: {
             if !documents.isEmpty {
@@ -76,7 +77,7 @@ struct BinderView: View {
                                     [document.type.title, document.taxYear.map(String.init), document.isKeptPrivate ? "Private" : nil]
                                         .compactMap(\.self).joined(separator: " · ")
                                 )
-                                .font(.footnote).foregroundStyle(document.isKeptPrivate ? .red : .secondary)
+                                .font(.footnote).foregroundStyle(document.isKeptPrivate ? Color.problem : .secondary)
                             }
                         }
                     }
@@ -101,10 +102,10 @@ struct BinderView: View {
         .navigationDestination(item: $finished) { binder in
             PDFPreview(data: binder.pdf)
                 .ignoresSafeArea(edges: .bottom)
-                .safeAreaInset(edge: .top, spacing: 0) {
+                .safeAreaBar(edge: .top, spacing: 0) {
                     if !binder.missing.isEmpty {
-                        Text("Not in it, because the file could not be opened: \(binder.missing.joined(separator: ", "))")
-                            .font(.footnote).padding(8).frame(maxWidth: .infinity).background(.orange.opacity(0.25))
+                        Label("Not in it, because the file could not be opened: \(binder.missing.joined(separator: ", "))", systemImage: "exclamationmark.triangle")
+                            .font(.footnote).padding(.horizontal).padding(.vertical, 8).frame(maxWidth: .infinity)
                     }
                 }
                 .myInfo(model)

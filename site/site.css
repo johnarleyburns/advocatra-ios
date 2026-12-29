@@ -1,13 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 :root {
   color-scheme: light dark;
-  --paper: #ffffff; --panel: #f2f5fa; --ink: #0e1a33; --soft: #51607c; --rule: #d9e0ec; --link: #0b3f96;
-  --prep: #0a7aff; --filed: #0b9fae; --exam: #e07a00; --appeals: #a531c9; --court: #d9362b; --collect: #23994a;
+  --paper: #ffffff; --panel: #f2f5fa; --ink: #0e1a33; --soft: #51607c; --rule: #d9e0ec; --link: #0a5f9e;
+  --prep: #4a44c4; --filed: #006c7b; --exam: #a34a00; --appeals: #8e24a8; --court: #b71c26; --collect: #1b7a35;
   --frame: #10182a;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0b1120; --panel: #131c30; --ink: #eef2fb; --soft: #a5b2cc; --rule: #26324c; --link: #8db8ff; --frame: #2a3550;
+    --paper: #0b1120; --panel: #131c30; --ink: #eef2fb; --soft: #a5b2cc; --rule: #26324c; --link: #8ccbff; --frame: #2a3550;
+    --prep: #b4b6ff; --filed: #45d5e3; --exam: #ffa654; --appeals: #e79bff; --court: #ff9a9c; --collect: #4ad968;
   }
 }
 * { box-sizing: border-box; }

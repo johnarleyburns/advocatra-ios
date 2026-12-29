@@ -9,6 +9,10 @@ on:
       - AdvocatraCore/Demo/**
       - Advocatra/Demo/**
       - Advocatra/Resources/AppIcon.icon/**
+      - Advocatra/Features/**
+      - AdvocatraViews/**
+      - AdvocatraAudit/**
+      - scripts/audit-accessibility.sh
       - scripts/generate-app-store-screenshots.sh
       - scripts/flatten-png.swift
       - .github/workflows/app-store-screenshots.yml
@@ -42,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: ${{ fromJSON(inputs.modes || '["iphone", "iphone-large", "ipad", "ipad-layouts"]') }}
+        mode: ${{ fromJSON(inputs.modes || '["iphone", "iphone-large", "iphone-access", "ipad", "ipad-layouts"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -86,6 +90,23 @@ jobs:
           name: icon
           path: ${{ runner.temp }}/icon
           if-no-files-found: error
+
+  accessibility:
+    name: Accessibility audit
+    if: github.event_name == 'pull_request'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Audit every screen
+        run: bash scripts/audit-accessibility.sh
 
   listing:
     name: App Store listing (${{ inputs.action }})

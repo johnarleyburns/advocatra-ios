@@ -73,7 +73,7 @@ struct RemindersSection: View {
         Section {
             Toggle("Remind Me", isOn: isOn)
             if blocked, isOn.wrappedValue {
-                Text("Notifications for Advocatra are turned off on this phone.").foregroundStyle(.red)
+                ProblemText("Notifications for Advocatra are turned off on this phone.")
                 Button("Open iOS Settings") {
                     if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
                 }

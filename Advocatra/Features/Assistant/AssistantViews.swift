@@ -58,7 +58,7 @@ struct AssistantSettingsView: View {
                             + "Connecting sends nothing about a client.")
                 }
             }
-            if let problem = model.problem { Text(problem).foregroundStyle(.red) }
+            if let problem = model.problem { ProblemText(problem) }
         }
         .navigationTitle("Assistant")
         .navigationBarTitleDisplayMode(.inline)
@@ -130,7 +130,7 @@ struct AskAssistantView: View {
                 }
             }
         }
-        if let problem = assistant.problem { Text(problem).foregroundStyle(.red) }
+        if let problem = assistant.problem { ProblemText(problem) }
         if let brief {
             Section {
                 Button {
