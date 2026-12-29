@@ -23,4 +23,12 @@ if [ -n "$others" ]; then
     printf '%s\n' "$others" >&2
     exit 1
 fi
+# Tips go through the App Store (owner, 2026-12-29), and nothing else may depend on them.
+shops="$(grep -RlE 'import StoreKit' Advocatra AdvocatraCore AdvocatraForms AdvocatraStorage AdvocatraViews \
+    --include='*.swift' | grep -v '^Advocatra/Features/Support/TipJar.swift$' || true)"
+if [ -n "$shops" ]; then
+    echo "Offline guard: only TipJar.swift may use StoreKit" >&2
+    printf '%s\n' "$shops" >&2
+    exit 1
+fi
 echo "Offline guard: OK"

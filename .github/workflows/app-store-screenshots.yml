@@ -18,12 +18,15 @@ on:
         description: What to do
         type: choice
         default: screenshots
-        options: [screenshots, audit, inspect, text, apply, apply-screenshots]
+        options: [screenshots, audit, inspect, text, details, apply, apply-screenshots]
       modes:
         description: Which to capture, as a JSON list (screenshots only). Empty is all.
         required: false
       run_id:
         description: Run whose screenshots to publish (apply and apply-screenshots)
+        required: false
+      phone:
+        description: Phone number for App Review (details, the first time). It is not written into the log.
         required: false
       confirm:
         description: Type UPDATE to change the listing (text, apply and apply-screenshots)
@@ -118,6 +121,11 @@ jobs:
         env:
           CONFIRM: ${{ inputs.confirm }}
         run: ruby scripts/app_store_listing.rb text --confirm "$CONFIRM"
+      - name: Details
+        if: inputs.action == 'details'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: ruby scripts/app_store_listing.rb details --confirm "$CONFIRM"
       - name: Get the screenshots
         if: startsWith(inputs.action, 'apply')
         env:

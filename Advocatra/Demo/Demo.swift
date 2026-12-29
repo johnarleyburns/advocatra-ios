@@ -15,7 +15,7 @@ enum Demo {
         case clientRoadmap = "client-roadmap"
         case entries, filled, guide
         /// Shown as sheets, to look at them. They are not in the store.
-        case settings, sources, backup, stops, study, education, course
+        case settings, about, tips, sources, backup, stops, study, education, course
         case myInfo = "my-info"
         case binder, contact, duties, concern, policies, policy, lookup, conflict
         case recoveryCode = "recovery-code"
@@ -25,7 +25,7 @@ enum Demo {
         case everyStop = "every-stop"
         case newMatter = "new-matter"
 
-        var isSheet: Bool { [.settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern, .conflict, .recoveryCode].contains(self) }
+        var isSheet: Bool { [.settings, .about, .tips, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern, .conflict, .recoveryCode].contains(self) }
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
@@ -147,6 +147,8 @@ private struct DemoScreens: ViewModifier {
                 Group {
                     switch Demo.screen {
                     case .settings: SettingsView(model: model)
+                    case .about: SettingsView(model: model).defaultScrollAnchor(.bottom)
+                    case .tips: NavigationStack { TipJarView() }
                     case .backup: NavigationStack { BackupView(model: model) }
                     case .stops: NavigationStack { StopsView(category: .collection, current: "submitted") { _ in } }
                     case .matterRoadmap:
@@ -244,7 +246,7 @@ private struct DemoDestination: View {
         case .entries: FormEditorView(model: model, draftId: Demo.formDraftId)
         case .guide: MatterView(model: model, matterId: "tomas-ia")
         case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
-        case .home, .client, .matter, .settings, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .study, .education, .course,
+        case .home, .client, .matter, .settings, .about, .tips, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .study, .education, .course,
             .myInfo, .contact, .concern, .conflict, .recoveryCode:
             EmptyView()
         }

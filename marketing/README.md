@@ -48,17 +48,13 @@ capture again.
 
 ## Set by hand in App Store Connect
 
-Suggestions, for the owner to decide:
+`marketing/app-details.json` holds the owner's answers of 2026-12-29: category, copyright, content rights, age rating, countries and
+the notes for App Review. `gh workflow run app-store -f action=details -f confirm=UPDATE` writes them and chooses the newest build.
 
-- **Category:** Business. Second: Productivity.
-- **Privacy label:** for the owner to decide before release. We receive nothing, but a person can connect an
-  assistant with a key of their own, and Apple also asks about data that goes to others.
-- **Copyright:** 2026 Parso Consulting.
-- **Price:** open.
-- **Notes for App Review:** "Advocatra has no account and no server. The assistant is optional and needs the person's own API key. The device needs a passcode. On first launch, tap Start.
-  Then tap + to add a client. The app prepares IRS Forms 2848 and 8821 as
-  PDFs and never submits anything. It is not affiliated with the IRS; the forms are the official ones from
-  irs.gov."
+It also makes the app free and sets up the three tips, and `apply` or `apply-screenshots` adds their picture for App Review.
+The first in-app purchases have to be attached to the version by hand before it is submitted, and they need the Paid Apps agreement.
+
+By hand: the phone number for App Review (never in this public repository), the App Privacy answers and the trader status.
 
 ## Website
 
