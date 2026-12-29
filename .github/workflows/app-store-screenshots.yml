@@ -24,6 +24,9 @@ on:
       run_id:
         description: Run whose screenshots to publish (apply and apply-screenshots)
         required: false
+      phone:
+        description: Phone number for App Review (details, the first time). It is not written into the log.
+        required: false
       confirm:
         description: Type UPDATE to change the listing (text, apply and apply-screenshots)
         required: false

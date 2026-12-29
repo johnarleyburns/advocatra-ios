@@ -224,10 +224,17 @@ def details(api, wanted)
     rescue SystemExit
       nil
     end
-    # Apple takes no contact without a phone number, and that is typed there by hand.
-    next "enter the contact with a phone number in App Store Connect first" unless found
+    # Apple takes no new contact without a phone number. It is no part of this public repository, and is never printed.
+    phone = review_phone
+    answers = phone ? wanted["review"].merge("contactPhone" => phone) : wanted["review"]
+    if found
+      api.patch("/appStoreReviewDetails/#{found['id']}", "appStoreReviewDetails", found["id"], answers)
+    else
+      next "needs a phone number the first time" unless phone
 
-    api.patch("/appStoreReviewDetails/#{found['id']}", "appStoreReviewDetails", found["id"], wanted["review"])
+      api.post("/appStoreReviewDetails", "appStoreReviewDetails", answers,
+               { appStoreVersion: { data: { type: "appStoreVersions", id: version["id"] } } })
+    end
     "contact and notes set"
   end
   step.call("countries") { countries(api, id, wanted["territories"]) }
@@ -238,6 +245,13 @@ def details(api, wanted)
   end
   missing(api)
   abort "Refused: #{failed.join(', ')}" unless failed.empty?
+end
+
+# Straight from the event, because GitHub writes the environment of a step into the public log.
+def review_phone
+  event = ENV.fetch("GITHUB_EVENT_PATH", nil)
+  phone = event && JSON.parse(File.read(event)).dig("inputs", "phone")
+  phone unless phone.to_s.strip.empty?
 end
 
 def countries(api, id, wanted)
