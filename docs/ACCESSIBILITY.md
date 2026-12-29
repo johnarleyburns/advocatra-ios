@@ -20,8 +20,9 @@ and the criteria of the Accessibility Nutrition Labels in App Store Connect.
 
 ## Checked by a machine
 
-`scripts/audit-accessibility.sh` runs Apple's audit on every screen of the demo practice, in light and dark, on every pull request
-that changes a screen. `iphone-access` in the screenshots shows the largest text with Increase Contrast.
+`scripts/audit-accessibility.sh` runs Apple's audit on every screen of the demo practice, in light and dark, with Increase Contrast. It takes half an
+hour, so it is started by hand after a change to the screens: `gh workflow run app-store -f action=audit`. What it ignores is written in
+`AccessibilityAudit.swift` with the reason. `iphone-access` in the screenshots shows the largest text with Increase Contrast.
 
 ## Only a person can check
 

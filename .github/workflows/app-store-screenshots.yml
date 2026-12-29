@@ -9,10 +9,6 @@ on:
       - AdvocatraCore/Demo/**
       - Advocatra/Demo/**
       - Advocatra/Resources/AppIcon.icon/**
-      - Advocatra/Features/**
-      - AdvocatraViews/**
-      - AdvocatraAudit/**
-      - scripts/audit-accessibility.sh
       - scripts/generate-app-store-screenshots.sh
       - scripts/flatten-png.swift
       - .github/workflows/app-store-screenshots.yml
@@ -22,7 +18,7 @@ on:
         description: What to do
         type: choice
         default: screenshots
-        options: [screenshots, inspect, text, apply, apply-screenshots]
+        options: [screenshots, audit, inspect, text, apply, apply-screenshots]
       modes:
         description: Which to capture, as a JSON list (screenshots only). Empty is all.
         required: false
@@ -77,7 +73,7 @@ jobs:
 
   accessibility:
     name: Icon and accessibility audit
-    if: github.event_name == 'pull_request'
+    if: inputs.action == 'audit'
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
@@ -101,7 +97,7 @@ jobs:
 
   listing:
     name: App Store listing (${{ inputs.action }})
-    if: github.event_name == 'workflow_dispatch' && inputs.action != 'screenshots'
+    if: github.event_name == 'workflow_dispatch' && inputs.action != 'screenshots' && inputs.action != 'audit'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: ios-release

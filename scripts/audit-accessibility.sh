@@ -16,9 +16,13 @@ for name in names:
             if device["name"] == name:
                 print(device["udid"]); raise SystemExit
 raise SystemExit("No iPhone simulator")')"
+xcrun simctl boot "$udid" 2>/dev/null || true
+xcrun simctl bootstatus "$udid" -b >/dev/null
+xcrun simctl ui "$udid" increase_contrast enabled
 log="${RUNNER_TEMP:-/tmp}/audit.log"
 status=0
 xcodebuild test -project Advocatra.xcodeproj -scheme AdvocatraAudit -destination "platform=iOS Simulator,id=$udid" \
     -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > "$log" 2>&1 || status=$?
-grep -E "^AUDIT|error:|Executed .* tests|\*\* TEST" "$log" | sort -u || true
+grep -E "^AUDIT |^AUDIT-IGNORED|error:|Executed .* tests|\*\* TEST" "$log" | sort -u || true
+echo "Screens audited: $(grep -c '^AUDITED' "$log") of 62"
 exit "$status"
