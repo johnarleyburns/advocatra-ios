@@ -12,10 +12,26 @@ public enum BackupFolder {
     }
 
     /// Replaces a file of that name in one step. Returns the mark to use from now on, because marks can get old.
-    public static func write(_ file: Data, named name: String, in mark: Data) throws -> Data {
+    static func write(_ file: URL, named name: String, in mark: Data) throws -> Data {
         let (folder, isStale) = try folder(mark)
         return try inside(folder) {
-            try coordinate(folder.appendingPathComponent(name), .forReplacing) { try file.write(to: $0, options: .atomic) }
+            try coordinate(folder.appendingPathComponent(name), .forReplacing) { place in
+                // Whole or not at all: first beside it, then in one step to its name.
+                let part = place.deletingLastPathComponent().appendingPathComponent(".\(place.lastPathComponent).part")
+                try? FileManager.default.removeItem(at: part)
+                guard FileManager.default.createFile(atPath: part.path, contents: nil) else { throw Failure() }
+                do {
+                    try Backup.copy(file, to: part)
+                    if FileManager.default.fileExists(atPath: place.path) {
+                        _ = try FileManager.default.replaceItemAt(place, withItemAt: part)
+                    } else {
+                        try FileManager.default.moveItem(at: part, to: place)
+                    }
+                } catch {
+                    try? FileManager.default.removeItem(at: part)
+                    throw error
+                }
+            }
             return isStale ? try folder.bookmarkData() : mark
         }
     }

@@ -28,35 +28,49 @@ public struct Age: Sendable {
     public static func isLocked(_ file: Data) -> Bool { file.starts(with: version) }
 
     public func lock(_ file: Data, password: String, work: Int = 16) throws -> Data {
-        let fileKey = cryptography.randomBytes(16), salt = cryptography.randomBytes(16)
-        let nonce = cryptography.randomBytes(16)
-        let wrapped = try cryptography.sealChaCha(
-            fileKey, key: passwordKey(password, salt, work), nonce: Data(count: 12))
-        var output = Self.version
-        output += Data("-> scrypt \(Self.text(salt)) \(work)\n\(Self.text(wrapped))\n---".utf8)
-        output += Data(" \(Self.text(proof(of: output, fileKey)))\n".utf8)
-        output += nonce
-
-        let key = derive(fileKey, salt: nonce, "payload")
-        output.reserveCapacity(output.count + file.count + (file.count / Self.chunk + 1) * Self.tag)
-        var start = file.startIndex, index = 0
-        repeat {
-            let end = min(start + Self.chunk, file.endIndex)
-            output += try cryptography.sealChaCha(
-                Data(file[start..<end]), key: key, nonce: Self.nonce(index, isLast: end == file.endIndex))
-            (start, index) = (end, index + 1)
-        } while start < file.endIndex
+        var output = Data()
+        try lock(MemoryBytes(file), password: password, work: work) { output += $0 }
         return output
     }
 
     public func unlock(_ locked: Data, password: String) throws -> Data {
-        let locked = locked.startIndex == 0 ? locked : Data(locked)
-        guard Self.isLocked(locked),
-              let mark = locked.range(of: Data("\n--- ".utf8), in: 0..<min(4096, locked.count)),
-              let line = locked.range(of: Data("\n".utf8), in: mark.upperBound..<min(mark.upperBound + 64, locked.count)),
-              let proof = Self.data(String(decoding: locked[mark.upperBound..<line.lowerBound], as: UTF8.self))
+        var output = Data()
+        try unlock(MemoryBytes(locked), password: password) { output += $0 }
+        return output
+    }
+
+    /// A piece at a time, so that the length does not matter.
+    public func lock(_ file: any ByteSource, password: String, work: Int = 16, write: (Data) throws -> Void) throws {
+        let fileKey = cryptography.randomBytes(16), salt = cryptography.randomBytes(16)
+        let nonce = cryptography.randomBytes(16)
+        let wrapped = try cryptography.sealChaCha(
+            fileKey, key: passwordKey(password, salt, work), nonce: Data(count: 12))
+        var header = Self.version
+        header += Data("-> scrypt \(Self.text(salt)) \(work)\n\(Self.text(wrapped))\n---".utf8)
+        header += Data(" \(Self.text(proof(of: header, fileKey)))\n".utf8)
+        try write(header + nonce)
+
+        let key = derive(fileKey, salt: nonce, "payload")
+        var start = 0, index = 0
+        repeat {
+            let end = min(start + Self.chunk, file.count)
+            try pooled {
+                try write(
+                    cryptography.sealChaCha(file.bytes(start..<end), key: key, nonce: Self.nonce(index, isLast: end == file.count)))
+            }
+            (start, index) = (end, index + 1)
+        } while start < file.count
+    }
+
+    /// What is written before an error is not to be used: the end can still turn out to be missing.
+    public func unlock(_ locked: any ByteSource, password: String, write: (Data) throws -> Void) throws {
+        let top = try locked.bytes(0..<min(4096 + 64, locked.count))
+        guard Self.isLocked(top),
+              let mark = top.range(of: Data("\n--- ".utf8), in: 0..<min(4096, top.count)),
+              let line = top.range(of: Data("\n".utf8), in: mark.upperBound..<min(mark.upperBound + 64, top.count)),
+              let proof = Self.data(String(decoding: top[mark.upperBound..<line.lowerBound], as: UTF8.self))
         else { throw Failure.damaged }
-        let header = String(decoding: locked[Self.version.count..<mark.lowerBound], as: UTF8.self)
+        let header = String(decoding: top[Self.version.count..<mark.lowerBound], as: UTF8.self)
         let lines = header.split(separator: "\n", omittingEmptySubsequences: false)
         let words = lines[0].split(separator: " ")
         guard lines.count == 2, words.count == 4, words[0] == "->", words[1] == "scrypt",
@@ -68,23 +82,23 @@ public struct Age: Sendable {
         guard let fileKey = try? cryptography.openChaCha(
             wrapped, key: passwordKey(password, salt, work), nonce: Data(count: 12))
         else { throw Failure.wrongPassword }
-        guard self.proof(of: Data(locked[0..<mark.upperBound - 1]), fileKey) == proof,
+        guard self.proof(of: Data(top[0..<mark.upperBound - 1]), fileKey) == proof,
               locked.count >= line.upperBound + 16 + Self.tag
         else { throw Failure.damaged }
 
         var start = line.upperBound + 16, index = 0
-        let key = derive(fileKey, salt: Data(locked[line.upperBound..<start]), "payload")
-        var output = Data(capacity: locked.count - start)
+        let key = derive(fileKey, salt: try locked.bytes(line.upperBound..<start), "payload")
         repeat {
             let end = min(start + Self.chunk + Self.tag, locked.count)
-            guard end - start >= Self.tag, index == 0 || end - start > Self.tag,
-                  let piece = try? cryptography.openChaCha(
-                      Data(locked[start..<end]), key: key, nonce: Self.nonce(index, isLast: end == locked.count))
-            else { throw Failure.damaged }
-            output += piece
+            guard end - start >= Self.tag, index == 0 || end - start > Self.tag else { throw Failure.damaged }
+            try pooled {
+                let sealed = try locked.bytes(start..<end)
+                guard let piece = try? cryptography.openChaCha(sealed, key: key, nonce: Self.nonce(index, isLast: end == locked.count))
+                else { throw Failure.damaged }
+                try write(piece)
+            }
             (start, index) = (end, index + 1)
         } while start < locked.count
-        return output
     }
 
     private func passwordKey(_ password: String, _ salt: Data, _ work: Int) -> Data {

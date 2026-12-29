@@ -11,84 +11,119 @@ enum Zip {
 
     static func isArchive(_ file: Data) -> Bool { file.starts(with: [0x50, 0x4B, 0x03, 0x04]) }
 
-    /// `day` is what a computer shows as the date of the files.
-    static func pack(_ entries: [Entry], day: String) throws(Problem) -> Data {
-        // Without ZIP64 there is room for 65,534 files and 4 GB.
-        let size = entries.reduce(0) { $0 + $1.data.count + 2 * $1.name.utf8.count + 76 }
-        guard entries.count < 0xFFFF, size < 0xFFFF_FFFF - 22 else { throw .tooLarge }
-        let parts = day.split(separator: "-").compactMap { Int($0) }
-        let date = parts.count == 3 && parts[0] >= 1980 ? (parts[0] - 1980) << 9 | parts[1] << 5 | parts[2] : 0x21
+    /// Writes one file after the other, and the list of them at the end.
+    struct Packer {
+        private let write: (Data) throws -> Void
+        private let date: Int
+        private var position = 0
+        private var list = Data()
+        private var files = 0
 
-        var file = Data(capacity: size + 22)
-        var list = Data()
-        for (name, data) in entries {
-            let start = file.count
+        /// `day` is what a computer shows as the date of the files.
+        init(day: String, write: @escaping (Data) throws -> Void) {
+            self.write = write
+            let parts = day.split(separator: "-").compactMap { Int($0) }
+            date = parts.count == 3 && parts[0] >= 1980 ? (parts[0] - 1980) << 9 | parts[1] << 5 | parts[2] : 0x21
+        }
+
+        mutating func add(_ name: String, _ data: Data) throws {
+            // Without ZIP64 there is room for 65,534 files and 4 GB.
+            let after = position + data.count + list.count + 2 * name.utf8.count + 76 + 22
+            guard files + 1 < 0xFFFF, after < 0xFFFF_FFFF else { throw Problem.tooLarge }
             // Version 2.0, names in UTF-8, stored, at midnight.
             var common = Data()
             for value in [20, 0x0800, 0, 0, date] { common.append(value, bytes: 2) }
             for value in [Int(crc32(data)), data.count, data.count] { common.append(value, bytes: 4) }
             for value in [name.utf8.count, 0] { common.append(value, bytes: 2) }
 
-            file.append(0x0403_4B50, bytes: 4)
-            file.append(common)
-            file.append(contentsOf: name.utf8)
-            file.append(data)
+            var head = Data()
+            head.append(0x0403_4B50, bytes: 4)
+            head.append(common)
+            head.append(contentsOf: name.utf8)
 
             list.append(0x0201_4B50, bytes: 4)
             list.append(20, bytes: 2)
             list.append(common)
             // No comment, first disk, no attributes.
             list.append(Data(count: 10))
-            list.append(start, bytes: 4)
+            list.append(position, bytes: 4)
             list.append(contentsOf: name.utf8)
+
+            try write(head)
+            try write(data)
+            position += head.count + data.count
+            files += 1
         }
-        let start = file.count
-        file.append(list)
-        file.append(0x0605_4B50, bytes: 4)
-        file.append(0, bytes: 4)
-        file.append(entries.count, bytes: 2)
-        file.append(entries.count, bytes: 2)
-        file.append(list.count, bytes: 4)
-        file.append(start, bytes: 4)
-        file.append(0, bytes: 2)
+
+        func finish() throws {
+            var end = list
+            end.append(0x0605_4B50, bytes: 4)
+            end.append(0, bytes: 4)
+            end.append(files, bytes: 2)
+            end.append(files, bytes: 2)
+            end.append(list.count, bytes: 4)
+            end.append(position, bytes: 4)
+            end.append(0, bytes: 2)
+            try write(end)
+        }
+    }
+
+    static func pack(_ entries: [Entry], day: String) throws -> Data {
+        var file = Data()
+        var packer = Packer(day: day) { file.append($0) }
+        for (name, data) in entries { try packer.add(name, data) }
+        try packer.finish()
         return file
     }
 
-    /// Every file in it, whole and checked. The names can be anything: never use one as a path without a look.
-    static func unpack(_ archive: Data) throws(Problem) -> [Entry] {
-        let archive = archive.startIndex == 0 ? archive : Data(archive)
-        func number(_ at: Int, _ bytes: Int) throws(Problem) -> Int {
-            guard at >= 0, at + bytes <= archive.count else { throw .unreadable }
-            return (0..<bytes).reduce(0) { $0 | Int(archive[at + $1]) << (8 * $1) }
-        }
-        // The list of files is at the end, before a comment of 65,535 bytes at most.
-        guard
-            let end = archive.range(
-                of: Data([0x50, 0x4B, 0x05, 0x06]), options: .backwards,
-                in: max(0, archive.count - 65_557)..<archive.count)?.lowerBound
-        else { throw .unreadable }
-        guard end + 22 + (try number(end + 20, 2)) == archive.count else { throw .unreadable }
-        var at = try number(end + 16, 4)
-        var entries: [Entry] = []
-        for _ in 0..<(try number(end + 10, 2)) {
-            guard try number(at, 4) == 0x0201_4B50, try number(at + 8, 2) & 1 == 0, try number(at + 10, 2) == 0
-            else { throw .unreadable }
-            let crc = try number(at + 16, 4)
-            let size = try number(at + 24, 4)
-            let nameLength = try number(at + 28, 2)
-            let start = try number(at + 42, 4)
-            guard at + 46 + nameLength <= archive.count else { throw .unreadable }
-            let name = String(decoding: archive[at + 46..<at + 46 + nameLength], as: UTF8.self)
-            at += 46 + nameLength + (try number(at + 30, 2)) + (try number(at + 32, 2))
+    /// A file in the archive. The name can be anything: never use one as a path without a look.
+    struct Item {
+        let name: String
+        let body: Range<Int>
+        let crc: Int
+    }
 
-            guard try number(start, 4) == 0x0403_4B50 else { throw .unreadable }
-            let body = start + 30 + (try number(start + 26, 2)) + (try number(start + 28, 2))
-            guard body + size <= archive.count else { throw .unreadable }
-            let data = Data(archive[body..<body + size])
-            guard Int(crc32(data)) == crc else { throw .unreadable }
-            entries.append((name, data))
+    private static func number(_ data: Data, _ at: Int, _ bytes: Int) throws -> Int {
+        guard at >= 0, at + bytes <= data.count else { throw Problem.unreadable }
+        return (0..<bytes).reduce(0) { $0 | Int(data[data.startIndex + at + $1]) << (8 * $1) }
+    }
+
+    /// What is in it, without reading it all.
+    static func items(in archive: any ByteSource) throws -> [Item] {
+        // The list of files is at the end, before a comment of 65,535 bytes at most.
+        let tailStart = max(0, archive.count - 65_557)
+        let tail = try archive.bytes(tailStart..<archive.count)
+        guard let mark = tail.range(of: Data([0x50, 0x4B, 0x05, 0x06]), options: .backwards)?.lowerBound else { throw Problem.unreadable }
+        let end = mark - tail.startIndex
+        guard end + 22 + (try number(tail, end + 20, 2)) == tail.count else { throw Problem.unreadable }
+        let (files, listStart) = (try number(tail, end + 10, 2), try number(tail, end + 16, 4))
+        guard listStart <= tailStart + end else { throw Problem.unreadable }
+        let list = try archive.bytes(listStart..<tailStart + end)
+        var at = 0
+        var items: [Item] = []
+        for _ in 0..<files {
+            guard try number(list, at, 4) == 0x0201_4B50, try number(list, at + 8, 2) & 1 == 0, try number(list, at + 10, 2) == 0
+            else { throw Problem.unreadable }
+            let (crc, size) = (try number(list, at + 16, 4), try number(list, at + 24, 4))
+            let (nameLength, start) = (try number(list, at + 28, 2), try number(list, at + 42, 4))
+            guard at + 46 + nameLength <= list.count, start + 30 <= archive.count else { throw Problem.unreadable }
+            let name = String(decoding: list[list.startIndex + at + 46..<list.startIndex + at + 46 + nameLength], as: UTF8.self)
+            at += 46 + nameLength + (try number(list, at + 30, 2)) + (try number(list, at + 32, 2))
+
+            let head = try archive.bytes(start..<start + 30)
+            guard try number(head, 0, 4) == 0x0403_4B50 else { throw Problem.unreadable }
+            let body = start + 30 + (try number(head, 26, 2)) + (try number(head, 28, 2))
+            guard body + size <= archive.count else { throw Problem.unreadable }
+            items.append(Item(name: name, body: body..<body + size, crc: crc))
         }
-        return entries
+        return items
+    }
+
+    /// Whole and checked.
+    static func data(of item: Item, in archive: any ByteSource) throws -> Data {
+        let data = try archive.bytes(item.body)
+        guard Int(crc32(data)) == item.crc else { throw Problem.unreadable }
+        return data
     }
 
     private static let table: [UInt32] = (0..<256).map { index in

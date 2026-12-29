@@ -54,7 +54,7 @@ struct LedgerExportView: View {
         .navigationTitle("Export for Saldima")
         .navigationBarTitleDisplayMode(.inline)
         .fileExporter(
-            isPresented: $exporting, document: BackupFile(data: Data(csv.utf8)), contentType: .commaSeparatedText,
+            isPresented: $exporting, document: SavedFile(data: Data(csv.utf8)), contentType: .commaSeparatedText,
             defaultFilename: "Advocatra payments \(model.today).csv"
         ) { outcome in
             if case .success = outcome { result = "Saved." } else { result = "The file was not saved." }
