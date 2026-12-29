@@ -76,6 +76,7 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 - [x] 2.8e Keep the certificate of a course as a PDF beside it.
 - [x] 2.8f My Info: the practitioner's own numbers in the top bar of every page and form, ready to copy.
 - [x] 2.8g Client binder: calls, emails, notes, questions and papers of a client, and one PDF of them for the IRS or the owner.
+- [x] 2.8l Engagement letter for all 50 states, DC and the territories: see [`ENGAGEMENT-LETTER.md`](ENGAGEMENT-LETTER.md).
 - [x] 2.8k Letters for concerns, and a conflict check against all clients: see `docs/CIRCULAR-230.md`
 - [x] 2.8j Forms, publications, law and cases open from where they are named (owner, 2026-12-28): `AdvocatraCore/Lookup`. The tables
   (IRS products, manual sections, letters, cases) are of 2026-12-28 and have to be read again each year
