@@ -246,8 +246,15 @@ public struct ContinuingEducation: Codable, Sendable, Equatable {
                         kind: .yearHours(year), text: Self.hours(missing, ethics: current.ethicsMissing, "in \(year)"),
                         due: "\(year)-12-31"))
             }
+            // 10.6(e)(2)(ii): every year has its own minimum. Hours of one year never count for another.
+            for coming in now.years where coming.year > year && coming.hoursMissing > 0 {
+                let text = "At least \(coming.hoursNeeded) hours in \(coming.year), \(coming.ethicsNeeded) of them ethics"
+                needs.append(CENeed(kind: .yearHours(coming.year), text: text, due: "\(coming.year)-12-31"))
+            }
             if !isLast, now.hoursMissing > 0 {
-                let text = Self.hours(now.hoursMissing, ethics: now.ethicsMissing, "to finish the cycle")
+                // Without the ethics of years that have ended, which no course can make up.
+                let gone = now.years.filter { $0.year < year }.reduce(0) { $0 + $1.ethicsMissing }
+                let text = Self.hours(now.hoursMissing - gone, ethics: now.ethicsMissing - gone, "in the whole cycle")
                 needs.append(CENeed(kind: .cycleHours(now.renewalYear), text: text, due: now.lastDay))
             }
         }
