@@ -224,12 +224,10 @@ def details(api, wanted)
     rescue SystemExit
       nil
     end
-    if found
-      api.patch("/appStoreReviewDetails/#{found['id']}", "appStoreReviewDetails", found["id"], wanted["review"])
-    else
-      api.post("/appStoreReviewDetails", "appStoreReviewDetails", wanted["review"],
-               { appStoreVersion: { data: { type: "appStoreVersions", id: version["id"] } } })
-    end
+    # Apple takes no contact without a phone number, and that is typed there by hand.
+    next "enter the contact with a phone number in App Store Connect first" unless found
+
+    api.patch("/appStoreReviewDetails/#{found['id']}", "appStoreReviewDetails", found["id"], wanted["review"])
     "contact and notes set"
   end
   step.call("countries") { countries(api, id, wanted["territories"]) }
