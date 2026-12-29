@@ -9,25 +9,25 @@ public enum Backup {
         case alreadyInUse
         /// None of the codes or passwords opens it.
         case wrongKey
-        /// The plan is from before there were recovery codes.
+        /// It has to be locked, and there is nothing to lock it with. It is never written open instead.
         case needsCode
         case incomplete
     }
 
     /// Everything on disk in one file, opened again and checked before it is
     /// handed over: a backup that cannot be restored is worse than none.
-    /// It is always locked. There is no way to ask for one that is not (owner, 2026-12-29).
+    /// Without a password it is an open ZIP file. `run` allows that only in iCloud Drive.
     ///
     /// The file is in a temporary folder of its own, protected like the records. Whoever takes it calls `discard`.
     /// `work` is how hard a password is to guess. Tests take less.
-    public static func make(from store: PracticeStore, password: String, today: String, work: Int = 16) throws -> URL {
+    public static func make(from store: PracticeStore, password: String?, today: String, work: Int = 16) throws -> URL {
         let file = try makeOpen(from: store, today: today)
+        guard let password else { return file }
         defer { discard(file) }
         return try lock(file, password: password, today: today, work: work)
     }
 
-    /// Only a step on the way. It never leaves the temporary folder.
-    static func makeOpen(from store: PracticeStore, today: String) throws -> URL {
+    private static func makeOpen(from store: PracticeStore, today: String) throws -> URL {
         guard let records = try store.loadData() else { throw Problem.incomplete }
         let refs = try PracticeStore.decode(records).fileRefs.sorted()
 
@@ -111,17 +111,19 @@ public enum Backup {
         }
     }
 
-    /// Puts today's backup into the plan's folder and takes away the ones whose time is over.
+    /// Puts today's backup into the plan's folder and takes away the ones whose time is over. Outside iCloud Drive it has to be locked
+    /// (owner, 2026-12-29), and that is looked up each time, because a folder can be moved.
     public static func run(
-        _ plan: BackupPlan, from store: PracticeStore, password: String, today: String, work: Int = 16
+        _ plan: BackupPlan, from store: PracticeStore, password: String?, today: String, work: Int = 16,
+        isInICloud: (Data) -> Bool? = BackupFolder.isInICloud
     ) throws -> BackupPlan {
-        guard plan.isLocked else { throw Problem.needsCode }
+        guard plan.isLocked ? password != nil : isInICloud(plan.mark) == true else { throw Problem.needsCode }
         var plan = plan
         // Read first: a change made meanwhile is then backed up the next time.
         let contents = store.digest()
-        let file = try make(from: store, password: password, today: today, work: work)
+        let file = try make(from: store, password: plan.isLocked ? password : nil, today: today, work: work)
         defer { discard(file) }
-        func name(_ day: String) -> String { BackupKeeping.fileName(on: day, isLocked: true) }
+        func name(_ day: String) -> String { BackupKeeping.fileName(on: day, isLocked: plan.isLocked) }
         plan.mark = try BackupFolder.write(file, named: name(today), in: plan.mark)
         plan.made(on: today, contents: contents)
         for day in BackupKeeping.expired(plan.days, today: today) {

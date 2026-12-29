@@ -308,7 +308,11 @@ final class AppModel {
     }
 
     /// Nil while backups are only made by hand.
-    private(set) var backupPlan: BackupPlan?
+    private(set) var backupPlan: BackupPlan? {
+        didSet { isFolderInICloud = backupPlan.map { BackupFolder.isInICloud($0.mark) ?? true } ?? false }
+    }
+    /// Where it is not, every backup is locked. A folder that cannot be reached now is asked again when a backup is made.
+    private(set) var isFolderInICloud = false
     private(set) var backupProblem: String?
     private(set) var isBackingUp = false
     /// Nothing changed since the last backup in the folder.
@@ -316,8 +320,8 @@ final class AppModel {
 
     /// The code that locks the backups, once the person has shown to have saved it.
     private(set) var savedKey: String?
-    /// A plan from before there were recovery codes. Without a password of its own it writes nothing until there is one.
-    var needsCode: Bool { backupPlan.map { $0.key == nil } ?? false }
+    /// The folder has to be locked and no code does it yet. One with a password from before there were codes goes on until then.
+    var needsCode: Bool { backupPlan.map { $0.key == nil && ($0.isLocked || !isFolderInICloud) } ?? false }
 
     /// The same code on every device of the person. A new one is kept at once, so that what was printed stays right.
     func recoveryCode() async -> RecoveryCode? {
@@ -355,13 +359,33 @@ final class AppModel {
         return true
     }
 
-    /// Begins with the first backup, so that a folder that does not work is noticed now.
+    /// True if the code was saved before. Otherwise the person has to save it first, and nothing changes until then.
+    func startLocking() async -> Bool {
+        guard let code = savedKey.flatMap(BackupKeys.load) else { return false }
+        return await codeWasSaved(code)
+    }
+
+    /// From the next backup on. Those that exist stay as they are.
+    func stopLocking() async {
+        guard let plan = backupPlan, plan.isLocked, isFolderInICloud, await DeviceLock.ask("Turn off the lock of your backups") else { return }
+        do {
+            let open = plan.locked(with: nil)
+            try store.saveBackupPlan(open)
+            backupPlan = open
+        } catch {
+            return backupProblem = "That could not be saved on this device."
+        }
+        backupProblem = nil
+        await backUp(evenIfUnchanged: true)
+    }
+
+    /// Begins with the first backup, so that a folder that does not work is noticed now. In iCloud Drive no code is needed. Anywhere else
+    /// nothing is written before there is one.
     func backUpByItself(in folder: URL) async {
         backupProblem = nil
-        guard let savedKey else { return }
         do {
             let (mark, name) = try BackupFolder.remember(folder)
-            let plan = BackupPlan(mark: mark, folder: name, key: savedKey)
+            let plan = BackupPlan(mark: mark, folder: name, key: BackupFolder.isInICloud(mark) == true ? nil : savedKey)
             try store.saveBackupPlan(plan)
             backupPlan = plan
         } catch {
@@ -380,9 +404,10 @@ final class AppModel {
 
     /// What locks the next backup. Nil also says why.
     private func backupSecret() -> String? {
-        if let plan = backupPlan, plan.key == nil {
-            if plan.isLocked, let old = DeviceSecret.backupPassword.load() { return String(decoding: old, as: UTF8.self) }
-        } else if let code = savedKey.flatMap(BackupKeys.load) {
+        if needsCode, backupPlan?.isLocked == true, let old = DeviceSecret.backupPassword.load() {
+            return String(decoding: old, as: UTF8.self)
+        }
+        if let code = savedKey.flatMap(BackupKeys.load) {
             return code.text
         }
         // While the device is locked nothing can be read. It is tried again when the app comes back.
@@ -397,7 +422,8 @@ final class AppModel {
     /// When the app is opened and when it is left, if there is something new.
     func backUp(evenIfUnchanged: Bool = false) async {
         guard stage == .open, let plan = backupPlan, !isBackingUp, evenIfUnchanged || !isBackedUp else { return }
-        guard let password = backupSecret() else { return }
+        let password = plan.isLocked ? backupSecret() : nil
+        guard !plan.isLocked || password != nil else { return }
         isBackingUp = true
         defer { isBackingUp = false }
         let (store, day) = (store, today)
@@ -406,13 +432,17 @@ final class AppModel {
                 try Backup.run(plan, from: store, password: password, today: day)
             }.value
             // Turned off, or moved to another folder, in the meantime.
-            guard backupPlan?.mark == plan.mark else { return }
+            guard backupPlan?.mark == plan.mark, backupPlan?.key == plan.key else { return }
             try store.saveBackupPlan(done)
             backupPlan = done
             backupProblem = nil
             isBackedUp = done.contents == store.digest()
             backupWasSaved()
             if stage == .open { scheduleReminders() }
+        } catch Backup.Problem.needsCode {
+            // It can have been moved since it was chosen.
+            isFolderInICloud = false
+            backupProblem = "\(plan.folder) is not in iCloud Drive, so its backups have to be locked. Open Settings, then Backup, and get your recovery code."
         } catch BackupArchive.Problem.tooLarge {
             backupProblem = "No backup was made: there are more than 4 GB of documents, which is more than one backup can hold."
         } catch is DocumentProblem {
@@ -422,7 +452,7 @@ final class AppModel {
         }
     }
 
-    /// One file to put anywhere, for the caller to move or discard. It is locked the same way as the others.
+    /// One file to put anywhere, for the caller to move or discard. It can end up in an email, so it is always locked.
     func makeBackup() async -> URL? {
         guard stage == .open else { return nil }
         backupProblem = nil

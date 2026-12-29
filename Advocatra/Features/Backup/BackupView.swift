@@ -22,7 +22,7 @@ struct BackupView: View {
 
     var body: some View {
         Form {
-            if model.savedKey == nil || model.needsCode { codeFirst }
+            if model.needsCode { codeFirst }
             if let plan = model.backupPlan { running(plan) } else { setup }
             if let problem = model.backupProblem { Text(problem).foregroundStyle(.red) }
         }
@@ -51,31 +51,51 @@ struct BackupView: View {
         Task { shown = await model.recoveryCode().map { ShownCode(code: $0, isConfirming: model.needsCode || BackupKeys.name(of: $0) != model.savedKey) } }
     }
 
+    /// Only where there is a choice.
+    private var lock: some View {
+        Section {
+            Toggle(
+                "Lock with a Recovery Code",
+                isOn: Binding(
+                    get: { model.backupPlan?.isLocked ?? false },
+                    set: { wanted in
+                        Task {
+                            if !wanted { await model.stopLocking() } else if await !model.startLocking() { showCode() }
+                        }
+                    })
+            )
+            .disabled(model.isBackingUp)
+        } footer: {
+            Text(
+                "iCloud Drive encrypts your backups, so they need no code there. With a code, not even Apple can open them, unless you already use "
+                    + "Advanced Data Protection.")
+        }
+    }
+
     private var codeFirst: some View {
         Section {
             Button("Get Your Recovery Code") { showCode() }
         } header: {
             Text("First")
         } footer: {
-            Text(
-                "Every backup is locked with it, so you need no password. "
-                    + (model.backupPlan?.isLocked == false
-                        ? "The older backups in \(model.backupPlan?.folder ?? "your folder") are not locked. Delete them once there is a new one."
-                        : "You print it or save it once."))
+            Text("This folder is not in iCloud Drive, so its backups are locked. You print or save the code once, and need no password.")
         }
     }
 
     @ViewBuilder private var setup: some View {
         Section {
             Button("Choose a Folder") { isChoosing = true }
-                .disabled(model.savedKey == nil || model.isBackingUp)
+                .disabled(model.isBackingUp)
         } footer: {
             Text(
                 "Choose one that is not only on this device, such as one in iCloud Drive. Advocatra saves a backup of everything "
-                    + "there when you open or leave the app and something has changed.")
+                    + "there when you open or leave the app and something has changed. In iCloud Drive you need no password. Anywhere else a recovery "
+                    + "code locks the backups.")
         }
         Section {
-            copyButton("Save One Copy Now").disabled(model.savedKey == nil || isCopying)
+            copyButton("Save One Copy Now").disabled(isCopying)
+        } footer: {
+            Text("A single copy can go anywhere, so it is always locked with your recovery code.")
         }
         if model.savedKey != nil { codeAgain }
     }
@@ -88,30 +108,35 @@ struct BackupView: View {
         Section {
             LabeledContent("Folder", value: plan.folder)
             LabeledContent("Last backup", value: model.lastBackup.map(DayText.text) ?? "Never")
-            LabeledContent("Locked with", value: plan.key != nil ? "Your recovery code" : plan.isLocked ? "Your old password" : "Nothing yet")
+            LabeledContent(
+                "Encrypted by",
+                value: plan.key != nil ? "Your recovery code" : plan.isLocked ? "Your old password" : model.isFolderInICloud ? "iCloud" : "Nothing yet")
         } footer: {
             Text(
                 "One file with everything for each day with changes. The last \(BackupKeeping.recent) stay, and the last one of "
-                    + "each month for \(BackupKeeping.years) years. To change the folder, turn backups off and on.")
+                    + "each month for \(BackupKeeping.years) years. To change the folder, turn backups off and on. Files from before you changed the lock stay until you delete them.")
         }
         Section {
             Button { Task { await model.backUp(evenIfUnchanged: true) } } label: {
                 if model.isBackingUp { ProgressView() } else { Text("Back Up Now") }
             }
-            .disabled(model.isBackingUp)
+            .disabled(model.isBackingUp || (model.needsCode && !plan.isLocked))
             copyButton("Save a Copy Somewhere Else").disabled(isCopying)
             Button("Turn Backups Off", role: .destructive) { isStopping = true }
                 .confirmationDialog("Turn backups off?", isPresented: $isStopping, titleVisibility: .visible) {
                     Button("Turn Off", role: .destructive) { model.stopBackingUp() }
                 } message: {
-                    Text("The backups you have stay where they are, and your recovery code still opens them.")
+                    Text("The backups you have stay where they are. Your recovery code still opens the locked ones.")
                 }
         }
-        if plan.key != nil { codeAgain }
+        if model.isFolderInICloud, !model.needsCode { lock }
+        if model.savedKey != nil { codeAgain }
     }
 
     private func copyButton(_ title: String) -> some View {
         Button {
+            // Nothing is locked with a code that nobody has saved.
+            guard model.savedKey != nil else { return showCode() }
             isCopying = true
             Task {
                 defer { isCopying = false }
