@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # The Advocatra icon
 
 **Ac**, actinium, number 89. One of the Parso element icons, beside V (Voxglass), Pt (Platterhead) and Fe (Cladiron), on the same
