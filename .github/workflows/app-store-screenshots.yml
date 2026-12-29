@@ -17,7 +17,7 @@ on:
         description: What to do
         type: choice
         default: screenshots
-        options: [screenshots, inspect, apply, apply-screenshots]
+        options: [screenshots, inspect, text, apply, apply-screenshots]
       modes:
         description: Which to capture, as a JSON list (screenshots only). Empty is all.
         required: false
@@ -25,7 +25,7 @@ on:
         description: Run whose screenshots to publish (apply and apply-screenshots)
         required: false
       confirm:
-        description: Type UPDATE to change the listing (apply and apply-screenshots)
+        description: Type UPDATE to change the listing (text, apply and apply-screenshots)
         required: false
 
 permissions:
@@ -83,6 +83,11 @@ jobs:
       - name: Inspect
         if: inputs.action == 'inspect'
         run: ruby scripts/app_store_listing.rb inspect
+      - name: Text
+        if: inputs.action == 'text'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: ruby scripts/app_store_listing.rb text --confirm "$CONFIRM"
       - name: Get the screenshots
         if: startsWith(inputs.action, 'apply')
         env:

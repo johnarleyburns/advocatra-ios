@@ -9,6 +9,8 @@
 #   ruby scripts/app_store_listing.rb apply --screenshots DIR --confirm UPDATE
 #   ruby scripts/app_store_listing.rb screenshots --screenshots DIR --confirm UPDATE   # the pictures, no text
 #
+#   ruby scripts/app_store_listing.rb text --confirm UPDATE                           # the text, no pictures
+#
 # `apply` writes the text and replaces the screenshots of the version that is
 # being prepared. It never submits anything for review.
 
@@ -164,6 +166,24 @@ def upload(api, set_id, path)
   puts "  #{File.basename(path)}"
 end
 
+def editable_version(api, id)
+  version = list(api, "/apps/#{id}/appStoreVersions").find do |item|
+    EDITABLE.include?(item.dig("attributes", "appStoreState"))
+  end
+  version || abort("App Store Connect has no version that can be edited")
+end
+
+# Writes the text, then reads it back.
+def update_text(api, metadata)
+  id = app_id(api)
+  version = editable_version(api, id)
+  apply_text(api, metadata, id, version)
+  now = current_text(api, version).fetch("attributes")
+  different = VERSION_FIELDS.reject { |field| now[field].to_s.strip == metadata.fetch(field).strip }
+  abort "Not as written: #{different.join(', ')}" unless different.empty?
+  puts "App Store Connect has the same text"
+end
+
 # Without metadata only the screenshots change.
 def apply(api, metadata, folder)
   missing = DISPLAYS.keys.flat_map { |mode| files_for(mode) }.reject { |name| File.file?(File.join(folder, name)) }
@@ -173,10 +193,7 @@ def apply(api, metadata, folder)
   abort "Screenshots with an alpha channel: #{clear.join(', ')}" unless clear.empty?
 
   id = app_id(api)
-  version = list(api, "/apps/#{id}/appStoreVersions").find do |item|
-    EDITABLE.include?(item.dig("attributes", "appStoreState"))
-  end
-  abort "App Store Connect has no version that can be edited" unless version
+  version = editable_version(api, id)
   text = metadata ? apply_text(api, metadata, id, version) : current_text(api, version)
   apply_screenshots(api, text, folder)
 end
@@ -228,10 +245,14 @@ metadata = JSON.parse(File.read(METADATA))
 case command
 when "check" then check(metadata)
 when "inspect" then inspect_listing(Api.new)
+when "text"
+  abort "Type UPDATE in --confirm to change the listing" unless options[:confirm] == "UPDATE"
+  check(metadata)
+  update_text(Api.new, metadata)
 when "apply", "screenshots"
   abort "Type UPDATE in --confirm to change the listing" unless options[:confirm] == "UPDATE"
   abort "--screenshots is required" unless options[:screenshots]
   check(metadata)
   apply(Api.new, command == "apply" ? metadata : nil, options[:screenshots])
-else abort "Use check, inspect, apply or screenshots"
+else abort "Use check, inspect, text, apply or screenshots"
 end
