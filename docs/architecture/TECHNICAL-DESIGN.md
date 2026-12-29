@@ -46,7 +46,7 @@ Application Support/Practice/
 - The app makes the code: 120 random bits and a check character. Without its last 5 characters typed from a copy, no locked backup is made.
 - `BackupKeys` keeps it in iCloud Keychain, under the name of the code, and never deletes or replaces one. Restoring tries them all first.
 - Damaged records never block a restore: they are moved to `records-damaged-N.json` once the backup has been checked.
-- The lock can be turned off. Then the file is the plain ZIP. A plan that is to be locked never writes an open file.
+- In iCloud Drive the file can be the plain ZIP. `BackupFolder.isInICloud` decides at every backup. Anywhere else it is locked or not written.
 - A plan with a password from before goes on until the code is saved.
 - A backup is opened and checked before it is handed over, and never replaces records that exist.
 - `Backup.run` writes to a folder the owner picked: one file for each day with changes. `BackupKeeping` keeps the

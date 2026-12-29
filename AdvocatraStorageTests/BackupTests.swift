@@ -188,8 +188,8 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         #expect(try new.load() == records)
     }
 
-    /// The person turned the lock off, now or in a plan of 2026-12-28, which has no key in it.
-    @Test func anOpenPlanWritesAZipFile() throws {
+    /// A plan of 2026-12-28 has no key in it.
+    @Test func onlyICloudDriveGetsAnOpenFile() throws {
         let store = PracticeStore(directory: directory())
         let records = try filled(store)
         let folder = directory()
@@ -197,7 +197,15 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         let mark = try BackupFolder.remember(folder).mark.base64EncodedString()
         let old = Data(#"{"mark":"\#(mark)","folder":"Backups","isLocked":false,"days":[]}"#.utf8)
         let plan = try JSONDecoder().decode(BackupPlan.self, from: old)
-        _ = try Backup.run(plan, from: store, password: nil, today: day)
+        for answer in [false, nil] {
+            #expect(throws: Backup.Problem.needsCode) { try Backup.run(plan, from: store, password: "x", today: day, isInICloud: { _ in answer }) }
+        }
+        // This folder is really not in iCloud Drive.
+        #expect(BackupFolder.isInICloud(plan.mark) == false)
+        #expect(throws: Backup.Problem.needsCode) { try Backup.run(plan, from: store, password: "x", today: day) }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
+
+        _ = try Backup.run(plan, from: store, password: nil, today: day, isInICloud: { _ in true })
         let file = folder.appendingPathComponent("Advocatra \(day).zip")
         #expect(!Backup.isLocked(file))
         let new = PracticeStore(directory: directory())

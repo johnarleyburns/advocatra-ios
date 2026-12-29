@@ -194,12 +194,12 @@ public enum Help {
             [
                 .init("What should I set up first?", "Your Details: your name, CAF number and address go on letters and forms."),
                 .init("What if I lose this phone?", "A backup brings everything back on a new one, and your recovery code opens it if iCloud Keychain does not. Without a backup it is gone."),
-                .init("How are backups made?", "Under Backup, choose a folder once. The recovery code locks the backups, and you save it first. From then on a backup is made when something has changed."),
+                .init("How are backups made?", "Under Backup, choose a folder once. In iCloud Drive you need no password. Anywhere else a recovery code locks the backups. From then on a backup is made when something has changed."),
                 .init(
                     "What is the recovery code for?",
-                    "It locks your backups, so that nobody else can read one. You can turn the lock off if your folder is encrypted already, as in iCloud Drive. iCloud Keychain keeps it for you. The printed code is for the day when "
+                    "It locks backups that are not in iCloud Drive, so that nobody else can read one. In iCloud Drive, which is encrypted, it is a choice. iCloud Keychain keeps it for you. The printed code is for the day when "
                         + "you cannot get into your Apple Account. If you lose both, nobody can open your backups."),
-                .init("Who can read my clients' data?", "Whoever can unlock this device. iOS encrypts the files, and other apps cannot read them. Backups are locked with your recovery code, unless you turn that off."),
+                .init("Who can read my clients' data?", "Whoever can unlock this device. iOS encrypts the files, and other apps cannot read them. Backups are encrypted by iCloud Drive, and locked with your recovery code anywhere else."),
             ]
         }
     }

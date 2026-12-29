@@ -9,14 +9,14 @@ public enum Backup {
         case alreadyInUse
         /// None of the codes or passwords opens it.
         case wrongKey
-        /// It should be locked, and there is nothing to lock it with. It is never written open instead.
+        /// It has to be locked, and there is nothing to lock it with. It is never written open instead.
         case needsCode
         case incomplete
     }
 
     /// Everything on disk in one file, opened again and checked before it is
     /// handed over: a backup that cannot be restored is worse than none.
-    /// Without a password it is an open ZIP file, for a person whose folder is encrypted already.
+    /// Without a password it is an open ZIP file. `run` allows that only in iCloud Drive.
     ///
     /// The file is in a temporary folder of its own, protected like the records. Whoever takes it calls `discard`.
     /// `work` is how hard a password is to guess. Tests take less.
@@ -111,11 +111,13 @@ public enum Backup {
         }
     }
 
-    /// Puts today's backup into the plan's folder and takes away the ones whose time is over.
+    /// Puts today's backup into the plan's folder and takes away the ones whose time is over. Outside iCloud Drive it has to be locked
+    /// (owner, 2026-12-29), and that is looked up each time, because a folder can be moved.
     public static func run(
-        _ plan: BackupPlan, from store: PracticeStore, password: String?, today: String, work: Int = 16
+        _ plan: BackupPlan, from store: PracticeStore, password: String?, today: String, work: Int = 16,
+        isInICloud: (Data) -> Bool? = BackupFolder.isInICloud
     ) throws -> BackupPlan {
-        guard !plan.isLocked || password != nil else { throw Problem.needsCode }
+        guard plan.isLocked ? password != nil : isInICloud(plan.mark) == true else { throw Problem.needsCode }
         var plan = plan
         // Read first: a change made meanwhile is then backed up the next time.
         let contents = store.digest()

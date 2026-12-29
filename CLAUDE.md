@@ -26,8 +26,8 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
   goes in after it was opened once. Nothing about a client goes into an address, but a docket number does when the owner taps it.
 - **iOS encrypts the files, not us** (owner, 2026-12-27). Every file is written with complete protection and there is
   no encryption layer of our own. A backup is locked in the public `age`
-  format with a recovery code that the app makes. The lock is on at first and can be turned off (owner, 2026-12-29: iCloud Drive and
-  pCloud encrypt what they store). When it is on and the code is missing, nothing is written. Nobody has to remember it: iCloud Keychain
+  format with a recovery code that the app makes. It is required everywhere but in iCloud Drive, which encrypts what it
+  holds (owner, 2026-12-29). `Backup.run` looks that up each time, and writes nothing if a needed code is missing. The WISP relies on it. Nobody has to remember it: iCloud Keychain
   (`BackupKeys`) and a printed copy keep it. Never delete or replace a stored code.
 - Whatever goes in can come out: a feature that keeps a new kind of file adds it to the backup in the
   same PR, with a round-trip test.

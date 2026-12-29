@@ -11,6 +11,18 @@ public enum BackupFolder {
         try inside(folder) { (try folder.bookmarkData(), folder.lastPathComponent) }
     }
 
+    /// iCloud Drive encrypts what it holds, on the way and on Apple's servers: support.apple.com/102651. iOS does not say which other service
+    /// a folder belongs to, or what that one does, so only this one counts.
+    public static func isInICloud(_ folder: URL) -> Bool {
+        folder.standardizedFileURL.path.contains("/Library/Mobile Documents/") && FileManager.default.isUbiquitousItem(at: folder)
+    }
+
+    /// Nil when the folder cannot be reached now.
+    public static func isInICloud(_ mark: Data) -> Bool? {
+        guard let url = try? folder(mark).url else { return nil }
+        return try? inside(url) { isInICloud(url) }
+    }
+
     /// Replaces a file of that name in one step. Returns the mark to use from now on, because marks can get old.
     static func write(_ file: URL, named name: String, in mark: Data) throws -> Data {
         let (folder, isStale) = try folder(mark)

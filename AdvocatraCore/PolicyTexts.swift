@@ -115,7 +115,8 @@ public enum PolicyKind: String, Codable, Sendable, CaseIterable {
             # Where client information is
             Devices: [[\(Self.devicesQuestion)]]
             Paper and backups: [[\(Self.paperQuestion)]]
-            Client files are kept in Advocatra. iOS encrypts them, and they cannot be opened while the device is locked. {{app_lock}}
+            Client files are kept in Advocatra. iOS encrypts them, and they cannot be opened while the device is locked. {{app_lock}} \
+            Every backup it makes is encrypted: iCloud encrypts those in iCloud Drive, and a recovery code that only the firm has locks all others.
 
             # Risks
             The firm considered at least these: a lost or stolen device; email that pretends to come from a client, the IRS or a software \
@@ -125,7 +126,6 @@ public enum PolicyKind: String, Codable, Sendable, CaseIterable {
 
             # Safeguards
             + Every device that holds client information is encrypted and locks by itself.
-            + Backups are encrypted: Advocatra locks them, or the service that stores them encrypts them.
             + System and app updates are installed promptly.
             + Every account that holds client information asks for a second factor when signing in.
             + Passwords are long, different for every account, and kept in a password manager.

@@ -29,7 +29,7 @@ public struct BackupPlan: Codable, Sendable, Equatable {
     /// Finds the folder again.
     public var mark: Data
     public var folder: String
-    /// False when the person leaves the encryption to the place where the folder is, such as iCloud Drive (owner, 2026-12-29).
+    /// False only for a folder in iCloud Drive, which is encrypted already (owner, 2026-12-29).
     public let isLocked: Bool
     /// Which recovery code locks the files. Nil when none does, or in a locked plan from before there was one.
     public private(set) var key: String?
