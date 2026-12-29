@@ -58,12 +58,12 @@ final class TipJar {
 
     /// Tips that were approved later, or that the app was closed on. The App Store offers them until they are finished.
     static func watch() async {
-        for await result in Transaction.updates {
+        for await result in StoreKit.Transaction.updates {
             if case .verified(let transaction) = result, Tip(rawValue: transaction.productID) != nil { await thank(for: transaction) }
         }
     }
 
-    private static func thank(for transaction: Transaction) async {
+    private static func thank(for transaction: StoreKit.Transaction) async {
         if transaction.revocationDate == nil { UserDefaults.standard.set(true, forKey: thankedKey) }
         await transaction.finish()
     }
