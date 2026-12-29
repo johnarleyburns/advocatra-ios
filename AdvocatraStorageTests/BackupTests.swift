@@ -35,7 +35,6 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
     private let day = "2027-01-05"
 
     private func make(_ store: PracticeStore, _ password: String?) throws -> URL {
-        guard let password else { return try Backup.makeOpen(from: store, today: day) }
         return try Backup.make(from: store, password: password, today: day, work: 4)
     }
 
@@ -189,16 +188,32 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         #expect(try new.load() == records)
     }
 
-    /// Nothing is written that anyone can read.
-    @Test func aPlanWithoutALockWritesNothing() throws {
+    /// The person turned the lock off, now or in a plan of 2026-12-28, which has no key in it.
+    @Test func anOpenPlanWritesAZipFile() throws {
         let store = PracticeStore(directory: directory())
-        _ = try filled(store)
+        let records = try filled(store)
         let folder = directory()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let mark = try BackupFolder.remember(folder).mark.base64EncodedString()
         let old = Data(#"{"mark":"\#(mark)","folder":"Backups","isLocked":false,"days":[]}"#.utf8)
         let plan = try JSONDecoder().decode(BackupPlan.self, from: old)
-        #expect(throws: Backup.Problem.needsCode) { try Backup.run(plan, from: store, password: "x", today: day) }
+        _ = try Backup.run(plan, from: store, password: nil, today: day)
+        let file = folder.appendingPathComponent("Advocatra \(day).zip")
+        #expect(!Backup.isLocked(file))
+        let new = PracticeStore(directory: directory())
+        try Backup.restore(file, passwords: [], into: new)
+        #expect(try new.load() == records)
+    }
+
+    /// Without the code it stops. It never falls back to an open file.
+    @Test func aLockedPlanWithoutItsCodeWritesNothing() throws {
+        let store = PracticeStore(directory: directory())
+        _ = try filled(store)
+        let folder = directory()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let place = try BackupFolder.remember(folder)
+        let plan = BackupPlan(mark: place.mark, folder: place.name, key: "k")
+        #expect(throws: Backup.Problem.needsCode) { try Backup.run(plan, from: store, password: nil, today: day) }
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
     }
 

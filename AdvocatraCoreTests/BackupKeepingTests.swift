@@ -39,6 +39,16 @@ import Testing
         #expect(plan.days == ["2027-01-05"] && plan.contents == "b")
     }
 
+    /// Files of the other kind have another name, so they are not this plan's to remove any more.
+    @Test func theLockCanBeTurnedOffAndOn() {
+        var plan = BackupPlan(mark: Data([1]), folder: "Backups", key: "k")
+        plan.made(on: "2027-01-05", contents: "x")
+        #expect(plan.isLocked && plan.locked(with: "other").days == ["2027-01-05"])
+        let open = plan.locked(with: nil)
+        #expect(!open.isLocked && open.key == nil && open.folder == "Backups" && open.days.isEmpty && open.contents == nil)
+        #expect(open.locked(with: "k").isLocked)
+    }
+
     @Test func aReminderComesAWeekAfterTheLastBackup() {
         #expect(BackupReminder.day(lastBackup: "2027-01-05", clientCount: 1, from: "2027-01-06") == "2027-01-12")
         #expect(BackupReminder.day(lastBackup: "2027-01-05", clientCount: 1, from: "2027-02-01") == "2027-02-01")

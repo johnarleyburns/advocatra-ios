@@ -7,6 +7,8 @@ import UniformTypeIdentifiers
 /// Where backups go, and the code that locks them.
 struct BackupView: View {
     let model: AppModel
+    /// Only until there is a folder. Then the plan says it.
+    @State private var locks = true
     @State private var isChoosing = false
     @State private var copy: URL?
     @State private var isExporting = false
@@ -22,7 +24,8 @@ struct BackupView: View {
 
     var body: some View {
         Form {
-            if model.savedKey == nil || model.needsCode { codeFirst }
+            lock
+            if isLocked, model.savedKey == nil || model.needsCode { codeFirst }
             if let plan = model.backupPlan { running(plan) } else { setup }
             if let problem = model.backupProblem { Text(problem).foregroundStyle(.red) }
         }
@@ -31,7 +34,7 @@ struct BackupView: View {
         .sheet(item: $shown) { RecoveryCodeView(model: model, code: $0.code, isConfirming: $0.isConfirming) }
         .fileImporter(isPresented: $isChoosing, allowedContentTypes: [.folder]) { result in
             guard case let .success(folder) = result else { return }
-            Task { await model.backUpByItself(in: folder) }
+            Task { await model.backUpByItself(in: folder, isLocked: isLocked) }
         }
         .fileMover(isPresented: $isExporting, file: copy) { result in
             if case .success = result { model.backupWasSaved() }
@@ -46,9 +49,36 @@ struct BackupView: View {
         copy = nil
     }
 
+    private var isLocked: Bool { model.backupPlan?.isLocked ?? locks }
+    /// No locked backup is made before the code that opens it was saved.
+    private var isReady: Bool { !isLocked || model.savedKey != nil }
+
     /// A code that this device has not seen saved is never shown as if it were the one in use.
     private func showCode() {
         Task { shown = await model.recoveryCode().map { ShownCode(code: $0, isConfirming: model.needsCode || BackupKeys.name(of: $0) != model.savedKey) } }
+    }
+
+    private var lock: some View {
+        Section {
+            Toggle(
+                "Lock with a Recovery Code",
+                isOn: Binding(
+                    get: { isLocked },
+                    set: { wanted in
+                        guard model.backupPlan != nil else { return locks = wanted }
+                        Task {
+                            if !wanted { await model.stopLocking() } else if await !model.startLocking() { showCode() }
+                        }
+                    })
+            )
+            .disabled(model.isBackingUp)
+        } footer: {
+            Text(
+                isLocked
+                    ? "Only you can open the backups, wherever they are."
+                    : "Anyone who gets the file can read every client in it. Choose a folder that is encrypted, such as one in iCloud Drive, and "
+                        + "do not email the file. With most services the company holds the key.")
+        }
     }
 
     private var codeFirst: some View {
@@ -57,25 +87,21 @@ struct BackupView: View {
         } header: {
             Text("First")
         } footer: {
-            Text(
-                "Every backup is locked with it, so you need no password. "
-                    + (model.backupPlan?.isLocked == false
-                        ? "The older backups in \(model.backupPlan?.folder ?? "your folder") are not locked. Delete them once there is a new one."
-                        : "You print it or save it once."))
+            Text("It locks the backups, so you need no password. You print it or save it once.")
         }
     }
 
     @ViewBuilder private var setup: some View {
         Section {
             Button("Choose a Folder") { isChoosing = true }
-                .disabled(model.savedKey == nil || model.isBackingUp)
+                .disabled(!isReady || model.isBackingUp)
         } footer: {
             Text(
                 "Choose one that is not only on this device, such as one in iCloud Drive. Advocatra saves a backup of everything "
                     + "there when you open or leave the app and something has changed.")
         }
         Section {
-            copyButton("Save One Copy Now").disabled(model.savedKey == nil || isCopying)
+            copyButton("Save One Copy Now").disabled(!isReady || isCopying)
         }
         if model.savedKey != nil { codeAgain }
     }
@@ -88,11 +114,11 @@ struct BackupView: View {
         Section {
             LabeledContent("Folder", value: plan.folder)
             LabeledContent("Last backup", value: model.lastBackup.map(DayText.text) ?? "Never")
-            LabeledContent("Locked with", value: plan.key != nil ? "Your recovery code" : plan.isLocked ? "Your old password" : "Nothing yet")
+            if model.needsCode { LabeledContent("Locked with", value: "Your old password") }
         } footer: {
             Text(
                 "One file with everything for each day with changes. The last \(BackupKeeping.recent) stay, and the last one of "
-                    + "each month for \(BackupKeeping.years) years. To change the folder, turn backups off and on.")
+                    + "each month for \(BackupKeeping.years) years. To change the folder, turn backups off and on. Files from before you changed the lock stay until you delete them.")
         }
         Section {
             Button { Task { await model.backUp(evenIfUnchanged: true) } } label: {
@@ -104,7 +130,7 @@ struct BackupView: View {
                 .confirmationDialog("Turn backups off?", isPresented: $isStopping, titleVisibility: .visible) {
                     Button("Turn Off", role: .destructive) { model.stopBackingUp() }
                 } message: {
-                    Text("The backups you have stay where they are, and your recovery code still opens them.")
+                    Text("The backups you have stay where they are. Your recovery code still opens the locked ones.")
                 }
         }
         if plan.key != nil { codeAgain }
@@ -115,7 +141,7 @@ struct BackupView: View {
             isCopying = true
             Task {
                 defer { isCopying = false }
-                guard let file = await model.makeBackup() else { return }
+                guard let file = await model.makeBackup(isLocked: isLocked) else { return }
                 discardCopy()
                 copy = file
                 isExporting = true

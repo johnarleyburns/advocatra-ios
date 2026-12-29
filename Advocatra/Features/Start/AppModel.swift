@@ -316,8 +316,8 @@ final class AppModel {
 
     /// The code that locks the backups, once the person has shown to have saved it.
     private(set) var savedKey: String?
-    /// A plan from before there were recovery codes. Without a password of its own it writes nothing until there is one.
-    var needsCode: Bool { backupPlan.map { $0.key == nil } ?? false }
+    /// It is locked with a password of the person's own, from before there were codes.
+    var needsCode: Bool { backupPlan.map { $0.isLocked && $0.key == nil } ?? false }
 
     /// The same code on every device of the person. A new one is kept at once, so that what was printed stays right.
     func recoveryCode() async -> RecoveryCode? {
@@ -355,13 +355,33 @@ final class AppModel {
         return true
     }
 
-    /// Begins with the first backup, so that a folder that does not work is noticed now.
-    func backUpByItself(in folder: URL) async {
+    /// True if the code was saved before. Otherwise the person has to save it first, and nothing changes until then.
+    func startLocking() async -> Bool {
+        guard let code = savedKey.flatMap(BackupKeys.load) else { return false }
+        return await codeWasSaved(code)
+    }
+
+    /// From the next backup on. Those that exist stay as they are.
+    func stopLocking() async {
+        guard let plan = backupPlan, plan.isLocked, await DeviceLock.ask("Turn off the lock of your backups") else { return }
+        do {
+            let open = plan.locked(with: nil)
+            try store.saveBackupPlan(open)
+            backupPlan = open
+        } catch {
+            return backupProblem = "That could not be saved on this device."
+        }
         backupProblem = nil
-        guard let savedKey else { return }
+        await backUp(evenIfUnchanged: true)
+    }
+
+    /// Begins with the first backup, so that a folder that does not work is noticed now.
+    func backUpByItself(in folder: URL, isLocked: Bool) async {
+        backupProblem = nil
+        guard !isLocked || savedKey != nil else { return }
         do {
             let (mark, name) = try BackupFolder.remember(folder)
-            let plan = BackupPlan(mark: mark, folder: name, key: savedKey)
+            let plan = BackupPlan(mark: mark, folder: name, key: isLocked ? savedKey : nil)
             try store.saveBackupPlan(plan)
             backupPlan = plan
         } catch {
@@ -380,8 +400,8 @@ final class AppModel {
 
     /// What locks the next backup. Nil also says why.
     private func backupSecret() -> String? {
-        if let plan = backupPlan, plan.key == nil {
-            if plan.isLocked, let old = DeviceSecret.backupPassword.load() { return String(decoding: old, as: UTF8.self) }
+        if needsCode {
+            if let old = DeviceSecret.backupPassword.load() { return String(decoding: old, as: UTF8.self) }
         } else if let code = savedKey.flatMap(BackupKeys.load) {
             return code.text
         }
@@ -397,7 +417,8 @@ final class AppModel {
     /// When the app is opened and when it is left, if there is something new.
     func backUp(evenIfUnchanged: Bool = false) async {
         guard stage == .open, let plan = backupPlan, !isBackingUp, evenIfUnchanged || !isBackedUp else { return }
-        guard let password = backupSecret() else { return }
+        let password = plan.isLocked ? backupSecret() : nil
+        guard !plan.isLocked || password != nil else { return }
         isBackingUp = true
         defer { isBackingUp = false }
         let (store, day) = (store, today)
@@ -406,7 +427,7 @@ final class AppModel {
                 try Backup.run(plan, from: store, password: password, today: day)
             }.value
             // Turned off, or moved to another folder, in the meantime.
-            guard backupPlan?.mark == plan.mark else { return }
+            guard backupPlan?.mark == plan.mark, backupPlan?.key == plan.key else { return }
             try store.saveBackupPlan(done)
             backupPlan = done
             backupProblem = nil
@@ -422,11 +443,12 @@ final class AppModel {
         }
     }
 
-    /// One file to put anywhere, for the caller to move or discard. It is locked the same way as the others.
-    func makeBackup() async -> URL? {
+    /// One file to put anywhere, for the caller to move or discard.
+    func makeBackup(isLocked: Bool) async -> URL? {
         guard stage == .open else { return nil }
         backupProblem = nil
-        guard let secret = backupSecret() else { return nil }
+        let secret = isLocked ? backupSecret() : nil
+        guard !isLocked || secret != nil else { return nil }
         let (store, day) = (store, today)
         let file = await Task.detached { try? Backup.make(from: store, password: secret, today: day) }.value
         if file == nil {

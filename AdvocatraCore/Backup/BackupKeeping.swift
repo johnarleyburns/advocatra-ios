@@ -29,26 +29,26 @@ public struct BackupPlan: Codable, Sendable, Equatable {
     /// Finds the folder again.
     public var mark: Data
     public var folder: String
-    /// False only in a plan of 2026-12-28 or earlier. Such a plan writes nothing more until it has a recovery code.
+    /// False when the person leaves the encryption to the place where the folder is, such as iCloud Drive (owner, 2026-12-29).
     public let isLocked: Bool
-    /// Which recovery code locks the files. Nil in a plan from before there was one.
+    /// Which recovery code locks the files. Nil when none does, or in a locked plan from before there was one.
     public private(set) var key: String?
     /// Days whose file was written here, oldest first. No other file is ever removed.
     public private(set) var days: [String] = []
     /// A digest of the records in the last one, to see whether there is something new.
     public private(set) var contents: String?
 
-    public init(mark: Data, folder: String, key: String) {
+    public init(mark: Data, folder: String, key: String?) {
         self.mark = mark
         self.folder = folder
         self.key = key
-        isLocked = true
+        isLocked = key != nil
     }
 
-    /// The same folder with a recovery code. Files that were locked before keep their place in the 7 years.
-    public func locked(with key: String) -> BackupPlan {
+    /// The same folder, locked or not from now on. Files of the same kind keep their place in the 7 years.
+    public func locked(with key: String?) -> BackupPlan {
         var plan = BackupPlan(mark: mark, folder: folder, key: key)
-        if isLocked { plan.days = days }
+        if isLocked == plan.isLocked { plan.days = days }
         return plan
     }
 
