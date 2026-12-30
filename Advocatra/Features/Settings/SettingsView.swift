@@ -56,7 +56,7 @@ struct SettingsView: View {
 }
 
 /// The calling card of whoever made the app.
-private struct MakerSection: View {
+struct MakerSection: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 4) {
