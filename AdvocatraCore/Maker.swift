@@ -6,7 +6,8 @@
 /// anything that sounds like employment by the IRS, and names the description below as an acceptable one.
 public enum Maker {
     public static let name = "John Arley Burns, EA"
-    public static let firm = "Parso Consulting, Texas"
+    /// He practices under his own name, without a firm (owner, 2026-12-29).
+    public static let place = "Texas"
     public static let credential = "Enrolled to practice before the Internal Revenue Service"
     public static let services =
         "I made Advocatra for my own practice. I represent taxpayers before the IRS in audits, appeals, collection and penalty matters, "

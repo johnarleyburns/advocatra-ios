@@ -14,6 +14,12 @@ import Testing
         }
     }
 
+    /// He practices under his own name (owner, 2026-12-29).
+    @Test func thereIsNoFirmNameBesideHis() {
+        #expect(Maker.place == "Texas")
+        #expect(![Maker.name, Maker.credential, Maker.services, Maker.invitation, Maker.caution].joined().contains("Consulting"))
+    }
+
     @Test func aFirstEmailIsNoPlaceForPrivateNumbers() throws {
         #expect(Maker.caution.contains("Social Security numbers"))
         let link = try #require(URL(string: Maker.emailLink))
