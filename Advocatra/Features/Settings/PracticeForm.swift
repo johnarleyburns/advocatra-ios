@@ -45,6 +45,9 @@ struct PracticeForm: View {
                     practice.designation == .enrolledAgent ? "Enrollment card number" : "License or bar number",
                     text: $practice.licenseNumber)
                 TextField("CAF number", text: $practice.cafNumber)
+                if practice.cafNumber.trimmed.isEmpty {
+                    SourceRow(source: LawSource(label: "Get a CAF number", title: "In Tax Pro Account", url: TaxProAccount.page.url))
+                }
                 TextField("PTIN", text: $practice.ptin).textInputAutocapitalization(.characters)
             } header: {
                 Text("For Forms 2848 and 8821")

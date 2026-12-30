@@ -49,11 +49,11 @@ public struct SigningEmail: Sendable, Equatable {
         var parts = ["Hello \(signer),", "Attached is the \(name) for you to read. If it is right, please sign and date it."]
         if isLocked { parts.append("The file opens with a password. I will give it to you by phone or text message.") }
         if hasTaxNumber {
-            var ways = ["bring it to me"]
-            if !practice.address.isBlankText { ways.append("mail it") }
-            if !practice.fax.isBlankText { ways.append("fax it to \(practice.fax)") }
-            parts.append("Print it, sign it in ink and \(Self.list(ways)).")
-            parts.append("Please do not email it back, because your Social Security number or tax number is on it.")
+            // An image of a signature is fine for the IRS when the form is uploaded: irs.gov/tax-professionals/submit-forms-2848-and-8821-online.
+            var ways = ["with Reply Securely, if this came as a secure message", "with the secure upload link that I give you"]
+            if !practice.fax.isBlankText { ways.append("by fax to \(practice.fax)") }
+            parts.append("Send the signed form back \(Self.list(ways)).")
+            parts.append("Never attach it to a normal email, because your Social Security number or tax number is on it.")
         } else {
             parts.append(
                 "On an iPhone or iPad, open the attachment and use Markup to add your signature and the date. "

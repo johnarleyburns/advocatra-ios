@@ -126,9 +126,7 @@ extension PracticeRecords {
                 papers = answer ? rule.ifYes : rule.ifNo
             } else if rule.category == nil {
                 // The authorization: for every matter with the IRS, until one is on file.
-                let onFile =
-                    client.representationAuthorization?.onFile == true
-                    || documents(taxpayerId: client.id).contains { $0.type == .authorization }
+                let onFile = authorization(of: client.id).isDone
                 papers = matter.category == .returnPreparation || onFile ? [] : rule.ifYes
             } else {
                 // Who moves on without having begun it here has made it elsewhere.
