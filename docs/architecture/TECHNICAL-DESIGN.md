@@ -49,7 +49,8 @@ Application Support/Practice/
 - In iCloud Drive the file can be the plain ZIP. `BackupFolder.isInICloud` decides at every backup. Anywhere else it is locked or not written.
 - A plan with a password from before goes on until the code is saved.
 - A backup is opened and checked before it is handed over, and never replaces records that exist.
-- `Backup.run` writes to a folder the owner picked: one file for each day with changes. `BackupKeeping` keeps the
+- `Backup.run` writes to a folder the owner picked: in iCloud Drive `ClientFolders`, with every document once and a file with
+  the records for each day, and anywhere else one locked file for each day. `BackupKeeping` keeps the
   newest 14, and the last one of each month for 7 years. Only files that this device wrote are ever removed.
 
 ## The assistant

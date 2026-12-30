@@ -35,6 +35,8 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
   format with a recovery code that the app makes. It is required everywhere but in iCloud Drive, which encrypts what it
   holds (owner, 2026-12-29). `Backup.run` looks that up each time, and writes nothing if a needed code is missing. The WISP relies on it. Nobody has to remember it: iCloud Keychain
   (`BackupKeys`) and a printed copy keep it. Never delete or replace a stored code.
+- **No lock-in** (owner, 2026-12-30): in iCloud Drive a backup is `ClientFolders`, a folder for each client with ordinary PDFs under their titles, each stored once.
+  Names and titles are on disk only there. It never touches a file that it did not write. What is private goes only into the folder Private.
 - Whatever goes in can come out: a feature that keeps a new kind of file adds it to the backup in the
   same PR, with a round-trip test.
 - Never state a legal deadline or IRS rule in the app without a source in the code beside it. The owner

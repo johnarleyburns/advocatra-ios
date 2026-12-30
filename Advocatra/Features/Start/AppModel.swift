@@ -520,6 +520,30 @@ final class AppModel {
         return .failed
     }
 
+    /// From a folder that can be read without the app. It has no lock of ours, so there is no code to ask for.
+    func restore(folder mark: Data, day: String) async -> Bool {
+        guard stage == .welcome || stage == .damaged else { return false }
+        errorMessage = nil
+        isLoading = true
+        defer { isLoading = false }
+        if stage == .damaged { guard await DeviceLock.ask("Restore your client files") else { return false } }
+        let store = store
+        do {
+            let restored = try await Task.detached {
+                try Backup.restore(folder: mark, day: day, into: store)
+                return try store.load()
+            }.value
+            guard let restored else { return false }
+            show(restored)
+            return true
+        } catch Backup.Problem.incomplete {
+            errorMessage = "A document of that day is missing in the folder. Try another day. Nothing was restored."
+        } catch {
+            errorMessage = "The folder could not be read. Is this device online, so that iCloud can load the files? Nothing was restored."
+        }
+        return false
+    }
+
     var today: String {
         #if DEBUG
         if Demo.isOn { return DemoPractice.today }

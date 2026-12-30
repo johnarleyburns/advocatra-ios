@@ -206,11 +206,131 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
 
         _ = try Backup.run(plan, from: store, password: nil, today: day, isInICloud: { _ in true })
-        let file = folder.appendingPathComponent("Advocatra \(day).zip")
-        #expect(!Backup.isLocked(file))
         let new = PracticeStore(directory: directory())
-        try Backup.restore(file, passwords: [], into: new)
+        try Backup.restore(folder: plan.mark, day: day, into: new)
         #expect(try new.load() == records)
+    }
+
+    // MARK: Folders that can be read without Advocatra
+
+    private func newFolder() throws -> (url: URL, plan: BackupPlan) {
+        let folder = directory()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let place = try BackupFolder.remember(folder)
+        return (folder, BackupPlan(mark: place.mark, folder: place.name, key: nil))
+    }
+
+    private func run(_ plan: BackupPlan, _ store: PracticeStore, _ day: String) throws -> BackupPlan {
+        try Backup.run(plan, from: store, password: nil, today: day, isInICloud: { _ in true })
+    }
+
+    private func pdfs(_ folder: URL) -> [String] {
+        let root = folder.resolvingSymlinksInPath().path + "/Advocatra Files/"
+        let files = FileManager.default.enumerator(at: folder.resolvingSymlinksInPath(), includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? []
+        return files.filter { $0.pathExtension == "pdf" }.map { String($0.path.dropFirst(root.count)) }.sorted()
+    }
+
+    @Test func aFolderHoldsEveryPaperOnceHoweverManyDays() throws {
+        let store = PracticeStore(directory: directory())
+        var records = try filled(store)
+        var (folder, plan) = try newFolder()
+        for day in 1...20 {
+            records.taxpayers[0].notes = "Day \(day)"
+            try store.save(records)
+            plan = try run(plan, store, String(format: "2027-01-%02d", day))
+        }
+        #expect(pdfs(folder) == ["Clients/Ada Example/2027-01-01 Letter.pdf", "Practice/Continuing Education/2026-05-20 Basis.pdf"])
+        #expect(try Data(contentsOf: folder.appendingPathComponent("Advocatra Files/Clients/Ada Example/2027-01-01 Letter.pdf")) == scan)
+        #expect(plan.contents == store.digest())
+        let days = try Backup.days(in: plan.mark)
+        #expect(days.count == 14 && days.first == "2027-01-20" && days.last == "2027-01-07")
+        let text = try String(contentsOf: folder.appendingPathComponent("Advocatra Files/Clients/Ada Example/Private/Whole Record.txt"), encoding: .utf8)
+        #expect(text.contains("Day 20"))
+
+        let new = PracticeStore(directory: directory())
+        try Backup.restore(folder: plan.mark, day: "2027-01-10", into: new)
+        #expect(try new.load()?.taxpayers[0].notes == "Day 10")
+        #expect(try new.loadDocument(records.documents[0].fileRef) == scan)
+        #expect(throws: Backup.Problem.alreadyInUse) { try Backup.restore(folder: plan.mark, day: "2027-01-10", into: new) }
+    }
+
+    @Test func aDeletedPaperComesBackWithAnOlderDay() throws {
+        let store = PracticeStore(directory: directory())
+        let before = try filled(store)
+        var (folder, plan) = try newFolder()
+        plan = try run(plan, store, "2027-01-05")
+        var after = before
+        after.documents = []
+        try store.save(after)
+        store.deleteDocument(before.documents[0].fileRef)
+        plan = try run(plan, store, "2027-01-06")
+        #expect(pdfs(folder).contains("Removed/Clients/Ada Example/2027-01-01 Letter.pdf") && pdfs(folder).count == 2)
+
+        let new = PracticeStore(directory: directory())
+        try Backup.restore(folder: plan.mark, day: "2027-01-05", into: new)
+        #expect(try new.load() == before && new.loadDocument(before.documents[0].fileRef) == scan)
+        // When no day needs it any more, it goes.
+        for day in 1...28 { plan = try run(plan, store, String(format: "2034-02-%02d", day)) }
+        #expect(pdfs(folder) == ["Practice/Continuing Education/2026-05-20 Basis.pdf"])
+    }
+
+    /// Whoever moves, renames or changes files in the folder loses nothing, and still gets a whole backup.
+    @Test func filesOfOthersAreLeftAlone() throws {
+        let store = PracticeStore(directory: directory())
+        let records = try filled(store)
+        var (folder, plan) = try newFolder()
+        plan = try run(plan, store, "2027-01-05")
+        let letter = folder.appendingPathComponent("Advocatra Files/Clients/Ada Example/2027-01-01 Letter.pdf")
+        let mine = Data("%PDF-1.7 with my own marks on it".utf8) + Data(count: 50)
+        try mine.write(to: letter)
+        plan = try run(plan, store, "2027-01-06")
+        #expect(try Data(contentsOf: letter) == mine)
+        #expect(pdfs(folder).contains("Clients/Ada Example/2027-01-01 Letter 2.pdf"))
+        #expect(try run(plan, store, "2027-01-06").folders == plan.folders, "nothing is written again")
+
+        let moved = folder.appendingPathComponent("Advocatra Files/Somewhere else.PDF")
+        try FileManager.default.moveItem(at: letter.deletingLastPathComponent().appendingPathComponent("2027-01-01 Letter 2.pdf"), to: moved)
+        let new = PracticeStore(directory: directory())
+        try Backup.restore(folder: plan.mark, day: "2027-01-06", into: new)
+        #expect(try new.load() == records)
+        try FileManager.default.removeItem(at: moved)
+        let none = PracticeStore(directory: directory())
+        #expect(throws: Backup.Problem.incomplete) { try Backup.restore(folder: plan.mark, day: "2027-01-06", into: none) }
+        #expect(try none.load() == nil)
+    }
+
+    /// A new phone chooses the same folder again, and nothing is there twice.
+    @Test func theSameFolderAgainWritesNothingTwice() throws {
+        let store = PracticeStore(directory: directory())
+        _ = try filled(store)
+        let (folder, plan) = try newFolder()
+        _ = try run(plan, store, "2027-01-05")
+        let once = pdfs(folder)
+        _ = try run(plan, store, "2027-01-06")
+        #expect(pdfs(folder) == once)
+    }
+
+    /// Files with everything, from before 2026-12-30, go when their time is over and open until then.
+    @Test func olderBackupsKeepTheirPlaceInTheSevenYears() throws {
+        let store = PracticeStore(directory: directory())
+        _ = try filled(store)
+        var (folder, plan) = try newFolder()
+        for day in ["2026-12-01", "2026-12-02"] {
+            try Data([1]).write(to: folder.appendingPathComponent("Advocatra \(day).zip"))
+            plan.made(on: day, contents: nil)
+        }
+        for day in 1...14 { plan = try run(plan, store, String(format: "2027-01-%02d", day)) }
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
+        #expect(names == ["Advocatra 2026-12-02.zip", "Advocatra Files"])
+    }
+
+    @Test func aPaperThatIsGoneEverywhereStopsTheBackup() throws {
+        let store = PracticeStore(directory: directory())
+        let records = try filled(store)
+        store.deleteDocument(records.documents[0].fileRef)
+        let (_, plan) = try newFolder()
+        #expect(throws: DocumentProblem.self) { try run(plan, store, "2027-01-05") }
+        #expect(try Backup.days(in: plan.mark).isEmpty)
     }
 
     /// Without the code it stops. It never falls back to an open file.
