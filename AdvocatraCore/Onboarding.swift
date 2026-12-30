@@ -7,7 +7,7 @@ public enum Onboarding {
         case details = "Taxpayer number and address"
         case matter = "Open a matter"
         case letter = "Signed engagement letter"
-        case authorization = "Signed Form 2848 or 8821"
+        case authorization = "Client authorization for the IRS"
         case identification = "Copy of their ID"
     }
 
@@ -29,7 +29,7 @@ public enum Onboarding {
             Step(kind: .letter, isDone: types.contains(.engagementLetter)),
         ]
         if matters.contains(where: { $0.category != .returnPreparation }) {
-            steps.append(Step(kind: .authorization, isDone: types.contains(.authorization)))
+            steps.append(Step(kind: .authorization, isDone: records.authorization(of: clientId).isDone))
         }
         steps.append(Step(kind: .identification, isDone: types.contains(.identification)))
         return steps

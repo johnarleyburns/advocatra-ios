@@ -9,6 +9,7 @@ struct HomeView: View {
     @State private var search = ""
     @State private var addingClient = false
     @State private var showingSettings = false
+    @State private var showingCAF = false
     @State private var path = NavigationPath()
     /// Said outright: `automatic` puts the client list away on an upright iPad.
     @State private var columns = NavigationSplitViewVisibility.all
@@ -39,6 +40,13 @@ struct HomeView: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .sheet(isPresented: $showingSettings) { SettingsView(model: model).presentationSizing(.page) }
+        .sheet(isPresented: $showingCAF) {
+            NavigationStack {
+                CAFNumberGuide(model: model)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { showingCAF = false } } }
+            }
+            .presentationSizing(.page)
+        }
         .sheet(isPresented: $addingClient) {
             // Straight on to the client, where the next step is to add a matter.
             ClientForm(model: model, client: nil) { open(ClientRoute(id: $0)) }
@@ -107,6 +115,14 @@ struct HomeView: View {
                         }
                     } footer: {
                         Text("This device holds the only copy of what has changed until there is a backup.")
+                    }
+                }
+                ForEach(SetupReminder.due(model.records.practice)) { reminder in
+                    Section {
+                        Button { showingCAF = true } label: { Label(reminder.title, systemImage: "person.text.rectangle") }
+                        Button("Dismiss This Reminder") { model.save { $0.practice.dismiss(reminder) } }.font(.subheadline)
+                    } footer: {
+                        Text(reminder.about)
                     }
                 }
                 roadmap

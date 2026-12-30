@@ -9,11 +9,14 @@ public struct RepresentationAuthorization: Codable, Sendable, Equatable {
     public var onFile: Bool
     public var form: String?
     public var signedDate: String?
+    /// The day of a request in Tax Pro Account that the client has to approve.
+    public var requestedDate: String?
 
-    public init(onFile: Bool, form: String? = nil, signedDate: String? = nil) {
+    public init(onFile: Bool, form: String? = nil, signedDate: String? = nil, requestedDate: String? = nil) {
         self.onFile = onFile
         self.form = form
         self.signedDate = signedDate
+        self.requestedDate = requestedDate
     }
 }
 

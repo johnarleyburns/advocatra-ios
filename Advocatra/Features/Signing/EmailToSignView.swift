@@ -30,7 +30,7 @@ struct EmailToSignView: View {
     private struct Outgoing: Identifiable {
         let id = UUID()
         let data: Data
-        /// Only when Mail has no account.
+        /// Only for another app than Mail.
         let file: SharedPDF?
     }
 
@@ -69,11 +69,12 @@ struct EmailToSignView: View {
                 Section("Message") { TextField("Message", text: $text, axis: .vertical).lineLimit(8...30) }
                 if let problem { ProblemText(problem) }
                 Section {
-                    Button(MFMailComposeViewController.canSendMail() ? "Open in Mail" : "Choose an App", systemImage: "envelope") { write() }
+                    if MFMailComposeViewController.canSendMail() { Button("Open in Mail", systemImage: "envelope") { write(inMail: true) } }
+                    Button("Use Another App", systemImage: "square.and.arrow.up") { write(inMail: false) }
                 } footer: {
-                    if !MFMailComposeViewController.canSendMail() {
-                        Text("Mail has no account on this device. Choose your email app in the next step. The address and the message are copied, ready to paste.")
-                    }
+                    Text(
+                        "For another app, the address and the message are copied, ready to paste."
+                            + (hasTaxNumber ? " One with secure messages, such as Proton Mail, lets the client reply securely with the signed form." : ""))
                 }
             }
             .myInfo(model)
@@ -117,11 +118,11 @@ struct EmailToSignView: View {
         UIPasteboard.general.setItems([[UIPasteboard.typeAutomatic: password]], options: [.expirationDate: Date().addingTimeInterval(120)])
     }
 
-    private func write() {
+    private func write(inMail: Bool) {
         problem = nil
         guard address.trimmed.contains("@") else { return problem = "Write the client's email address." }
         guard let data = isLocked ? PDFLock.lock(pdf, password: password) : pdf else { return problem = "The PDF could not be locked." }
-        if MFMailComposeViewController.canSendMail() {
+        if inMail {
             writing = Outgoing(data: data, file: nil)
         } else if let file = SharedPDF(data, name: paper) {
             UIPasteboard.general.string = "\(address.trimmed)\n\n\(text)"

@@ -13,6 +13,9 @@ struct ClientView: View {
     @State private var writingLetter = false
     @State private var addingAgreement = false
     @State private var authorization: AuthorizationKind?
+    @State private var authorizing = false
+    /// Opened once the guide is gone: two sheets cannot change places at the same time.
+    @State private var nextForm: AuthorizationKind?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -53,6 +56,12 @@ struct ClientView: View {
                 AgreementForm(model: model, clientId: clientId, agreement: nil).presentationSizing(.page)
             }
             .sheet(isPresented: $writingLetter) { LetterForm(model: model, client: client).presentationSizing(.page) }
+            .sheet(isPresented: $authorizing) {
+                authorization = nextForm
+                nextForm = nil
+            } content: {
+                AuthorizationGuide(model: model, clientId: clientId) { nextForm = $0 }.presentationSizing(.page)
+            }
             .sheet(item: $authorization) {
                 AuthorizationFormView(model: model, client: client, kind: $0).presentationSizing(.page)
             }
@@ -105,7 +114,7 @@ struct ClientView: View {
         case .details: editing = true
         case .matter: addingMatter = true
         case .letter: writingLetter = true
-        case .authorization: authorization = .form2848
+        case .authorization: authorizing = true
         case .identification: break
         }
     }
@@ -140,6 +149,7 @@ struct ClientView: View {
     private var paperwork: some View {
         Section("Letters and forms") {
             Button("Engagement Letter", systemImage: "signature") { writingLetter = true }
+            Button("Client Authorization", systemImage: "person.badge.key") { authorizing = true }
             ForEach(AuthorizationKind.allCases) { kind in
                 Button("\(kind.rawValue), \(kind.title)", systemImage: "doc.text") { authorization = kind }
             }

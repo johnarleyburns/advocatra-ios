@@ -320,6 +320,8 @@ public enum PolicyKind: String, Codable, Sendable, CaseIterable {
 
             # The work
             - The terms of every engagement are put in writing before the work begins.
+            - Before the firm speaks with the IRS for a client, the client authorizes it: online, by approving a request from Tax Pro Account, or \
+            with a signed Form 2848 or 8821 that the firm uploads, mails or faxes.
             - Deadlines go on a list the day they are known. No matter is delayed without good reason.
             - The firm takes only work it is competent for, or first learns or consults what it needs.
             - Lawful requests of the IRS for records are answered promptly. What may be privileged is looked at first.

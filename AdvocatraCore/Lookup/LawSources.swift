@@ -12,6 +12,12 @@ public struct LawSource: Sendable, Equatable, Identifiable {
     public let url: String
     public var id: String { url + label }
 
+    public init(label: String, title: String? = nil, url: String) {
+        self.label = label
+        self.title = title
+        self.url = url
+    }
+
     /// Whose page it is.
     public var publisher: String {
         let host = url.dropFirst("https://".count).prefix { $0 != "/" }

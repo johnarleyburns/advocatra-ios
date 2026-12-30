@@ -86,6 +86,10 @@ public enum Help {
                 .init(
                     "They are in collection already. How do I say so?",
                     "Add a matter of the kind Collection, then choose the stop under Where it is now, such as Notice of federal tax lien."),
+                .init(
+                    "How may I talk with the IRS about them?",
+                    "Tap Client authorization for the IRS. A person approves your request from Tax Pro Account in their own IRS account, so no paper "
+                        + "is needed. A business, or a client without such an account, signs Form 2848. Write down here when it is done."),
                 .init("How do I note who sent them?", "Tap Edit and choose a source. Your list of sources is in Settings."),
                 .init(
                     "Something looks wrong. What do I do?",

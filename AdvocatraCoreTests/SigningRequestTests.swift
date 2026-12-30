@@ -55,8 +55,8 @@ import Testing
         let email = SigningEmail(paper: "Form 2848", signer: "Walter Hensley", practice: DemoPractice.practice, isLocked: true, hasTaxNumber: true)
         #expect(email.subject == "Form 2848 for your signature")
         #expect(email.body.contains("password"))
-        #expect(email.body.contains("in ink"))
-        #expect(email.body.contains("Please do not email it back"))
+        #expect(email.body.contains("secure"))
+        #expect(email.body.contains("Never attach it to a normal email"))
         #expect(email.body.contains(DemoPractice.practice.fax))
         #expect(!email.body.contains("000-"))
     }
