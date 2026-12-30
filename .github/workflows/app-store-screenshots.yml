@@ -115,7 +115,7 @@ jobs:
           persist-credentials: false
       - name: Inspect
         if: inputs.action == 'inspect'
-        run: ruby scripts/app_store_listing.rb inspect
+        run: ruby scripts/delete_two_tips.rb
       - name: Text
         if: inputs.action == 'text'
         env:
