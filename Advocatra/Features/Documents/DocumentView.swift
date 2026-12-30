@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
-import CoreTransferable
+import AdvocatraViews
 import PDFKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct DocumentView: View {
     let model: AppModel
@@ -11,6 +10,7 @@ struct DocumentView: View {
     @State private var pdf: Data?
     @State private var failed = false
     @State private var confirmingDelete = false
+    @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
     private var current: CaseDocument { model.records.documents.first { $0.id == document.id } ?? document }
@@ -18,7 +18,14 @@ struct DocumentView: View {
     var body: some View {
         Group {
             if let pdf {
-                PDFPreview(data: pdf).ignoresSafeArea(edges: .bottom)
+                if let since = current.awaitingSignatureSince {
+                    VStack(spacing: 0) {
+                        PDFPreview(data: pdf)
+                        waiting(since)
+                    }
+                } else {
+                    PDFPreview(data: pdf).ignoresSafeArea(edges: .bottom)
+                }
             } else if failed {
                 ContentUnavailableView(
                     "This document could not be opened", systemImage: "doc.badge.exclamationmark",
@@ -61,6 +68,25 @@ struct DocumentView: View {
             failed = pdf == nil
         }
     }
+
+    private func waiting(_ since: String) -> some View {
+        VStack(spacing: 12) {
+            if let problem { ProblemText(problem) }
+            Label("Waiting for a signature since \(DayText.text(since))", systemImage: "hourglass")
+                .font(.footnote).foregroundStyle(Color.attention)
+            AddPDFMenu(title: "File the Signed Copy") { signed, _ in
+                guard let signed else { return problem = AddPDFMenu.problem }
+                if model.fileSigned(signed, for: document.id) {
+                    dismiss()
+                } else {
+                    problem = model.saveError
+                    model.saveError = nil
+                }
+            }
+            .buttonStyle(.bordered)
+        }
+        .padding()
+    }
 }
 
 struct PDFPreview: UIViewRepresentable {
@@ -83,26 +109,4 @@ struct PDFPreview: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     final class Coordinator { var shown: Data? }
-}
-
-/// Mail, Files, Print and the rest. What is shared is no longer protected.
-struct SharePDFButton: View {
-    let pdf: Data
-    let name: String
-
-    var body: some View {
-        ShareLink(item: SharedPDF(data: pdf, name: name), preview: SharePreview(name, image: Image(systemName: "doc")))
-    }
-}
-
-struct SharedPDF: Transferable {
-    let data: Data
-    let name: String
-
-    static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .pdf) { $0.data }
-            .suggestedFileName { file in
-                file.name.map { "/:\\".contains($0) ? "-" : String($0) }.joined() + ".pdf"
-            }
-    }
 }

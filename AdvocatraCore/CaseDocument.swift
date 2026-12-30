@@ -51,6 +51,8 @@ public struct CaseDocument: Codable, Sendable, Equatable, Identifiable {
     public var uploadedAt: String
     /// Never suggested for an outsider.
     public var isPrivate: Bool?
+    /// The day on which it went to somebody to sign. Nil when nobody has to sign it any more.
+    public var awaitingSignatureSince: String?
 
     public var isKeptPrivate: Bool { isPrivate == true }
 
@@ -63,7 +65,8 @@ public struct CaseDocument: Codable, Sendable, Equatable, Identifiable {
         description: String,
         fileRef: String,
         uploadedAt: String,
-        isPrivate: Bool? = nil
+        isPrivate: Bool? = nil,
+        awaitingSignatureSince: String? = nil
     ) {
         self.id = id
         self.taxpayerId = taxpayerId
@@ -74,5 +77,6 @@ public struct CaseDocument: Codable, Sendable, Equatable, Identifiable {
         self.fileRef = fileRef
         self.uploadedAt = uploadedAt
         self.isPrivate = isPrivate
+        self.awaitingSignatureSince = awaitingSignatureSince
     }
 }

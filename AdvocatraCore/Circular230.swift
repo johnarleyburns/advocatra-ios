@@ -153,7 +153,7 @@ public enum Circular230 {
         var found = concerns.filter(\.isOpen).map { open($0, records, today) }
 
         if !matters.isEmpty {
-            if !records.documents(taxpayerId: client.id).contains(where: { $0.type == .engagementLetter }) {
+            if !records.hasSigned(.engagementLetter, taxpayerId: client.id) {
                 found.append(
                     Finding(
                         section: "10.33(a)(1)", title: "No signed engagement letter",

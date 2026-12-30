@@ -31,4 +31,12 @@ if [ -n "$shops" ]; then
     printf '%s\n' "$shops" >&2
     exit 1
 fi
+# The Mail app sends an email that the person reads first (owner, 2026-12-29). One file opens it.
+mail="$(grep -RlE 'import MessageUI' Advocatra AdvocatraCore AdvocatraForms AdvocatraStorage AdvocatraViews \
+    --include='*.swift' | grep -v '^Advocatra/Features/Signing/EmailToSignView.swift$' || true)"
+if [ -n "$mail" ]; then
+    echo "Offline guard: only EmailToSignView.swift may open Mail" >&2
+    printf '%s\n' "$mail" >&2
+    exit 1
+fi
 echo "Offline guard: OK"

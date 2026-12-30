@@ -150,6 +150,8 @@ struct ArrivedDocumentView: View {
     @State private var kind = Kind.contact
     @Environment(\.dismiss) private var dismiss
 
+    private var waiting: [CaseDocument] { model.records.documents.filter { $0.awaitingSignatureSince != nil } }
+
     private enum Kind: String, CaseIterable {
         case contact = "Email or Letter"
         case document = "Document"
@@ -170,6 +172,21 @@ struct ArrivedDocumentView: View {
                         }
                         .pickerStyle(.segmented)
                         LabeledContent("File", value: document.name)
+                    }
+                    if !waiting.isEmpty {
+                        Section("Is it a signed copy?") {
+                            ForEach(waiting) { paper in
+                                Button {
+                                    if model.fileSigned(document.pdf, for: paper.id) { dismiss() }
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(model.records.taxpayer(paper.taxpayerId)?.name ?? "")
+                                        Text(paper.description).font(.footnote).foregroundStyle(Color.quiet)
+                                    }
+                                }
+                                .foregroundStyle(.primary)
+                            }
+                        }
                     }
                     Section("Whose is it?") {
                         ForEach(model.records.clients(matching: search) + model.records.studyClients(matching: search)) { client in

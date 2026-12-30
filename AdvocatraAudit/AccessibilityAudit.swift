@@ -11,7 +11,7 @@ final class AccessibilityAudit: XCTestCase {
     private static let screens = [
         "home", "roadmap", "client", "client-roadmap", "matter", "agreement", "invoice", "services", "entries", "guide", "new-matter",
         "settings", "about", "tips", "sources", "backup", "stops", "matter-roadmap", "every-stop", "study", "education", "course", "my-info", "binder",
-        "contact", "duties", "concern", "policies", "policy", "lookup", "conflict", "duty-letter", "recovery-code",
+        "contact", "duties", "concern", "policies", "policy", "lookup", "conflict", "duty-letter", "email-to-sign", "recovery-code",
     ]
     private static let checks: XCUIAccessibilityAuditType = [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription, .trait]
 

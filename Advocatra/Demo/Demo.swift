@@ -20,12 +20,13 @@ enum Demo {
         case binder, contact, duties, concern, policies, policy, lookup, conflict
         case recoveryCode = "recovery-code"
         case dutyLetter = "duty-letter"
+        case emailToSign = "email-to-sign"
         case binderPages = "binder-pages"
         case matterRoadmap = "matter-roadmap"
         case everyStop = "every-stop"
         case newMatter = "new-matter"
 
-        var isSheet: Bool { [.settings, .about, .tips, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern, .conflict, .recoveryCode].contains(self) }
+        var isSheet: Bool { [.settings, .about, .tips, .emailToSign, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern, .conflict, .recoveryCode, .emailToSign].contains(self) }
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
@@ -149,6 +150,10 @@ private struct DemoScreens: ViewModifier {
                     case .settings: SettingsView(model: model)
                     case .about: NavigationStack { Form { MakerSection() } }
                     case .tips: NavigationStack { TipJarView() }
+                    case .emailToSign:
+                        EmailToSignView(
+                            model: model, clientId: DemoPractice.featuredClientId, paper: "Form 2848", signer: "Walter Hensley", pdf: Data(),
+                            hasTaxNumber: true, lacksHisSignature: false, sent: {})
                     case .backup: NavigationStack { BackupView(model: model) }
                     case .stops: NavigationStack { StopsView(category: .collection, current: "submitted") { _ in } }
                     case .matterRoadmap:

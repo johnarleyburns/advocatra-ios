@@ -40,7 +40,7 @@ final class AppModel {
     private(set) var records: PracticeRecords = .empty
 
     /// Once, however often SwiftUI makes a model.
-    private static let cleanedUp: Void = Backup.cleanUp()
+    private static let cleanedUp: Void = { Backup.cleanUp(); SharedPDF.cleanUp() }()
     private let store: PracticeStore
     private var leftAt: Date?
 
@@ -195,13 +195,21 @@ final class AppModel {
     @discardableResult
     func addDocument(
         pdf: Data, title: String, type: CaseDocumentType, clientId: String, matterId: String?, taxYear: Int?,
-        isPrivate: Bool = false
+        isPrivate: Bool = false, awaitingSignature: Bool = false
     ) -> Bool {
         file([pdf]) { records, refs in
             records.save(
                 CaseDocument(
                     id: newId(), taxpayerId: clientId, matterId: matterId, type: type, taxYear: taxYear,
-                    description: title, fileRef: refs[0], uploadedAt: timestamp, isPrivate: isPrivate ? true : nil))
+                    description: title, fileRef: refs[0], uploadedAt: timestamp, isPrivate: isPrivate ? true : nil,
+                    awaitingSignatureSince: awaitingSignature ? today : nil))
+        }
+    }
+
+    /// The signed copy of a paper that was emailed.
+    func fileSigned(_ pdf: Data, for sentId: String) -> Bool {
+        file([pdf]) { records, refs in
+            try records.fileSigned(sentId, id: newId(), fileRef: refs[0], day: today, timestamp: timestamp)
         }
     }
 

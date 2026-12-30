@@ -23,6 +23,10 @@ struct DocumentsSection: View {
                                 .joined(separator: " · ")
                         )
                         .font(.footnote).foregroundStyle(Color.quiet)
+                        if let since = document.awaitingSignatureSince {
+                            Label("Waiting for a signature since \(DayText.text(since))", systemImage: "hourglass")
+                                .font(.footnote).foregroundStyle(Color.attention)
+                        }
                     }
                 }
             }
