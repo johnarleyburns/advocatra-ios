@@ -85,7 +85,7 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 - [x] 2.8h Concerns and Circular 230: see `docs/CIRCULAR-230.md`.
 - [x] 2.9 Demo practice, App Store screenshots and text, and the website. See `marketing/README.md`.
 - [x] 2.9b Free with every feature, a tip jar that unlocks nothing, and who makes the app (owner, 2026-12-29).
-- [ ] 2.10 App Store release: publish the listing and submit, with the three tips attached to the version.
+- [ ] 2.10 App Store release: publish the listing and submit, with the tip attached to the version.
 
 ## Owner's items
 

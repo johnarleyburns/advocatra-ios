@@ -4,18 +4,13 @@
   "contentRights": "USES_THIRD_PARTY_CONTENT",
   "territories": ["USA"],
   "price": "0.00",
-  "tips": [
-    { "productId": "guru.parso.advocatra.tip.small", "name": "Small Tip", "price": "4.99" },
-    { "productId": "guru.parso.advocatra.tip.medium", "name": "Medium Tip", "price": "19.99" },
-    { "productId": "guru.parso.advocatra.tip.large", "name": "Large Tip", "price": "49.99" }
-  ],
-  "tipDescription": "Helps development. Unlocks nothing.",
+  "tip": { "productId": "guru.parso.advocatra.tip.medium", "name": "Tip", "price": "19.99", "description": "Helps development. Unlocks nothing." },
   "review": {
     "contactFirstName": "John Arley",
     "contactLastName": "Burns",
     "contactEmail": "info@parso.guru",
     "demoAccountRequired": false,
-    "notes": "Advocatra keeps the client files of a tax professional on the device. There is no account and no server of ours, so no sign-in is needed.\n\nThe device needs a passcode: without one the app asks for it and does not open.\n\nTo try it: tap Start, then + to add a client. Turn on Study Client to add an invented one. Open the client to add a matter and see it on the roadmap. Under Letters and forms, prepare an engagement letter or IRS Form 2848 and sign on the screen. More IRS forms are in the matter, under Forms.\n\nThe app fills in official IRS PDFs from irs.gov, which are works of the United States government. It never files or sends anything to the IRS, and it is not affiliated with the IRS. The description says so.\n\nBackups: Settings, Backup. In a folder in iCloud Drive they need no code. Anywhere else the app makes a recovery code first.\n\nThe assistant is optional and off. It needs the person's own API key from Anthropic, OpenAI or OpenCode (Settings, Assistant). Before anything is sent, the page names the company and shows the exact text, and only a tap on Send sends it. Everything else works without it.\n\nLinks to forms, laws and cases open the official page in Safari's view.\n\nTips: Settings, About, Tip Jar. Three optional consumables that unlock nothing. Every feature is free. Settings also says who makes the app: the developer is an enrolled agent, and tax work for a client is a separate service outside the app."
+    "notes": "Advocatra keeps the client files of a tax professional on the device. There is no account and no server of ours, so no sign-in is needed.\n\nThe device needs a passcode: without one the app asks for it and does not open.\n\nTo try it: tap Start, then + to add a client. Turn on Study Client to add an invented one. Open the client to add a matter and see it on the roadmap. Under Letters and forms, prepare an engagement letter or IRS Form 2848 and sign on the screen. More IRS forms are in the matter, under Forms.\n\nThe app fills in official IRS PDFs from irs.gov, which are works of the United States government. It never files or sends anything to the IRS, and it is not affiliated with the IRS. The description says so.\n\nBackups: Settings, Backup. In a folder in iCloud Drive they need no code. Anywhere else the app makes a recovery code first.\n\nThe assistant is optional and off. It needs the person's own API key from Anthropic, OpenAI or OpenCode (Settings, Assistant). Before anything is sent, the page names the company and shows the exact text, and only a tap on Send sends it. Everything else works without it.\n\nLinks to forms, laws and cases open the official page in Safari's view.\n\nTips: Settings, About, Tip Jar. One optional consumable that unlocks nothing. Every feature is free. Settings also says who makes the app: the developer is an enrolled agent, and tax work for a client is a separate service outside the app."
   },
   "ageRating": {
     "none": ["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated", "gunsOrOtherWeapons", "medicalOrTreatmentInformation", "profanityOrCrudeHumor", "sexualContentGraphicAndNudity", "sexualContentOrNudity", "horrorOrFearThemes", "matureOrSuggestiveThemes", "violenceCartoonOrFantasy", "violenceRealisticProlongedGraphicOrSadistic", "violenceRealistic"],

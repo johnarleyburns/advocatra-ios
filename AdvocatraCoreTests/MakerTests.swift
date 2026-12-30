@@ -14,6 +14,12 @@ import Testing
         }
     }
 
+    /// He practices under his own name (owner, 2026-12-29).
+    @Test func thereIsNoFirmNameBesideHis() {
+        #expect(Maker.place == "Texas")
+        #expect(![Maker.name, Maker.credential, Maker.services, Maker.invitation, Maker.caution].joined().contains("Consulting"))
+    }
+
     @Test func aFirstEmailIsNoPlaceForPrivateNumbers() throws {
         #expect(Maker.caution.contains("Social Security numbers"))
         let link = try #require(URL(string: Maker.emailLink))
@@ -22,9 +28,8 @@ import Testing
     }
 
     @Test func aTipUnlocksNothingAndSaysSo() {
-        #expect(Tip.allCases.map(\.rawValue) == [
-            "guru.parso.advocatra.tip.small", "guru.parso.advocatra.tip.medium", "guru.parso.advocatra.tip.large",
-        ])
+        #expect(Tip.productId == "guru.parso.advocatra.tip.medium")
+        #expect(Tip.title == "Leave a Tip")
         #expect(Tip.explanation.contains("free"))
         #expect(Tip.explanation.contains("unlocks nothing"))
     }

@@ -62,7 +62,7 @@ struct MakerSection: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(Maker.name).font(.headline)
                 Text(Maker.credential).font(.subheadline)
-                Text(Maker.firm).font(.subheadline).foregroundStyle(Color.quiet)
+                Text(Maker.place).font(.subheadline).foregroundStyle(Color.quiet)
             }
             .accessibilityElement(children: .combine)
             Text(Maker.services)
