@@ -70,6 +70,7 @@ struct MakerSection: View {
             Link(destination: URL(string: Maker.emailLink)!) { Label(Maker.email, systemImage: "envelope") }
                 .accessibilityLabel("Write to \(Maker.email)")
             Link(destination: URL(string: Maker.website)!) { Label("parso.guru", systemImage: "safari") }
+                .accessibilityLabel("Website of \(Maker.name)")
         } header: {
             Text("Who Makes Advocatra")
         } footer: {
