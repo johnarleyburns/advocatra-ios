@@ -113,7 +113,11 @@ struct BackupView: View {
                 value: plan.key != nil ? "Your recovery code" : plan.isLocked ? "Your old password" : model.isFolderInICloud ? "iCloud" : "Nothing yet")
         } footer: {
             Text(
-                "One file with everything for each day with changes. The last \(BackupKeeping.recent) stay, and the last one of "
+                (plan.isLocked
+                    ? "One file with everything for each day with changes. "
+                    : "Open \(ClientFolders.folder) in the Files app or on a computer: a folder for each client, with ordinary PDFs. You can read them "
+                        + "without Advocatra. Every document is stored once, and each day with changes adds a small file. ")
+                    + "The last \(BackupKeeping.recent) days stay, and the last one of "
                     + "each month for \(BackupKeeping.years) years. To change the folder, turn backups off and on. Files from before you changed the lock stay until you delete them.")
         }
         Section {
@@ -174,9 +178,26 @@ struct RestoreView: View {
     @State private var file: URL?
     @State private var fileName = ""
     @State private var typed = ""
+    @State private var choosingFolder = false
+    /// The way back into a folder that was picked.
+    @State private var folder: Data?
+    @State private var folderName = ""
+    @State private var days: [String] = []
+    @State private var day = ""
     /// Only when iCloud Keychain does not have the code.
     @State private var asksForCode = false
     @Environment(\.dismiss) private var dismiss
+
+    private func choose(_ url: URL) {
+        model.errorMessage = nil
+        discardFile()
+        (typed, asksForCode) = ("", false)
+        (folder, days) = (nil, [])
+        guard let place = try? BackupFolder.remember(url), let found = try? Backup.days(in: place.mark), let newest = found.first else {
+            return model.errorMessage = "There is no Advocatra backup in that folder."
+        }
+        (folder, folderName, days, day) = (place.mark, place.name, found, newest)
+    }
 
     private func discardFile() {
         if let file { Backup.discard(file) }
@@ -187,7 +208,17 @@ struct RestoreView: View {
         NavigationStack {
             Form {
                 Section {
-                    Button(file == nil ? "Choose the Backup File" : fileName) { choosing = true }
+                    Button(folder == nil ? "Choose the Backup Folder" : folderName) { choosingFolder = true }
+                    if !days.isEmpty {
+                        Picker("Backup of", selection: $day) { ForEach(days, id: \.self) { Text(DayText.text($0)).tag($0) } }
+                    }
+                } footer: {
+                    Text("For backups in iCloud Drive. Choose the folder you chose for backups, or \(ClientFolders.folder) in it.")
+                }
+                Section {
+                    Button(file == nil ? "Choose a Backup File" : fileName) { choosing = true }
+                } footer: {
+                    Text("For one file, such as a locked backup. Its name ends in .age or .zip.")
                 }
                 if asksForCode {
                     Section {
@@ -202,6 +233,10 @@ struct RestoreView: View {
                 if let message = model.errorMessage { ProblemText(message) }
                 Button {
                     Task {
+                        if let folder {
+                            if await model.restore(folder: folder, day: day) { dismiss() }
+                            return
+                        }
                         guard let file else { return }
                         switch await model.restore(file, typed: typed.trimmed) {
                         case .done: dismiss()
@@ -212,7 +247,7 @@ struct RestoreView: View {
                 } label: {
                     if model.isLoading { ProgressView() } else { Text("Restore") }
                 }
-                .disabled(file == nil || model.isLoading)
+                .disabled((file == nil && folder == nil) || model.isLoading)
             }
             .navigationTitle("Restore")
             .navigationBarTitleDisplayMode(.inline)
@@ -224,9 +259,17 @@ struct RestoreView: View {
                 model.errorMessage = nil
                 discardFile()
                 (typed, asksForCode) = ("", false)
+                (folder, days) = (nil, [])
                 file = try? Backup.copy(of: url)
                 fileName = url.lastPathComponent
                 if file == nil { model.errorMessage = "That file could not be read." }
+            }
+            // Two importers on one view cancel each other, so this one has a place of its own.
+            .background {
+                Color.clear.fileImporter(isPresented: $choosingFolder, allowedContentTypes: [.folder]) { result in
+                    guard case let .success(url) = result else { return }
+                    choose(url)
+                }
             }
             .onDisappear { discardFile() }
             .interactiveDismissDisabled(model.isLoading)

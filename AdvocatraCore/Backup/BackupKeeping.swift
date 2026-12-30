@@ -37,6 +37,8 @@ public struct BackupPlan: Codable, Sendable, Equatable {
     public private(set) var days: [String] = []
     /// A digest of the records in the last one, to see whether there is something new.
     public private(set) var contents: String?
+    /// Nil when each day has a file with everything: in a locked plan, and in one from before 2026-12-30.
+    public var folders: ClientFolders?
 
     public init(mark: Data, folder: String, key: String?) {
         self.mark = mark

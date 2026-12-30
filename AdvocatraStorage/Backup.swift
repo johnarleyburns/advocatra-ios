@@ -114,10 +114,11 @@ public enum Backup {
     /// Puts today's backup into the plan's folder and takes away the ones whose time is over. Outside iCloud Drive it has to be locked
     /// (owner, 2026-12-29), and that is looked up each time, because a folder can be moved.
     public static func run(
-        _ plan: BackupPlan, from store: PracticeStore, password: String?, today: String, work: Int = 16,
+        _ plan: BackupPlan, from store: PracticeStore, password: String?, today: String, calendar: Calendar = .current, work: Int = 16,
         isInICloud: (Data) -> Bool? = BackupFolder.isInICloud
     ) throws -> BackupPlan {
         guard plan.isLocked ? password != nil : isInICloud(plan.mark) == true else { throw Problem.needsCode }
+        guard plan.isLocked else { return try runFolders(plan, from: store, today: today, calendar: calendar) }
         var plan = plan
         // Read first: a change made meanwhile is then backed up the next time.
         let contents = store.digest()
@@ -132,6 +133,136 @@ public enum Backup {
             plan.removed(day)
         }
         return plan
+    }
+
+    // MARK: Folders that can be read without Advocatra
+
+    /// One folder for each client. Every document is written once, and each day only adds the records.
+    private static func runFolders(_ plan: BackupPlan, from store: PracticeStore, today: String, calendar: Calendar) throws -> BackupPlan {
+        guard let data = try store.loadData() else { throw Problem.incomplete }
+        let records = try PracticeStore.decode(data)
+        var plan = plan
+        let days = Set(plan.days + [today]).sorted()
+        let expired = BackupKeeping.expired(days, today: today)
+        let before = plan.folders ?? ClientFolders()
+
+        let (folders, mark) = try BackupFolder.visit(plan.mark) { chosen in
+            let folder = BackupFolder.Visit(root: chosen.root.appendingPathComponent(ClientFolders.folder, isDirectory: true))
+            var state = before
+            // What somebody has removed or changed is not ours any more.
+            for (path, paper) in state.papers where folder.size(paper.at) != paper.size { state.removed(path) }
+            let known = state.papers
+
+            let wanted = ClientFolders.papers(in: records)
+            for change in state.changes(to: wanted, keptDays: days.filter { !expired.contains($0) }) {
+                try pooled {
+                    switch change {
+                    case let .write(path, ref):
+                        let pdf: Data
+                        do {
+                            pdf = try store.loadDocument(ref)
+                        } catch {
+                            // A deleted paper is only in the folder.
+                            let copies = (Array(known.values) + Array(state.papers.values)).filter { $0.ref == ref }
+                            guard let copy = copies.lazy.compactMap({ try? folder.read($0.at) }).first(where: { PracticeStore.reference(of: $0) == ref })
+                            else {
+                                // One that only an older backup needs does not stop today's.
+                                if wanted[path] == nil { return }
+                                throw error
+                            }
+                            pdf = copy
+                        }
+                        let stem = path.hasSuffix(".pdf") ? String(path.dropLast(4)) : path
+                        // From an earlier try, or from another device before a restore.
+                        let place = ClientFolders.free(stem, ".pdf") { !folder.exists($0) || (folder.size($0) == pdf.count && (try? folder.read($0)) == pdf) }
+                        if !folder.exists(place) { try folder.write(pdf, to: place) }
+                        state.wrote(path, at: place, ref: ref, size: pdf.count)
+                    case let .remove(path):
+                        if let paper = state.papers[path] { try? folder.remove(paper.at) }
+                        state.removed(path)
+                    }
+                }
+            }
+
+            let texts = ClientFolders.texts(in: records, calendar: calendar)
+            for (path, text) in texts {
+                // The mark in front tells every program that it is UTF-8.
+                let bytes = Data("\u{FEFF}\(text)".utf8)
+                let digest = PracticeStore.reference(of: bytes)
+                guard state.texts[path] != digest || !folder.exists(path) else { continue }
+                try folder.write(bytes, to: path)
+                state.texts[path] = digest
+            }
+            for path in state.texts.keys where texts[path] == nil {
+                try? folder.remove(path)
+                state.texts[path] = nil
+            }
+
+            let places = Dictionary(grouping: state.papers.values, by: \.ref).mapValues { $0.map(\.at).sorted() }
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes, .prettyPrinted]
+            try folder.write(encoder.encode(places), to: indexFile)
+            // Last, so that a day that is there is whole.
+            try folder.write(data, to: ClientFolders.recordsFile(on: today))
+            state.used(Set(wanted.values), on: today)
+
+            for day in expired {
+                // Someone may have removed it already. Days from before 2026-12-30 have a file with everything.
+                try? folder.remove(ClientFolders.recordsFile(on: day))
+                let old = BackupKeeping.fileName(on: day, isLocked: false)
+                if chosen.exists(old) { try? chosen.remove(old) }
+            }
+            state.tidyUp()
+            return state
+        }
+        plan.mark = mark
+        plan.folders = folders
+        plan.made(on: today, contents: PracticeStore.reference(of: data))
+        for day in expired { plan.removed(day) }
+        return plan
+    }
+
+    private static let indexFile = "\(ClientFolders.recordsFolder)/Index.json"
+
+    /// The folder itself, or the one that was chosen for backups.
+    private static func files(_ picked: BackupFolder.Visit) -> BackupFolder.Visit {
+        let inside = BackupFolder.Visit(root: picked.root.appendingPathComponent(ClientFolders.folder, isDirectory: true))
+        return picked.exists(ClientFolders.recordsFolder) ? picked : inside
+    }
+
+    /// The days that can be restored from a folder, the newest first.
+    public static func days(in mark: Data) throws -> [String] {
+        try BackupFolder.visit(mark) { files($0).names(in: ClientFolders.recordsFolder).compactMap(ClientFolders.day(ofRecordsFile:)).sorted(by: >) }.value
+    }
+
+    /// Finds every document by what is in it, so it does not matter if somebody has renamed or moved files.
+    public static func restore(folder mark: Data, day: String, into store: PracticeStore) throws {
+        guard try store.loadData() == nil || store.isDamaged() else { throw Problem.alreadyInUse }
+        _ = try BackupFolder.visit(mark) { picked in
+            let folder = files(picked)
+            let records = try PracticeStore.decode(folder.read(ClientFolders.recordsFile(on: day)))
+            let index = (try? folder.read(indexFile)).flatMap { try? JSONDecoder().decode([String: [String]].self, from: $0) } ?? [:]
+            var missing = records.fileRefs
+            for ref in records.fileRefs {
+                try pooled {
+                    for path in index[ref] ?? [] {
+                        guard let pdf = try? folder.read(path), PracticeStore.reference(of: pdf) == ref else { continue }
+                        try store.saveDocument(pdf)
+                        missing.remove(ref)
+                        return
+                    }
+                }
+            }
+            if !missing.isEmpty {
+                try folder.eachPDF { pdf in
+                    if missing.remove(PracticeStore.reference(of: pdf)) != nil { try store.saveDocument(pdf) }
+                    return !missing.isEmpty
+                }
+            }
+            guard missing.isEmpty else { throw Problem.incomplete }
+            try store.setDamagedAside()
+            try store.save(records)
+        }
     }
 
     // MARK: Temporary files

@@ -89,6 +89,8 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 - [x] 2.9d Client authorization as a step before the work: a Tax Pro Account request, or a signed form. A reminder to get a CAF number that can be
   dismissed (owner, 2026-12-30). No server: signed forms come back through services that exist.
 - [x] 2.9e Proton Mail, added and removed again on 2026-12-30: nothing goes to a company outside the United States (owner).
+- [x] 2.9f Backups in iCloud Drive as folders for each client, readable without the app, every document once (owner, 2026-12-30). Before, each day was a
+  whole copy, up to about 100 of them.
 - [ ] 2.10 App Store release: publish the listing and submit, with the tip attached to the version.
 
 ## Owner's items

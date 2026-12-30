@@ -24,9 +24,9 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
 - **Free, with every feature** (owner, 2026-12-29). `TipJar.swift` alone uses StoreKit, and a tip unlocks nothing. `Maker.swift` is the owner's
   calling card as an enrolled agent: its words keep to 31 CFR 10.30(a)(1).
 - Emails (owner, 2026-12-29): `EmailToSignView.swift` alone opens Mail, with a paper to sign. He reads the email and taps Send there. A form
-  with a tax number goes only locked, and never comes back in a normal email. There is no server of ours, and there will be none (owner, 2026-12-30).
+  with a tax number goes only locked, and never comes back in a normal email. There is no server of ours, and there will be none (owner, 2026-12-30). A paper that waits for a signature does not count as signed.
 - **US companies only** (owner, 2026-12-30): the app never offers, links to or connects with a service that would take client files to a company outside the
-  United States. Proton Mail was removed for that reason. A paper that waits for a signature does not count as signed.
+  United States. Proton Mail was removed for that reason.
 - Links (owner, 2026-12-28): what the app cites can be tapped. `LawSources` turns a citation into its official page, and
   `SourceLinks.swift` opens it in Safari's own view over the app, only on a tap. A citation it does not know gets no link. An address
   goes in after it was opened once. Nothing about a client goes into an address, but a docket number does when the owner taps it.
@@ -35,6 +35,8 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
   format with a recovery code that the app makes. It is required everywhere but in iCloud Drive, which encrypts what it
   holds (owner, 2026-12-29). `Backup.run` looks that up each time, and writes nothing if a needed code is missing. The WISP relies on it. Nobody has to remember it: iCloud Keychain
   (`BackupKeys`) and a printed copy keep it. Never delete or replace a stored code.
+- **No lock-in** (owner, 2026-12-30): in iCloud Drive a backup is `ClientFolders`, a folder for each client with ordinary PDFs under their titles, each stored once.
+  Names and titles are on disk only there. It never touches a file that it did not write. What is private goes only into the folder Private.
 - Whatever goes in can come out: a feature that keeps a new kind of file adds it to the backup in the
   same PR, with a round-trip test.
 - Never state a legal deadline or IRS rule in the app without a source in the code beside it. The owner

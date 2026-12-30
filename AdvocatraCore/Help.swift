@@ -204,6 +204,10 @@ public enum Help {
                 .init("What if I lose this phone?", "A backup brings everything back on a new one, and your recovery code opens it if iCloud Keychain does not. Without a backup it is gone."),
                 .init("How are backups made?", "Under Backup, choose a folder once. In iCloud Drive you need no password. Anywhere else a recovery code locks the backups. From then on a backup is made when something has changed."),
                 .init(
+                    "Can I read my files without Advocatra?",
+                    "Yes. In iCloud Drive a backup is a folder for each client, and in it one for each matter, with ordinary PDFs and a text file with the record. Open "
+                        + "it in the Files app or on a computer. Do not share the folder called Private."),
+                .init(
                     "What is the recovery code for?",
                     "It locks backups that are not in iCloud Drive, so that nobody else can read one. In iCloud Drive, which is encrypted, it is a choice. iCloud Keychain keeps it for you. The printed code is for the day when "
                         + "you cannot get into your Apple Account. If you lose both, nobody can open your backups."),

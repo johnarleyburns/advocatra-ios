@@ -2,6 +2,7 @@
 //
 // A folder from the Files app, in iCloud Drive or anywhere else that it reaches.
 // iOS lets the app back in only through a bookmark. The same as in Saldima.
+import AdvocatraCore
 import Foundation
 
 public enum BackupFolder {
@@ -27,25 +28,92 @@ public enum BackupFolder {
     static func write(_ file: URL, named name: String, in mark: Data) throws -> Data {
         let (folder, isStale) = try folder(mark)
         return try inside(folder) {
-            try coordinate(folder.appendingPathComponent(name), .forReplacing) { place in
-                // Whole or not at all: first beside it, then in one step to its name.
-                let part = place.deletingLastPathComponent().appendingPathComponent(".\(place.lastPathComponent).part")
-                try? FileManager.default.removeItem(at: part)
-                guard FileManager.default.createFile(atPath: part.path, contents: nil) else { throw Failure() }
-                do {
-                    try Backup.copy(file, to: part)
-                    if FileManager.default.fileExists(atPath: place.path) {
-                        _ = try FileManager.default.replaceItemAt(place, withItemAt: part)
-                    } else {
-                        try FileManager.default.moveItem(at: part, to: place)
-                    }
-                } catch {
-                    try? FileManager.default.removeItem(at: part)
-                    throw error
-                }
-            }
+            try write(to: folder.appendingPathComponent(name)) { try Backup.copy(file, to: $0) }
             return isStale ? try folder.bookmarkData() : mark
         }
+    }
+
+    /// Whole or not at all: first beside it, then in one step to its name.
+    private static func write(to file: URL, _ fill: (URL) throws -> Void) throws {
+        try coordinate(file, .forReplacing) { place in
+            let part = place.deletingLastPathComponent().appendingPathComponent(".\(place.lastPathComponent).part")
+            try? FileManager.default.removeItem(at: part)
+            guard FileManager.default.createFile(atPath: part.path, contents: nil) else { throw Failure() }
+            do {
+                try fill(part)
+                if FileManager.default.fileExists(atPath: place.path) {
+                    _ = try FileManager.default.replaceItemAt(place, withItemAt: part)
+                } else {
+                    try FileManager.default.moveItem(at: part, to: place)
+                }
+            } catch {
+                try? FileManager.default.removeItem(at: part)
+                throw error
+            }
+        }
+    }
+
+    /// Everything that is done in the folder while the way is open.
+    struct Visit {
+        let root: URL
+
+        private func url(_ path: String) -> URL { root.appendingPathComponent(path) }
+
+        /// Nil when there is no such file. It does not have to be downloaded for this.
+        func size(_ path: String) -> Int? {
+            let values = try? url(path).resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+            return values?.isRegularFile == true ? values?.fileSize : nil
+        }
+
+        func exists(_ path: String) -> Bool { FileManager.default.fileExists(atPath: url(path).path) }
+
+        /// Waits for iCloud if the file is not on this device.
+        func read(_ path: String) throws -> Data { try read(url(path)) }
+
+        private func read(_ file: URL) throws -> Data {
+            var refusal: NSError?
+            var result: Result<Data, any Error> = .failure(Failure())
+            NSFileCoordinator().coordinate(readingItemAt: file, options: [], error: &refusal) { url in
+                result = Result { try Data(contentsOf: url) }
+            }
+            if let refusal { throw refusal }
+            return try result.get()
+        }
+
+        /// Read again and compared: a backup that cannot be read is worse than none.
+        func write(_ data: Data, to path: String) throws {
+            let file = url(path)
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try BackupFolder.write(to: file) { try data.write(to: $0) }
+            guard try read(path) == data else { throw Failure() }
+        }
+
+        /// And the folders that are empty without it.
+        func remove(_ path: String) throws {
+            let file = url(path)
+            try coordinate(file, .forDeleting) { try FileManager.default.removeItem(at: $0) }
+            var folder = file.deletingLastPathComponent()
+            while folder.path.hasPrefix(root.path + "/"), try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty {
+                try FileManager.default.removeItem(at: folder)
+                folder.deleteLastPathComponent()
+            }
+        }
+
+        func names(in folder: String) -> [String] { (try? FileManager.default.contentsOfDirectory(atPath: url(folder).path)) ?? [] }
+
+        /// Every PDF, wherever somebody may have moved it.
+        func eachPDF(_ look: (Data) throws -> Bool) rethrows {
+            guard let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) else { return }
+            for case let file as URL in files where file.pathExtension.lowercased() == "pdf" {
+                guard try pooled({ try (try? read(file)).map(look) ?? true }) else { return }
+            }
+        }
+    }
+
+    /// Returns the mark to use from now on, because marks can get old.
+    static func visit<Value>(_ mark: Data, _ work: (Visit) throws -> Value) throws -> (value: Value, mark: Data) {
+        let (folder, isStale) = try folder(mark)
+        return try inside(folder) { (try work(Visit(root: folder.standardizedFileURL)), isStale ? try folder.bookmarkData() : mark) }
     }
 
     public static func remove(_ name: String, in mark: Data) throws {
