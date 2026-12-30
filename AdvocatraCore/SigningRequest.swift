@@ -50,7 +50,7 @@ public struct SigningEmail: Sendable, Equatable {
         if isLocked { parts.append("The file opens with a password. I will give it to you by phone or text message.") }
         if hasTaxNumber {
             // An image of a signature is fine for the IRS when the form is uploaded: irs.gov/tax-professionals/submit-forms-2848-and-8821-online.
-            var ways = ["with Reply Securely, if this came as a secure message", "with the secure upload link that I give you"]
+            var ways = ["with the secure upload link that I give you"]
             if !practice.fax.isBlankText { ways.append("by fax to \(practice.fax)") }
             parts.append("Send the signed form back \(Self.list(ways)).")
             parts.append("Never attach it to a normal email, because your Social Security number or tax number is on it.")

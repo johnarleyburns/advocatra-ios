@@ -10,7 +10,6 @@ struct DocumentView: View {
     @State private var pdf: Data?
     @State private var failed = false
     @State private var confirmingDelete = false
-    @State private var sending = false
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
@@ -42,11 +41,6 @@ struct DocumentView: View {
             if let pdf {
                 ToolbarItem(placement: .primaryAction) { SharePDFButton(pdf: pdf, name: document.description) }
             }
-            if pdf != nil, model.records.practice.offersProtonMail {
-                ToolbarItem(placement: .secondaryAction) {
-                    Button("Send Securely", systemImage: "envelope.badge.shield.half.filled") { sending = true }
-                }
-            }
             ToolbarItem(placement: .secondaryAction) {
                 Toggle(
                     "Private", systemImage: "eye.slash",
@@ -68,11 +62,6 @@ struct DocumentView: View {
             }
         } message: {
             Text("This cannot be undone. Backups made earlier still have it.")
-        }
-        .sheet(isPresented: $sending) {
-            if let pdf {
-                SecureMailView(model: model, clientId: document.taxpayerId, paper: (document.description, pdf)).presentationSizing(.page)
-            }
         }
         .task {
             pdf = model.pdf(of: document)

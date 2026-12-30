@@ -57,8 +57,6 @@ public struct Taxpayer: Codable, Sendable, Equatable, Identifiable {
     public var sourceId: String?
     /// An invented client to practice on. Read it through `isStudy`.
     public var study: Bool?
-    /// Opens every secure message to this client. The client has it too.
-    public var secureMailPassword: String?
 
     public var isStudy: Bool { study == true }
 
@@ -76,8 +74,7 @@ public struct Taxpayer: Codable, Sendable, Equatable, Identifiable {
         birthDate: String? = nil,
         spouse: Spouse? = nil,
         sourceId: String? = nil,
-        study: Bool? = nil,
-        secureMailPassword: String? = nil
+        study: Bool? = nil
     ) throws {
         guard !name.isEmpty else {
             throw CaseValidationError.invalidField("name", "must not be empty")
@@ -96,7 +93,6 @@ public struct Taxpayer: Codable, Sendable, Equatable, Identifiable {
         self.spouse = spouse
         self.sourceId = sourceId
         self.study = study
-        self.secureMailPassword = secureMailPassword
     }
 }
 

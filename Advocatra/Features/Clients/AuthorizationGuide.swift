@@ -110,7 +110,7 @@ struct CAFNumberGuide: View {
     }
 }
 
-struct NumberedSteps: View {
+private struct NumberedSteps: View {
     let steps: [String]
     init(_ steps: [String]) { self.steps = steps }
 

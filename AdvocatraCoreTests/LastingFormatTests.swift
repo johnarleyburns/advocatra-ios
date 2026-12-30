@@ -9,7 +9,7 @@ import Testing
 
 @Suite struct LastingFormatTests {
     private static let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Records")
-    static let days = ["2026-12-28", "2026-12-30", "2026-12-31", "2027-01-01"]
+    static let days = ["2026-12-28", "2026-12-30", "2026-12-31"]
 
     private func file(_ day: String) throws -> Data { try Data(contentsOf: Self.folder.appendingPathComponent("\(day).json")) }
 
@@ -20,6 +20,15 @@ import Testing
         let after = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(records)) as? NSDictionary)
         #expect(lost(before, after, "").isEmpty, "\(lost(before, after, ""))")
         #expect(records.taxpayers.count > 5 && records.policies != nil && records.concerns?.isEmpty == false)
+    }
+
+    /// Build 61 of 2026-12-30 could write two fields for Proton Mail, which was removed the same day. Its records open without them.
+    @Test func recordsOfTheBuildWithProtonMailStillOpen() throws {
+        let text = String(decoding: try file("2026-12-31"), as: UTF8.self)
+            .replacingOccurrences(of: "\"remindersOn\": true,", with: "\"remindersOn\": true, \"usesProtonMail\": true,")
+            .replacingOccurrences(of: "\"study\": true", with: "\"study\": true, \"secureMailPassword\": \"AAAA-BBBB-CCCC\"")
+        #expect(text.contains("usesProtonMail") && text.contains("secureMailPassword"))
+        #expect(try JSONDecoder().decode(PracticeRecords.self, from: Data(text.utf8)) == JSONDecoder().decode(PracticeRecords.self, from: file("2026-12-31")))
     }
 
     /// Paths whose value is gone or different. New ones are welcome.
