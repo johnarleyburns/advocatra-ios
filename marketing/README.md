@@ -54,6 +54,9 @@ the notes for App Review. `gh workflow run app-store -f action=details -f confir
 It also makes the app free and sets up the tip, and `apply` or `apply-screenshots` adds its picture for App Review.
 The first in-app purchase has to be attached to the version by hand before it is submitted, and it needs the Paid Apps agreement.
 
+On the day of release: replace "Coming to the App Store, free" on the website with a link to https://apps.apple.com/us/app/id6840068055, and
+take the note beside that link out of the main README.
+
 By hand: the phone number for App Review (never in this public repository), the App Privacy answers and the trader status.
 
 ## Website
