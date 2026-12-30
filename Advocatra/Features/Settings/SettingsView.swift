@@ -26,9 +26,15 @@ struct SettingsView: View {
                     }
                 }
                 SecuritySection(model: model)
+                MakerSection()
                 Section {
+                    NavigationLink("Tip Jar") { TipJarView() }
                     LabeledContent("Version", value: Self.version)
-                    Link("Source code", destination: URL(string: "https://github.com/johnarleyburns/advocatra-ios")!)
+                    // App Review Guideline 5.1.1(i): the policy has to be easy to find in the app.
+                    Link("Privacy Policy", destination: URL(string: "https://johnarleyburns.github.io/advocatra-ios/privacy.html")!)
+                    Link("Terms", destination: URL(string: "https://johnarleyburns.github.io/advocatra-ios/terms.html")!)
+                    Link("Support", destination: URL(string: "https://johnarleyburns.github.io/advocatra-ios/support.html")!)
+                    Link("Source Code", destination: URL(string: "https://github.com/johnarleyburns/advocatra-ios")!)
                 } header: {
                     Text("About")
                 } footer: {
@@ -45,6 +51,29 @@ struct SettingsView: View {
     private static var version: String {
         let info = Bundle.main.infoDictionary
         return "\(info?["CFBundleShortVersionString"] ?? "") (\(info?["CFBundleVersion"] ?? ""))"
+    }
+}
+
+/// The calling card of whoever made the app.
+private struct MakerSection: View {
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Maker.name).font(.headline)
+                Text(Maker.credential).font(.subheadline)
+                Text(Maker.firm).font(.subheadline).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            Text(Maker.services)
+            Text(Maker.invitation)
+            Link(destination: URL(string: Maker.emailLink)!) { Label(Maker.email, systemImage: "envelope") }
+                .accessibilityLabel("Write to \(Maker.email)")
+            Link(destination: URL(string: Maker.website)!) { Label("parso.guru", systemImage: "safari") }
+        } header: {
+            Text("Who Makes Advocatra")
+        } footer: {
+            Text(Maker.caution)
+        }
     }
 }
 

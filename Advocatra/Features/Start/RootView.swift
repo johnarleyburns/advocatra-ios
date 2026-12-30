@@ -39,6 +39,7 @@ struct RootView: View {
             #endif
             await model.open()
         }
+        .task { await TipJar.watch() }
         .opensLinksHere()
         .onOpenURL { model.receive($0) }
         .onChange(of: scenePhase) { _, phase in

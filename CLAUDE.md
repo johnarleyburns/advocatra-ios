@@ -21,6 +21,8 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
   key the owner put in, only when he taps Send, and refuses every other address. `MatterBrief` decides what
   goes out, and the screen shows it word for word first. Notes and the log are left out unless he adds them.
 - No other networking code, no sign-in, analytics, ads or third-party packages. `check-offline.sh` enforces it.
+- **Free, with every feature** (owner, 2026-12-29). `TipJar.swift` alone uses StoreKit, and a tip unlocks nothing. `Maker.swift` is the owner's
+  calling card as an enrolled agent: its words keep to 31 CFR 10.30(a)(1).
 - Links (owner, 2026-12-28): what the app cites can be tapped. `LawSources` turns a citation into its official page, and
   `SourceLinks.swift` opens it in Safari's own view over the app, only on a tap. A citation it does not know gets no link. An address
   goes in after it was opened once. Nothing about a client goes into an address, but a docket number does when the owner taps it.
