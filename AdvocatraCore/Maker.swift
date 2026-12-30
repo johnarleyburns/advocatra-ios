@@ -20,20 +20,11 @@ public enum Maker {
     public static let website = "https://parso.guru/"
 }
 
-/// The tip jar (owner, 2026-12-29). Prices are in `marketing/app-details.json`, and the App Store tells the app what they are.
-public enum Tip: String, CaseIterable, Sendable {
-    case small = "guru.parso.advocatra.tip.small"
-    case medium = "guru.parso.advocatra.tip.medium"
-    case large = "guru.parso.advocatra.tip.large"
-
-    public var title: String {
-        switch self {
-        case .small: "Small Tip"
-        case .medium: "Medium Tip"
-        case .large: "Large Tip"
-        }
-    }
-
+/// The tip jar: one tip (owner, 2026-12-29). Its price is in `marketing/app-details.json`, and the App Store tells the app what it is.
+public enum Tip {
+    /// The name in the store cannot change, and there were three at first.
+    public static let productId = "guru.parso.advocatra.tip.medium"
+    public static let title = "Leave a Tip"
     public static let explanation =
         "Advocatra is free, with every feature. A tip helps to pay for its development. It unlocks nothing, and is paid once."
 }

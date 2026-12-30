@@ -51,8 +51,8 @@ capture again.
 `marketing/app-details.json` holds the owner's answers of 2026-12-29: category, copyright, content rights, age rating, countries and
 the notes for App Review. `gh workflow run app-store -f action=details -f confirm=UPDATE` writes them and chooses the newest build.
 
-It also makes the app free and sets up the three tips, and `apply` or `apply-screenshots` adds their picture for App Review.
-The first in-app purchases have to be attached to the version by hand before it is submitted, and they need the Paid Apps agreement.
+It also makes the app free and sets up the tip, and `apply` or `apply-screenshots` adds its picture for App Review.
+The first in-app purchase has to be attached to the version by hand before it is submitted, and it needs the Paid Apps agreement.
 
 By hand: the phone number for App Review (never in this public repository), the App Privacy answers and the trader status.
 

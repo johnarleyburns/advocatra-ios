@@ -62,10 +62,10 @@ def check(metadata)
     problems << "#{field} points to a page that is not in site/" unless File.file?(File.join(site, page))
   end
   details = JSON.parse(File.read(DETAILS))
-  sold = details.fetch("tips").map { |tip| tip["productId"] }
+  tip = details.fetch("tip")
   asked = File.read(File.expand_path("../AdvocatraCore/Maker.swift", __dir__)).scan(/= "(guru\.parso\.advocatra\.tip\.\w+)"/).flatten
-  problems << "the app asks for other tips than the store sells" unless sold == asked
-  problems << "the tip description is over 55 characters" if details.fetch("tipDescription").length > 55
+  problems << "the app asks for another tip than the store sells" unless asked == [tip["productId"]]
+  problems << "the tip description is over 55 characters" if tip["description"].length > 55
   problems << "too many screenshots" if files_for("iphone").length > 10
   abort problems.join("\n") unless problems.empty?
   puts "Store listing: OK"
@@ -248,7 +248,7 @@ def details(api, wanted)
   end
   step.call("countries") { countries(api, id, wanted["territories"]) }
   step.call("price") { free(api, id, wanted["price"]) }
-  wanted["tips"].each { |tip| step.call(tip["productId"]) { sell(api, id, tip, wanted["tipDescription"], wanted["territories"]) } }
+  step.call("tip") { sell(api, id, wanted["tip"], wanted["territories"]) }
   step.call("build") do
     newest = api.get("/builds", "filter[app]" => id, "filter[processingState]" => "VALID", "sort" => "-uploadedDate", "limit" => 1)["data"].first
     api.send_body(Net::HTTP::Patch, "#{API}/appStoreVersions/#{version['id']}/relationships/build", { data: { type: "builds", id: newest["id"] } })
@@ -290,18 +290,22 @@ def schedule(api, name, type, id, price_type, point)
   })
 end
 
-# One tip: the product, its name, its countries and its price. What is there already stays.
-def sell(api, id, tip, description, territories)
+# The tip: the product, its name, its countries and its price.
+def sell(api, id, tip, territories)
   item = list(api, "/apps/#{id}/inAppPurchasesV2").find { |found| found.dig("attributes", "productId") == tip["productId"] }
   item ||= api.post("/v2/inAppPurchases", "inAppPurchases",
                     { name: tip["name"], productId: tip["productId"], inAppPurchaseType: "CONSUMABLE",
                       reviewNote: "Settings, About, Tip Jar. An optional tip that unlocks nothing." },
                     { app: { data: { type: "apps", id: id } } })
+  api.patch("/v2/inAppPurchases/#{item['id']}", "inAppPurchases", item["id"], { name: tip["name"] }) unless item.dig("attributes", "name") == tip["name"]
   product = { data: { type: "inAppPurchases", id: item["id"] } }
   version = list(api, "/v2/inAppPurchases/#{item['id']}/versions").first ||
             api.post("/inAppPurchaseVersions", "inAppPurchaseVersions", {}, { inAppPurchase: product })
-  if list(api, "/inAppPurchaseVersions/#{version['id']}/localizations").empty?
-    api.post("/v2/inAppPurchaseLocalizations", "inAppPurchaseLocalizations", { locale: LOCALE, name: tip["name"], description: description },
+  words = { name: tip["name"], description: tip["description"] }
+  if (text = list(api, "/inAppPurchaseVersions/#{version['id']}/localizations").first)
+    api.patch("/v2/inAppPurchaseLocalizations/#{text['id']}", "inAppPurchaseLocalizations", text["id"], words)
+  else
+    api.post("/v2/inAppPurchaseLocalizations", "inAppPurchaseLocalizations", { locale: LOCALE }.merge(words),
              { version: { data: { type: "inAppPurchaseVersions", id: version["id"] } } })
   end
   unless attempt { api.get("/v2/inAppPurchases/#{item['id']}/inAppPurchaseAvailability")["data"] }
@@ -313,10 +317,12 @@ def sell(api, id, tip, description, territories)
   "$#{tip['price']}, #{api.get("/v2/inAppPurchases/#{item['id']}")['data'].dig('attributes', 'state')}"
 end
 
-# App Review wants to see where each tip is sold.
-def show_tips(api, id, path)
+# App Review wants to see where the tip is sold.
+def show_tip(api, id, path)
   bytes = File.binread(path)
+  sold = JSON.parse(File.read(DETAILS)).fetch("tip")["productId"]
   list(api, "/apps/#{id}/inAppPurchasesV2").each do |item|
+    next unless item.dig("attributes", "productId") == sold
     next if attempt { api.get("/v2/inAppPurchases/#{item['id']}/appStoreReviewScreenshot")["data"] }
 
     shot = api.post("/inAppPurchaseAppStoreReviewScreenshots", "inAppPurchaseAppStoreReviewScreenshots",
@@ -421,8 +427,8 @@ def apply(api, metadata, folder)
   version = editable_version(api, id)
   text = metadata ? apply_text(api, metadata, id, version) : current_text(api, version)
   apply_screenshots(api, text, folder)
-  tips = File.join(folder, "iphone-tips.png")
-  show_tips(api, id, tips) if File.file?(tips)
+  tip = File.join(folder, "iphone-tips.png")
+  show_tip(api, id, tip) if File.file?(tip)
 end
 
 def current_text(api, version)

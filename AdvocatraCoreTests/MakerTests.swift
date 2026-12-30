@@ -28,9 +28,8 @@ import Testing
     }
 
     @Test func aTipUnlocksNothingAndSaysSo() {
-        #expect(Tip.allCases.map(\.rawValue) == [
-            "guru.parso.advocatra.tip.small", "guru.parso.advocatra.tip.medium", "guru.parso.advocatra.tip.large",
-        ])
+        #expect(Tip.productId == "guru.parso.advocatra.tip.medium")
+        #expect(Tip.title == "Leave a Tip")
         #expect(Tip.explanation.contains("free"))
         #expect(Tip.explanation.contains("unlocks nothing"))
     }
