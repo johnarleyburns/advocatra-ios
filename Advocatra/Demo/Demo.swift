@@ -26,7 +26,7 @@ enum Demo {
         case everyStop = "every-stop"
         case newMatter = "new-matter"
 
-        var isSheet: Bool { [.settings, .about, .tips, .emailToSign, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern, .conflict, .recoveryCode, .emailToSign].contains(self) }
+        var isSheet: Bool { [.settings, .about, .tips, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern, .conflict, .recoveryCode, .emailToSign].contains(self) }
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
@@ -251,7 +251,7 @@ private struct DemoDestination: View {
         case .entries: FormEditorView(model: model, draftId: Demo.formDraftId)
         case .guide: MatterView(model: model, matterId: "tomas-ia")
         case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
-        case .home, .client, .matter, .settings, .about, .tips, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .study, .education, .course,
+        case .home, .client, .matter, .settings, .about, .tips, .emailToSign, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .study, .education, .course,
             .myInfo, .contact, .concern, .conflict, .recoveryCode:
             EmptyView()
         }
