@@ -25,6 +25,7 @@ struct InvoiceRows: View {
                     } label: {
                         Text(showsClient ? model.records.taxpayer(invoice.taxpayerId)?.name ?? "" : "Invoice \(String(invoice.invoiceNumber))")
                         Text(showsClient ? "Invoice \(String(invoice.invoiceNumber))" : DayText.text(invoice.issueDate))
+                            .foregroundStyle(Color.quiet)
                     }
                 }
             }
@@ -84,6 +85,7 @@ struct InvoiceView: View {
                                 } label: {
                                     Text(payment.method.title)
                                     Text([DayText.text(payment.date), payment.reference].compactMap(\.self).joined(separator: " · "))
+                                        .foregroundStyle(Color.quiet)
                                 }
                                 .swipeActions {
                                     Button("Delete", role: .destructive) { model.save { $0.deletePayment(payment.id) } }
