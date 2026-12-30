@@ -225,9 +225,9 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
     }
 
     private func pdfs(_ folder: URL) -> [String] {
-        let root = folder.resolvingSymlinksInPath().path + "/Advocatra Files/"
-        let files = FileManager.default.enumerator(at: folder.resolvingSymlinksInPath(), includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? []
-        return files.filter { $0.pathExtension == "pdf" }.map { String($0.path.dropFirst(root.count)) }.sorted()
+        // Paths from the folder on: macOS has two ways to write where a temporary folder is.
+        let files = FileManager.default.enumerator(atPath: folder.appendingPathComponent("Advocatra Files").path)?.allObjects as? [String] ?? []
+        return files.filter { $0.hasSuffix(".pdf") }.sorted()
     }
 
     @Test func aFolderHoldsEveryPaperOnceHoweverManyDays() throws {
