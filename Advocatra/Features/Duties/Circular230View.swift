@@ -111,15 +111,15 @@ struct FindingRow: View {
     private var label: some View {
         HStack(alignment: .firstTextBaseline) {
             Image(systemName: finding.isUrgent ? "exclamationmark.circle.fill" : "circle")
-                .foregroundStyle(finding.isUrgent ? Color.attention : .secondary)
+                .foregroundStyle(finding.isUrgent ? Color.attention : Color.quiet)
                 .accessibilityLabel(finding.isUrgent ? "Do first" : "To do")
             VStack(alignment: .leading, spacing: 2) {
                 Text(finding.title)
                 if showsClient, let client = finding.taxpayerId.flatMap(model.records.taxpayer) {
-                    Text(client.name).font(.footnote).foregroundStyle(.secondary)
+                    Text(client.name).font(.footnote).foregroundStyle(Color.quiet)
                 }
                 if let due = finding.due { Text(DueText.text(due, today: model.today)).font(.footnote).foregroundStyle(Color.attention) }
-                Text(finding.about).font(.footnote).foregroundStyle(.secondary)
+                Text(finding.about).font(.footnote).foregroundStyle(Color.quiet)
                 SourceButton(citation: finding.section, title: finding.section.hasPrefix("10.") ? "Section \(finding.section)" : nil)
                     .font(.caption)
             }

@@ -46,7 +46,7 @@ struct PoliciesView: View {
         return Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(kind.title)
-                Text(kind.about).font(.footnote).foregroundStyle(.secondary)
+                Text(kind.about).font(.footnote).foregroundStyle(Color.quiet)
                 Group {
                     if let policy {
                         Text(isDue ? "Review it: last looked at \(DayText.text(policy.lastLook))" : "Adopted \(DayText.text(policy.adoptedOn))")
@@ -54,11 +54,11 @@ struct PoliciesView: View {
                         Text(isExpected ? "Not on file" : "Optional for you")
                     }
                 }
-                .font(.footnote).foregroundStyle(policy == nil && isExpected || isDue ? Color.attention : .secondary)
+                .font(.footnote).foregroundStyle(policy == nil && isExpected || isDue ? Color.attention : Color.quiet)
             }
         } icon: {
             Image(systemName: policy == nil ? "circle.dashed" : isDue ? "clock.badge.exclamationmark" : "checkmark.circle.fill")
-                .foregroundStyle(policy != nil && !isDue ? Color.good : .secondary)
+                .foregroundStyle(policy != nil && !isDue ? Color.good : Color.quiet)
         }
     }
 }
@@ -156,7 +156,7 @@ struct PolicyView: View {
         Section {
             ForEach(kind.questions(book), id: \.self) { question in
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(question).font(.subheadline).foregroundStyle(.secondary)
+                    Text(question).font(.subheadline).foregroundStyle(Color.quiet)
                     TextField("Your answer", text: answer(question), axis: .vertical).lineLimit(1...8)
                     if (book.answers[question] ?? "").isEmpty,
                         let suggestion = PolicyKind.suggestion(for: question, practice: model.records.practice) {

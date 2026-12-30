@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 
 extension FormInfo {
@@ -125,7 +126,7 @@ struct FormsSection: View {
             if let source = URL(string: need.source) { Link("Read the Source", destination: source) }
         } label: {
             Text(need.state.title).font(.footnote.weight(.medium))
-                .foregroundStyle(need.state.isOpen ? Color.accentColor : Color.secondary)
+                .foregroundStyle(need.state.isOpen ? Color.accentColor : Color.quiet)
                 .frame(minHeight: 44)
         }
         .buttonStyle(.borderless)
@@ -154,7 +155,7 @@ private struct FormLabel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(name).foregroundStyle(Color.primary)
-            Text(detail).font(.footnote).foregroundStyle(Color.secondary)
+            Text(detail).font(.footnote).foregroundStyle(Color.quiet)
         }
         .multilineTextAlignment(.leading)
     }

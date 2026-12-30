@@ -255,7 +255,7 @@ struct HomeView: View {
                         StandingLabel(matter: $0)
                     }
                     if model.records.matters(taxpayerId: client.id).isEmpty {
-                        Text("No matter yet").font(.footnote).foregroundStyle(.secondary)
+                        Text("No matter yet").font(.footnote).foregroundStyle(Color.quiet)
                     }
                 }
             }
@@ -285,7 +285,7 @@ struct StandingLabel: View {
                     : stop.waitingOn == .nobody ? stop.title : "\(stop.title) · \(stop.waitingOn.rawValue)"
             )
             .font(.footnote)
-            .foregroundStyle(matter.status != .closed && stop.waitingOn == .me ? Color.accentColor : .secondary)
+            .foregroundStyle(matter.status != .closed && stop.waitingOn == .me ? Color.accentColor : Color.quiet)
         }
     }
 }
@@ -301,9 +301,9 @@ struct TaskLabel: View {
             HStack(spacing: 6) {
                 if let due = task.dueDate {
                     Text(DueText.text(due, today: today))
-                        .foregroundStyle(isTaskOverdue(task, today: today) ? Color.problem : .secondary)
+                        .foregroundStyle(isTaskOverdue(task, today: today) ? Color.problem : Color.quiet)
                 }
-                if let context { Text(context).foregroundStyle(.secondary) }
+                if let context { Text(context).foregroundStyle(Color.quiet) }
             }
             .font(.footnote)
         }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
 import AdvocatraForms
+import AdvocatraViews
 import SwiftUI
 
 /// What was said and written, of a client or of one matter, and what is made from it.
@@ -64,14 +65,14 @@ private struct ContactLabel: View {
                 [contact.title, DayText.text(contact.date), contact.time.flatMap(ClockTime.american), contact.party].compactMap(\.self)
                     .joined(separator: " · ")
             )
-            .font(.footnote).foregroundStyle(Color.secondary)
+            .font(.footnote).foregroundStyle(Color.quiet)
             if contact.isKeptPrivate || !contact.relatedDocumentIds.isEmpty || !contact.asked.isEmpty {
                 HStack(spacing: 12) {
                     if contact.isKeptPrivate { Label("Private", systemImage: "eye.slash") }
                     if !contact.relatedDocumentIds.isEmpty { Label("\(contact.relatedDocumentIds.count)", systemImage: "paperclip") }
                     if !contact.asked.isEmpty { Label("\(contact.asked.count)", systemImage: "questionmark.bubble") }
                 }
-                .font(.footnote).foregroundStyle(Color.secondary)
+                .font(.footnote).foregroundStyle(Color.quiet)
             }
         }
     }
@@ -236,7 +237,7 @@ struct ContactForm: View {
             .onDelete { attached.remove(atOffsets: $0) }
             ForEach($papers) { $paper in
                 HStack {
-                    Image(systemName: "paperclip").foregroundStyle(.secondary)
+                    Image(systemName: "paperclip").foregroundStyle(Color.quiet)
                     TextField("Name of the attachment", text: $paper.name)
                 }
             }

@@ -147,7 +147,7 @@ private struct DemoScreens: ViewModifier {
                 Group {
                     switch Demo.screen {
                     case .settings: SettingsView(model: model)
-                    case .about: SettingsView(model: model).defaultScrollAnchor(.bottom)
+                    case .about: NavigationStack { Form { MakerSection() } }
                     case .tips: NavigationStack { TipJarView() }
                     case .backup: NavigationStack { BackupView(model: model) }
                     case .stops: NavigationStack { StopsView(category: .collection, current: "submitted") { _ in } }

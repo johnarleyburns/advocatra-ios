@@ -42,7 +42,7 @@ struct SignAndFileView: View {
             if let pdf { PDFPreview(data: pdf) } else { ProgressView().frame(maxHeight: .infinity) }
             VStack(spacing: 12) {
                 if let problem { ProblemText(problem) }
-                if let note { Text(note).font(.footnote).foregroundStyle(.secondary) }
+                if let note { Text(note).font(.footnote).foregroundStyle(Color.quiet) }
                 if filed {
                     Label("Signed and filed", systemImage: "checkmark.circle.fill").foregroundStyle(Color.good)
                 } else if isSigned {

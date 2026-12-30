@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 
 /// What is questionable or owed with a client, and what the records say is missing.
@@ -27,7 +28,7 @@ struct ConcernsSection: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(concern.title)
                                 Text([concern.settledOn.map(DayText.text), concern.outcome].compactMap(\.self).joined(separator: " · "))
-                                    .font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                                    .font(.footnote).foregroundStyle(Color.quiet).lineLimit(2)
                             }
                         }
                         .foregroundStyle(.primary)
@@ -119,7 +120,7 @@ struct ConcernForm: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(step.title)
                                 if let day = steps[step.rawValue] {
-                                    Text(DayText.text(day)).font(.footnote).foregroundStyle(.secondary)
+                                    Text(DayText.text(day)).font(.footnote).foregroundStyle(Color.quiet)
                                 }
                             }
                         }

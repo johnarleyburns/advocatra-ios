@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SwiftUI
 
 /// One person signs with a finger or a pencil. The ink goes into the PDF being
@@ -17,7 +18,7 @@ struct SignaturePad: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
-                ScrollView { Text(statement).font(.subheadline).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading) }
+                ScrollView { Text(statement).font(.subheadline).foregroundStyle(Color.quiet).frame(maxWidth: .infinity, alignment: .leading) }
                     .scrollBounceBehavior(.basedOnSize)
                 GeometryReader { pad in
                     Canvas { context, size in

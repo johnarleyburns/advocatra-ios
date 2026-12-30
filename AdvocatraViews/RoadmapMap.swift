@@ -71,7 +71,7 @@ public struct RoadmapMap<Row: View>: View {
         HStack(spacing: 8) {
             Text(line.kind.rawValue)
                 .font(.subheadline.bold())
-                .foregroundStyle(line.stations.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.onFill))
+                .foregroundStyle(line.stations.isEmpty ? AnyShapeStyle(Color.quiet) : AnyShapeStyle(Color.onFill))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)
                 .background {
@@ -83,7 +83,7 @@ public struct RoadmapMap<Row: View>: View {
                 }
             if !isOneMatter {
                 Text(line.count == 0 ? "Nobody here" : "\(line.count)")
-                    .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                    .font(.subheadline).foregroundStyle(Color.quiet).monospacedDigit()
             }
         }
         .accessibilityElement(children: .combine)
@@ -110,24 +110,24 @@ public struct RoadmapMap<Row: View>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(station.stop.title)
                         .font(isHere ? .body.weight(.semibold) : .subheadline)
-                        .foregroundStyle(isHere ? .primary : .secondary)
+                        .foregroundStyle(isHere ? .primary : Color.quiet)
                     if line.kind == .other, !isOneMatter {
-                        Text(station.category.title).font(.caption).foregroundStyle(.secondary)
+                        Text(station.category.title).font(.caption).foregroundStyle(Color.quiet)
                     }
                     if detail != .none, !station.stop.letters.isEmpty {
                         Label(station.stop.letters.joined(separator: ", "), systemImage: "envelope")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Color.quiet)
                     }
                     if detail == .ways {
                         ForEach(Roadmap.ways(from: station.stop, in: station.category)) { way in
                             Label(destination(way, from: station.category), systemImage: "arrow.turn.down.right")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.caption).foregroundStyle(Color.quiet)
                         }
                     }
                     if isHere, station.stop.waitingOn != .nobody {
                         Text("Waiting on: \(station.stop.waitingOn.rawValue)")
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.quiet)
                     }
                 }
                 ForEach(station.entries) { entry in
@@ -159,15 +159,15 @@ public struct RoadmapEntryLabel: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(isOneMatter ? "Here now" : entry.clientName).font(.subheadline.weight(.medium))
-                if !isOneMatter { Text(entry.heading).font(.footnote).foregroundStyle(.secondary) }
+                if !isOneMatter { Text(entry.heading).font(.footnote).foregroundStyle(Color.quiet) }
                 if let due = entry.nextDue {
                     Text(due < today ? "Overdue since \(CaseDay.american(due))" : "Next deadline \(CaseDay.american(due))")
                         .font(.footnote)
-                        .foregroundStyle(due < today ? AnyShapeStyle(Color.problem) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(due < today ? AnyShapeStyle(Color.problem) : AnyShapeStyle(Color.quiet))
                 }
                 if entry.openForms > 0 {
                     Text(entry.openForms == 1 ? "1 form to finish" : "\(entry.openForms) forms to finish")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.quiet)
                 }
             }
             .multilineTextAlignment(.leading)
@@ -215,7 +215,7 @@ public struct RoadmapOverview: View {
                     .frame(height: circle + 6)
                     Text(line.kind.shortTitle)
                         .font(.caption2)
-                        .foregroundStyle(line.count == 0 ? .secondary : .primary)
+                        .foregroundStyle(line.count == 0 ? Color.quiet : .primary)
                         .fixedSize()
                 }
                 .frame(maxWidth: .infinity)

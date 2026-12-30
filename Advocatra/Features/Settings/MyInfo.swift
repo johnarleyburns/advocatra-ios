@@ -44,7 +44,7 @@ struct MyInfoView: View {
                     Button { copy(fact) } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(fact.label).font(.footnote).foregroundStyle(.secondary)
+                                Text(fact.label).font(.footnote).foregroundStyle(Color.quiet)
                                 Text(fact.value).foregroundStyle(.primary).multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 12)

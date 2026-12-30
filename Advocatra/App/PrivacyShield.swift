@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import AdvocatraViews
 import SwiftUI
 import UIKit
 
@@ -29,7 +30,7 @@ private struct ShieldView: View {
     var body: some View {
         Image(systemName: "lock.shield")
             .font(.largeTitle)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.quiet)
             .accessibilityLabel("Advocatra")
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(.systemBackground))

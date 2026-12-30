@@ -19,7 +19,7 @@ struct CEStandingLabel: View {
                 if next.text == status.headline {
                     Text(DueText.text(next.due, today: today)).font(.footnote).foregroundStyle(color)
                 } else {
-                    Text("Next: \(next.text). \(DueText.text(next.due, today: today))").font(.footnote).foregroundStyle(.secondary)
+                    Text("Next: \(next.text). \(DueText.text(next.due, today: today))").font(.footnote).foregroundStyle(Color.quiet)
                 }
             }
         }
@@ -93,7 +93,7 @@ struct EducationView: View {
             ForEach(status.needs) { need in
                 VStack(alignment: .leading, spacing: 6) {
                     Text(need.text)
-                    Text(due(need)).font(.footnote).foregroundStyle(need.isOverdue(on: model.today) ? Color.problem : .secondary)
+                    Text(due(need)).font(.footnote).foregroundStyle(need.isOverdue(on: model.today) ? Color.problem : Color.quiet)
                     if let done = doneTitle(need.kind) {
                         Button(done) { model.save { $0.education?.markDone(need.kind) } }.buttonStyle(.bordered)
                     }
@@ -148,12 +148,12 @@ struct EducationView: View {
                 Button { editing = course } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         LabeledContent(course.title, value: course.hours == 1 ? "1 hour" : "\(course.hours) hours")
-                        Text("\(DayText.text(course.day)) · \(course.subject.title)").font(.footnote).foregroundStyle(.secondary)
+                        Text("\(DayText.text(course.day)) · \(course.subject.title)").font(.footnote).foregroundStyle(Color.quiet)
                         Label(
                             course.certificate == nil ? "No certificate" : "Certificate",
                             systemImage: course.certificate == nil ? "doc.badge.plus" : "checkmark.seal"
                         )
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.quiet)
                         if !education.counts(course) {
                             ProblemText("Before you were enrolled, so it does not count").font(.footnote)
                         }
@@ -224,7 +224,7 @@ private struct HoursBar: View {
                 .tint(counted >= needed && ethicsMissing == 0 ? Color.good : .accentColor)
                 .accessibilityHidden(true)
             if ethicsMissing > 0 {
-                Text("\(ethicsMissing) of ethics missing").font(.footnote).foregroundStyle(.secondary)
+                Text("\(ethicsMissing) of ethics missing").font(.footnote).foregroundStyle(Color.quiet)
             }
         }
     }

@@ -25,10 +25,10 @@ struct RoadmapSection: View {
                     Image(systemName: here.kind.symbol).foregroundStyle(here.line.color)
                 }
                 Text(here.waitingOn == .nobody ? here.line.rawValue : "\(here.line.rawValue) · Waiting on: \(here.waitingOn.rawValue)")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.quiet)
                 SourceText(here.about).font(.subheadline)
                 if !here.letters.isEmpty {
-                    SourceText(here.letters.joined(separator: ", ")).font(.footnote).foregroundStyle(.secondary)
+                    SourceText(here.letters.joined(separator: ", ")).font(.footnote).foregroundStyle(Color.quiet)
                 }
             }
             .padding(.vertical, 4)
@@ -90,11 +90,11 @@ private struct WayLabel: View {
     var body: some View {
         let stop = Roadmap.stop(way.stop, in: way.category)
         HStack(spacing: 12) {
-            Image(systemName: "arrow.turn.down.right").foregroundStyle(stop?.line.color ?? .secondary).accessibilityHidden(true)
+            Image(systemName: "arrow.turn.down.right").foregroundStyle(stop?.line.color ?? Color.quiet).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(way.label).foregroundStyle(Color.primary)
                 Text((isLeaving ? "\(way.category.title): " : "") + (stop?.title ?? ""))
-                    .font(.footnote).foregroundStyle(Color.secondary)
+                    .font(.footnote).foregroundStyle(Color.quiet)
             }
             Spacer(minLength: 0)
         }

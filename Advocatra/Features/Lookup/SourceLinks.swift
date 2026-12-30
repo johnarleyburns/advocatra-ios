@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import AdvocatraCore
+import AdvocatraViews
 import SafariServices
 import SwiftUI
 import UIKit
@@ -36,7 +37,7 @@ struct SourceButton: View {
         if let url = LawSources.source(for: citation).flatMap({ URL(string: $0.url) }) {
             Button(title ?? citation) { openURL(url) }.buttonStyle(.borderless).accessibilityHint("Opens the source")
         } else {
-            Text(title ?? citation).foregroundStyle(.secondary)
+            Text(title ?? citation).foregroundStyle(Color.quiet)
         }
     }
 }
@@ -51,8 +52,8 @@ struct SourceRow: View {
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(source.label)
-                if let title = source.title { Text(title).font(.footnote).foregroundStyle(Color.secondary) }
-                Text(source.publisher).font(.caption).foregroundStyle(Color.secondary)
+                if let title = source.title { Text(title).font(.footnote).foregroundStyle(Color.quiet) }
+                Text(source.publisher).font(.caption).foregroundStyle(Color.quiet)
             }
         }
         .accessibilityAddTraits(.isLink)

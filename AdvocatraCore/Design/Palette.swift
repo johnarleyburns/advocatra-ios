@@ -78,6 +78,8 @@ public enum Palette: String, CaseIterable, Sendable {
 
     /// Words on a fill of any of these.
     public static let onFill = Shades(0xFFFFFF, 0x04121F, 0xFFFFFF, 0x000000)
+    /// Words that matter less, such as a date under a title. The same gray as a matter that is done.
+    public static let quiet = Palette.done.shades
     /// How strong the ground of a line's color is under a client.
     public static let tint = 0.13
 }
