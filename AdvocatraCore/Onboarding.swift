@@ -20,7 +20,7 @@ public enum Onboarding {
     public static func steps(for clientId: String, in records: PracticeRecords) -> [Step] {
         guard let client = records.taxpayer(clientId) else { return [] }
         let matters = records.matters(taxpayerId: clientId)
-        let types = Set(records.documents(taxpayerId: clientId).map(\.type))
+        let types = Set(records.documents(taxpayerId: clientId).filter { $0.awaitingSignatureSince == nil }.map(\.type))
         let known = client.taxpayerIdNumber != nil && !(client.address ?? "").isBlankText
 
         var steps = [

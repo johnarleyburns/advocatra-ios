@@ -28,6 +28,8 @@ struct SignAndFileView: View {
     @State private var pdf: Data?
     @State private var signer: Signer?
     @State private var filed = false
+    @State private var emailing = false
+    @State private var emailed = false
     @State private var problem: String?
 
     private enum Signer: String, Identifiable {
@@ -45,12 +47,17 @@ struct SignAndFileView: View {
                 if let note { Text(note).font(.footnote).foregroundStyle(Color.quiet) }
                 if filed {
                     Label("Signed and filed", systemImage: "checkmark.circle.fill").foregroundStyle(Color.good)
+                } else if emailed {
+                    Label("Emailed. It waits under Documents for the signed copy.", systemImage: "hourglass").foregroundStyle(Color.attention)
                 } else if isSigned {
                     Button("File with the Client", action: file).mainAction()
                 } else {
                     HStack {
                         if let clientSigner { signButton("\(clientSigner) signs", .client, clientMark) }
                         if practitioner != nil { signButton("You sign", .practitioner, practitionerMark) }
+                    }
+                    if clientSigner != nil, clientMark == nil {
+                        Button("Email to the Client to Sign", systemImage: "envelope") { emailing = true }.disabled(pdf == nil)
                     }
                 }
             }
@@ -81,6 +88,15 @@ struct SignAndFileView: View {
                 refresh()
             }
         }
+        .sheet(isPresented: $emailing) {
+            if let pdf, let clientSigner {
+                EmailToSignView(
+                    model: model, clientId: clientId, paper: title, signer: clientSigner, pdf: pdf, hasTaxNumber: type == .authorization,
+                    lacksHisSignature: practitioner != nil && practitionerMark == nil, sent: fileSent
+                )
+                .presentationSizing(.page)
+            }
+        }
         .task { refresh() }
     }
 
@@ -95,6 +111,16 @@ struct SignAndFileView: View {
     }
 
     private func refresh() { pdf = make(clientMark, practitionerMark) }
+
+    /// What went out is kept as it was, and waits for the copy that comes back.
+    private func fileSent() {
+        guard let pdf else { return }
+        emailed = model.addDocument(
+            pdf: pdf, title: SigningEmail.title(title, day: model.today), type: type, clientId: clientId, matterId: matterId,
+            taxYear: nil, isPrivate: isPrivate, awaitingSignature: true)
+        problem = model.saveError
+        model.saveError = nil
+    }
 
     private func file() {
         guard let pdf else { return }
