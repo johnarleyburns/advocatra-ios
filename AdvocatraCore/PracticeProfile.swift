@@ -43,8 +43,6 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
     public var appLockOff: Bool?
     /// `SetupReminder`s that the owner does not want to see again.
     public var dismissedReminders: [String]?
-    /// Offers messages through the owner's Proton Mail. Nil is off.
-    public var usesProtonMail: Bool?
 
     public static let empty = PracticeProfile(
         name: "", firmName: "", address: "", phone: "", fax: "", email: "", cafNumber: "", ptin: "",
@@ -54,7 +52,7 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
         name: String, firmName: String, address: String, phone: String, fax: String, email: String,
         cafNumber: String, ptin: String, designation: Designation, jurisdiction: String, licenseNumber: String,
         letterTemplate: String? = nil, zelle: String? = nil, paymentNote: String? = nil, remindersOn: Bool? = nil,
-        appLockOff: Bool? = nil, dismissedReminders: [String]? = nil, usesProtonMail: Bool? = nil
+        appLockOff: Bool? = nil, dismissedReminders: [String]? = nil
     ) {
         self.name = name
         self.firmName = firmName
@@ -73,6 +71,5 @@ public struct PracticeProfile: Codable, Sendable, Equatable {
         self.remindersOn = remindersOn
         self.appLockOff = appLockOff
         self.dismissedReminders = dismissedReminders
-        self.usesProtonMail = usesProtonMail
     }
 }

@@ -34,8 +34,6 @@ struct EmailToSignView: View {
         let file: SharedPDF?
     }
 
-    private var usesProton: Bool { model.records.practice.offersProtonMail }
-
     private var email: SigningEmail {
         SigningEmail(paper: paper, signer: signer, practice: model.records.practice, isLocked: isLocked, hasTaxNumber: hasTaxNumber)
     }
@@ -57,14 +55,13 @@ struct EmailToSignView: View {
                     if !hasTaxNumber { Toggle("Lock with a password", isOn: $isLocked) }
                     if isLocked {
                         LabeledContent("Password") { Text(password).monospaced().textSelection(.enabled) }
-                        Button("Copy Password", systemImage: "doc.on.doc") { PaperPassword.copy(password) }
+                        Button("Copy Password", systemImage: "doc.on.doc") { copyPassword() }
                     }
                 } footer: {
                     if isLocked {
                         Text(
                             (hasTaxNumber ? "This form has a tax number on it, so it goes locked. " : "")
-                                + "Give the client the password by phone or text message, not in this email. "
-                                + (usesProton ? "It stays the same for every message to this client." : "It is not kept, so note it now."))
+                                + "Give the client the password by phone or text message, not in this email. It is not kept, so note it now.")
                     } else {
                         Text("An email can be read on its way. Lock the paper if something in it is sensitive.")
                     }
@@ -73,13 +70,9 @@ struct EmailToSignView: View {
                 if let problem { ProblemText(problem) }
                 Section {
                     if MFMailComposeViewController.canSendMail() { Button("Open in Mail", systemImage: "envelope") { write(inMail: true) } }
-                    Button(usesProton ? "Proton Mail or Another App" : "Use Another App", systemImage: "square.and.arrow.up") { write(inMail: false) }
+                    Button("Use Another App", systemImage: "square.and.arrow.up") { write(inMail: false) }
                 } footer: {
-                    Text(
-                        "For another app, the address and the message are copied, ready to paste."
-                            + (usesProton
-                                ? " In Proton Mail, tap the lock and set the same password for the message, so that the client can reply securely."
-                                : hasTaxNumber ? " One with secure messages, such as Proton Mail, lets the client reply securely with the signed form." : ""))
+                    Text("For another app, the address and the message are copied, ready to paste.")
                 }
             }
             .myInfo(model)
@@ -90,7 +83,6 @@ struct EmailToSignView: View {
                 guard text.isEmpty else { return }
                 address = model.records.taxpayer(clientId)?.emails.first ?? ""
                 isLocked = hasTaxNumber
-                if usesProton { password = model.secureMailPassword(of: clientId) }
                 text = email.body
             }
             .onChange(of: isLocked) { old, _ in
@@ -120,12 +112,13 @@ struct EmailToSignView: View {
         }
     }
 
+    private func copyPassword() {
+        UIPasteboard.general.setItems([[UIPasteboard.typeAutomatic: password]], options: [.expirationDate: Date().addingTimeInterval(120)])
+    }
+
     private func write(inMail: Bool) {
         problem = nil
         guard address.trimmed.contains("@") else { return problem = "Write the client's email address." }
-        if usesProton, isLocked, !model.save({ $0.setSecureMailPassword(password, clientId: clientId) }) {
-            return problem = "The password could not be saved."
-        }
         guard let data = isLocked ? PDFLock.lock(pdf, password: password) : pdf else { return problem = "The PDF could not be locked." }
         if inMail {
             writing = Outgoing(data: data, file: nil)

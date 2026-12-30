@@ -25,7 +25,8 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
   calling card as an enrolled agent: its words keep to 31 CFR 10.30(a)(1).
 - Emails (owner, 2026-12-29): `EmailToSignView.swift` alone opens Mail, with a paper to sign. He reads the email and taps Send there. A form
   with a tax number goes only locked, and never comes back in a normal email. There is no server of ours, and there will be none (owner, 2026-12-30).
-- Proton Mail (owner, 2026-12-30) is optional and off at first. The app only hands a message or PDF to the share sheet: no Proton API, account or code. A paper that waits for a signature does not count as signed.
+- **US companies only** (owner, 2026-12-30): the app never offers, links to or connects with a service that would take client files to a company outside the
+  United States. Proton Mail was removed for that reason. A paper that waits for a signature does not count as signed.
 - Links (owner, 2026-12-28): what the app cites can be tapped. `LawSources` turns a citation into its official page, and
   `SourceLinks.swift` opens it in Safari's own view over the app, only on a tap. A citation it does not know gets no link. An address
   goes in after it was opened once. Nothing about a client goes into an address, but a docket number does when the owner taps it.

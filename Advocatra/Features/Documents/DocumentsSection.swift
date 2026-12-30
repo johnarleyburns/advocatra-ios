@@ -9,7 +9,6 @@ struct DocumentsSection: View {
     let clientId: String
     let matterId: String?
     @State private var incoming: IncomingDocument?
-    @State private var asking = false
 
     var body: some View {
         Section("Documents") {
@@ -41,10 +40,6 @@ struct DocumentsSection: View {
             .sheet(item: $incoming) {
                 DocumentForm(model: model, clientId: clientId, matterId: matterId, incoming: $0)
                     .presentationSizing(.page)
-            }
-            if model.records.practice.offersProtonMail {
-                Button("Ask for Documents", systemImage: "envelope.badge.shield.half.filled") { asking = true }
-                    .sheet(isPresented: $asking) { SecureMailView(model: model, clientId: clientId).presentationSizing(.page) }
             }
         }
     }

@@ -55,7 +55,6 @@ struct PracticeForm: View {
                 Text("Without a CAF number the form says None, and the IRS then assigns one.")
             }
             .autocorrectionDisabled()
-            ProtonMailSection(isOn: $practice.usesProtonMail)
         }
         .navigationTitle("Your Practice")
         .navigationBarTitleDisplayMode(.inline)
