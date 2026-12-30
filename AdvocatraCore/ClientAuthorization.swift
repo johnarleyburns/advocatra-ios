@@ -35,7 +35,7 @@ public enum TaxProAccount {
         "Open Tax Pro Account and sign in, or create an account. The IRS checks who you are.",
         "Request an individual CAF number there. If you had one before, it is on a CAF letter from the IRS.",
         "Write the number below. It then goes on every Form 2848 and 8821.",
-        "Link the number in your Tax Pro Account profile, to see and withdraw authorizations. The IRS mails a PIN for that, usually within one to two weeks.",
+        "In your Tax Pro Account profile, see whether the number is linked. One that you got there may be already. If not, link it: the IRS mails a PIN, usually within one to two weeks.",
     ]
 
     public static let requestSteps = [

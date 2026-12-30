@@ -90,6 +90,10 @@ public enum Help {
                     "How may I talk with the IRS about them?",
                     "Tap Client authorization for the IRS. A person approves your request from Tax Pro Account in their own IRS account, so no paper "
                         + "is needed. A business, or a client without such an account, signs Form 2848. Write down here when it is done."),
+                .init(
+                    "How do they send me documents safely?",
+                    "If you use Proton Mail, turn it on in Settings under Your Details. Then tap Ask for Documents here. The client opens the message "
+                        + "with a password, taps Reply Securely and attaches the files. In Proton Mail, share each file to Advocatra."),
                 .init("How do I note who sent them?", "Tap Edit and choose a source. Your list of sources is in Settings."),
                 .init(
                     "Something looks wrong. What do I do?",

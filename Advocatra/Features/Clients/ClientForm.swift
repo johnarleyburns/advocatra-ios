@@ -184,7 +184,7 @@ struct ClientForm: View {
                     emails: [email.trimmed].filter { !$0.isEmpty } + (client?.emails.dropFirst() ?? []),
                     representationAuthorization: client?.representationAuthorization, notes: notes.trimmed.nilIfEmpty,
                     birthDate: born, spouse: spouse, sourceId: isStudy ? nil : sourceId,
-                    study: isStudy ? true : nil))
+                    study: isStudy ? true : nil, secureMailPassword: client?.secureMailPassword))
         }
         if saved {
             dismiss()

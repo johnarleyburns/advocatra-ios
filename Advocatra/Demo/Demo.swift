@@ -22,12 +22,13 @@ enum Demo {
         case dutyLetter = "duty-letter"
         case emailToSign = "email-to-sign"
         case authorize, caf
+        case secureMail = "secure-mail"
         case binderPages = "binder-pages"
         case matterRoadmap = "matter-roadmap"
         case everyStop = "every-stop"
         case newMatter = "new-matter"
 
-        var isSheet: Bool { [.settings, .about, .tips, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern, .conflict, .recoveryCode, .emailToSign, .authorize, .caf].contains(self) }
+        var isSheet: Bool { [.settings, .about, .tips, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern, .conflict, .recoveryCode, .emailToSign, .authorize, .caf, .secureMail].contains(self) }
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
@@ -153,6 +154,7 @@ private struct DemoScreens: ViewModifier {
                     case .tips: NavigationStack { TipJarView() }
                     case .authorize: AuthorizationGuide(model: model, clientId: DemoPractice.featuredClientId) { _ in }
                     case .caf: NavigationStack { CAFNumberGuide(model: model) }
+                    case .secureMail: SecureMailView(model: model, clientId: DemoPractice.featuredClientId)
                     case .emailToSign:
                         EmailToSignView(
                             model: model, clientId: DemoPractice.featuredClientId, paper: "Form 2848", signer: "Walter Hensley", pdf: Data(),
@@ -254,7 +256,7 @@ private struct DemoDestination: View {
         case .entries: FormEditorView(model: model, draftId: Demo.formDraftId)
         case .guide: MatterView(model: model, matterId: "tomas-ia")
         case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
-        case .home, .client, .matter, .settings, .about, .tips, .emailToSign, .authorize, .caf, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .study, .education, .course,
+        case .home, .client, .matter, .settings, .about, .tips, .emailToSign, .authorize, .caf, .secureMail, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .study, .education, .course,
             .myInfo, .contact, .concern, .conflict, .recoveryCode:
             EmptyView()
         }
