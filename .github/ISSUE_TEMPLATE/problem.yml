@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: Problem or idea
+description: Something does not work, or could work better.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everybody can read this.** Leave out names, Social Security numbers, letters and anything else about a client. For pictures, use a study client.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what would you like?
+      description: For a problem, say what you did, what you expected and what you saw.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and device
+      description: The version is at the bottom of Settings.
+      placeholder: 1.0 (49), iPhone 17, iOS 27.2
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Client data
+      options:
+        - label: There is nothing about a real client in this report.
+          required: true

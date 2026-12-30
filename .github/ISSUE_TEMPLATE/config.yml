@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+blank_issues_enabled: false
+contact_links:
+  - name: Help with the app
+    url: https://johnarleyburns.github.io/advocatra-ios/support.html
+    about: Answers about backups, recovery codes, forms and signatures.
+  - name: Something private
+    url: https://johnarleyburns.github.io/advocatra-ios/support.html
+    about: Write an email instead. The address is on the support page. Leave out client data there too.
