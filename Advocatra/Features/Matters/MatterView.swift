@@ -133,6 +133,20 @@ struct MatterView: View {
                 }
             }
             Button("Add a Deadline or Task", systemImage: "plus") { taskSheet = .new }
+            let done = model.records.doneTasks(matterId: matterId)
+            if !done.isEmpty {
+                DisclosureGroup("Done (\(done.count))") {
+                    ForEach(done) { task in
+                        LabeledContent {
+                            Button("Reopen") { model.save { $0.reopenTask(task.id) } }.buttonStyle(.borderless)
+                                .accessibilityLabel("Reopen: \(task.title)")
+                        } label: {
+                            Text(task.title)
+                            if let due = task.dueDate { Text(DayText.text(due)).foregroundStyle(Color.quiet) }
+                        }
+                    }
+                }
+            }
         }
     }
 

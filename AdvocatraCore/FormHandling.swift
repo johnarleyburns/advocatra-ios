@@ -392,7 +392,6 @@ public enum FormText {
             How:
             \(numbered([
                 "Lay each page flat in good light and take a photo that shows all four corners. If you have a PDF, send that.",
-                "Send them to me here, in this conversation.",
                 safety,
             ]))
 

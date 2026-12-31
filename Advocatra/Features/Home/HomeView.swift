@@ -55,13 +55,10 @@ struct HomeView: View {
         .sheet(item: Binding(get: { model.arrived }, set: { model.arrived = $0 })) {
             ArrivedDocumentView(model: model, document: $0).presentationSizing(.page)
         }
-        .alert(
-            "Not saved",
-            isPresented: Binding(get: { model.saveError != nil }, set: { if !$0 { model.saveError = nil } })
-        ) {
-            Button("OK") {}
-        } message: {
-            Text(model.saveError ?? "")
+        // Over whatever is open: an alert of this page would stay hidden behind a sheet, and nobody would know that nothing was saved.
+        .onChange(of: model.saveError, initial: true) { _, problem in
+            guard let problem else { return }
+            FrontScreen.tell("Not saved", problem) { model.saveError = nil }
         }
     }
 

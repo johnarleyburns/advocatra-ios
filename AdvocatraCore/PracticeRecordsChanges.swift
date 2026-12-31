@@ -57,6 +57,15 @@ extension PracticeRecords {
         }
     }
 
+    /// What was marked done, the latest date first, so that a slip can be undone.
+    public func doneTasks(matterId: String) -> [CaseTask] {
+        tasks.filter { $0.status == .done && $0.matterId == matterId }.sorted { ($0.dueDate ?? "", $0.id) > ($1.dueDate ?? "", $1.id) }
+    }
+
+    public mutating func reopenTask(_ id: String) {
+        for index in tasks.indices where tasks[index].id == id { tasks[index].status = .open }
+    }
+
     /// Newest first. Two on one day keep the order in which they were added.
     public func correspondence(matterId: String) -> [Correspondence] { newestContacts { $0.matterId == matterId } }
 

@@ -200,3 +200,19 @@ public struct EngagementLetter: Sendable, Equatable {
         sign and date it below.
         """
 }
+
+extension EngagementLetter {
+    /// A first draft of the services, for the practitioner to change.
+    public static func suggestedServices(for matter: Matter) -> String {
+        matter.category == .returnPreparation
+            ? "Prepare your \(matter.matterType)." : "Represent you before the IRS in this matter: \(matter.matterType)."
+    }
+}
+
+public enum Suggestion {
+    /// What a field holds after another matter is chosen: the new suggestion, unless somebody has written words of his own.
+    public static func next(_ text: String, was old: String?, now new: String?) -> String {
+        let written = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return written.isEmpty || written == old ? new ?? "" : text
+    }
+}

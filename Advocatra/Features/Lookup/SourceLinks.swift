@@ -101,14 +101,15 @@ extension View {
         environment(
             \.openURL,
             OpenURLAction { url in
-                guard url.scheme == "https", let top = InAppSafari.top else { return .systemAction }
+                guard url.scheme == "https", let top = FrontScreen.top else { return .systemAction }
                 InAppSafari.open(url, over: top)
                 return .handled
             })
     }
 }
 
-@MainActor private enum InAppSafari {
+/// What is in front of everything else.
+@MainActor enum FrontScreen {
     static var top: UIViewController? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
@@ -117,6 +118,15 @@ extension View {
         return top
     }
 
+    static func tell(_ title: String, _ message: String, done: @escaping () -> Void) {
+        guard let top else { return done() }
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in done() })
+        top.present(alert, animated: true)
+    }
+}
+
+@MainActor private enum InAppSafari {
     static func open(_ url: URL, over top: UIViewController) {
         // DAWSON's search has no address for a search, so what to look for goes along on the clipboard.
         if url.path() == "/search/opinion", let words = url.fragment(percentEncoded: false) { UIPasteboard.general.string = words }

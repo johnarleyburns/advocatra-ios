@@ -10,6 +10,8 @@ struct LetterForm: View {
     @State private var services = ""
     @State private var years = ""
     @State private var fee = ""
+    /// What was suggested for the matter chosen before, to tell it from his own words.
+    @State private var suggested: (services: String?, fee: String?)
     @State private var isPreparation = true
     @State private var state: String?
     @State private var signerName = ""
@@ -113,19 +115,19 @@ struct LetterForm: View {
         }
     }
 
-    /// A first draft for the practitioner to change.
+    /// A first draft for the practitioner to change. With another matter it changes too, but never his own words.
     private func suggest() {
-        guard let matter = matterId.flatMap({ model.records.matter($0) }) else { return }
-        years = TaxYears.text(matter.taxYears)
-        isPreparation = matter.category == .returnPreparation
-        if fee.isEmpty, let agreed = model.records.engagements(taxpayerId: client.id).first(where: { $0.matterId == matter.id }) {
-            fee = agreed.feeText
+        let matter = matterId.flatMap { model.records.matter($0) }
+        if let matter {
+            years = TaxYears.text(matter.taxYears)
+            isPreparation = matter.category == .returnPreparation
         }
-        if services.isEmpty {
-            services =
-                matter.category == .returnPreparation
-                ? "Prepare your \(matter.matterType)."
-                : "Represent you before the IRS in this matter: \(matter.matterType)."
-        }
+        let new = (
+            services: matter.map(EngagementLetter.suggestedServices),
+            fee: matter.flatMap { matter in model.records.engagements(taxpayerId: client.id).first { $0.matterId == matter.id }?.feeText }
+        )
+        services = Suggestion.next(services, was: suggested.services, now: new.services)
+        fee = Suggestion.next(fee, was: suggested.fee, now: new.fee)
+        suggested = new
     }
 }
