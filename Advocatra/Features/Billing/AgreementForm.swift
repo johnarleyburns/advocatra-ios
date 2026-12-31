@@ -78,6 +78,7 @@ struct AgreementForm: View {
             .navigationTitle(agreement == nil ? "New Fee Agreement" : "Edit Fee Agreement")
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: pricing) { suggestAmount() }
+            .onChange(of: matterId) { old, new in title = Suggestion.next(title, was: heading(old), now: heading(new)) }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -86,6 +87,8 @@ struct AgreementForm: View {
             }
         }
     }
+
+    private func heading(_ id: String?) -> String? { id.flatMap { model.records.matter($0)?.heading } }
 
     private func toggle(_ service: Service) {
         if let index = services.firstIndex(of: service.name) {
@@ -118,11 +121,11 @@ struct AgreementForm: View {
         let saved = model.save { records in
             records.save(
                 try Engagement(
-                    id: agreement?.id ?? model.newId(), taxpayerId: clientId, matterId: matterId,
+                    id: agreement?.id ?? model.newId(), taxpayerId: clientId, matterId: matterId, taxYear: agreement?.taxYear,
                     description: title.trimmed, services: services, pricingType: pricing,
                     committedAmountCents: pricing == .flat ? cents : nil,
                     hourlyRateCentsPerHour: pricing == .hourly ? cents : nil, status: agreement?.status ?? .active,
-                    createdAt: agreement?.createdAt ?? model.today))
+                    createdAt: agreement?.createdAt ?? model.today, acceptedAt: agreement?.acceptedAt))
         }
         if saved {
             dismiss()

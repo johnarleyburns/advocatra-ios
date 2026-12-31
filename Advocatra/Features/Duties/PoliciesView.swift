@@ -29,7 +29,7 @@ struct PoliciesView: View {
                 Link("IRS Publication 5708: Creating a WISP", destination: URL(string: "https://www.irs.gov/pub/irs-pdf/p5708.pdf")!)
                 Link(
                     "FTC Safeguards Rule",
-                    destination: URL(string: "https://www.ftc.gov/business-guidance/resources/safeguards-rule-what-your-business-needs-know")!)
+                    destination: URL(string: "https://www.ftc.gov/business-guidance/resources/ftc-safeguards-rule-what-your-business-needs-know")!)
             }
         }
         .myInfo(model)
