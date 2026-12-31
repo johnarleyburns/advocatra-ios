@@ -25,7 +25,7 @@ xcrun simctl boot "$udid" 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b >/dev/null
 status=0
 xcodebuild test -project Advocatra.xcodeproj -scheme AdvocatraAudit \
-    -destination "platform=iOS Simulator,id=$udid" -retry-tests-on-failure -test-iterations 2 -only-testing:AdvocatraAudit/SigningFlow \
+    -destination "platform=iOS Simulator,id=$udid" -only-testing:AdvocatraAudit/SigningFlow \
     -parallel-testing-enabled NO -resultBundlePath "$output/flows.xcresult" CODE_SIGNING_ALLOWED=NO > "$output/flows.log" 2>&1 || status=$?
 grep -E "error:|Executed .* tests|\*\* TEST" "$output/flows.log" | sort -u || true
 xcrun xcresulttool export attachments --path "$output/flows.xcresult" --output-path "$output/pictures" || true

@@ -10,6 +10,11 @@ final class SigningFlow: XCTestCase {
         app.launchArguments = ["-AdvocatraDemo", "client", "-AppleLanguages", "(en-US)", "-AppleLocale", "en_US"]
         app.launch()
         tap("Engagement Letter", in: app)
+        // The first matter has no fee yet, and without one there is no letter. The services and the fee follow the matter.
+        let matter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Matter, '")).firstMatch
+        XCTAssertTrue(matter.waitForExistence(timeout: 10))
+        matter.tap()
+        app.buttons["Office audit, 2023, 2024"].firstMatch.tap()
         tap("Review and Sign", in: app)
 
         let text = app.buttons["Sign and Text to the Client"]
@@ -52,7 +57,7 @@ final class SigningFlow: XCTestCase {
         for _ in 0..<12 where !(button.exists && button.isHittable) {
             if !button.waitForExistence(timeout: 2) || !button.isHittable { app.swipeUp(velocity: .slow) }
         }
-        XCTAssertTrue(button.isHittable, label)
+        XCTAssertTrue(button.isHittable && button.isEnabled, label)
         button.tap()
     }
 
