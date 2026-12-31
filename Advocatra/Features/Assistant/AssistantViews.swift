@@ -2,7 +2,7 @@
 import AdvocatraCore
 import SwiftUI
 
-/// In Settings: connects Claude, OpenAI or OpenCode with the owner's own key.
+/// In Settings: connects Claude, OpenAI or Gemini with the owner's own key.
 struct AssistantSettingsView: View {
     @State private var model = AssistantModel()
     @State private var service = AssistantService.claude
@@ -22,6 +22,9 @@ struct AssistantSettingsView: View {
                         "Open a matter and tap Ask an Assistant. You see what is sent before you send it. "
                             + "\(connected.company) charges your account there.")
                 }
+                if let warning = connected.warning {
+                    Section { Label(warning, systemImage: "exclamationmark.triangle").font(.subheadline) }
+                }
                 Section {
                     Button("Disconnect", role: .destructive) { model.disconnect() }
                 } footer: {
@@ -37,7 +40,10 @@ struct AssistantSettingsView: View {
                     Text(
                         "An assistant can suggest what to do next on a matter. Everything else works without one, and nothing "
                             + "is sent until you ask. You need an API key and credit there, which is separate from a "
-                            + "ChatGPT or Claude subscription.")
+                            + "ChatGPT, Claude or Gemini subscription.")
+                }
+                if let warning = service.warning {
+                    Section { Label(warning, systemImage: "exclamationmark.triangle").font(.subheadline) }
                 }
                 Section {
                     SecureField("API key", text: $key)
@@ -86,7 +92,7 @@ struct AskAssistantView: View {
                     Section {
                         NavigationLink("Connect an Assistant") { AssistantSettingsView() }
                     } footer: {
-                        Text("With your own key from Claude, OpenAI or OpenCode. Advocatra has no assistant of its own.")
+                        Text("With your own key from Claude, OpenAI or Gemini. Advocatra has no assistant of its own.")
                     }
                 }
             }

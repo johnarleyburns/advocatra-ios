@@ -26,7 +26,7 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
 - Emails (owner, 2026-12-29): `EmailToSignView.swift` alone opens Mail, with a paper to sign. He reads the email and taps Send there. A form
   with a tax number goes only locked, and never comes back in a normal email. There is no server of ours, and there will be none (owner, 2026-12-30). A paper that waits for a signature does not count as signed.
 - **US companies only** (owner, 2026-12-30): the app never offers, links to or connects with a service that would take client files to a company outside the
-  United States. Proton Mail was removed for that reason.
+  United States. Proton Mail and OpenCode were removed for that reason. The assistants are Claude, OpenAI and Gemini.
 - Links (owner, 2026-12-28): what the app cites can be tapped. `LawSources` turns a citation into its official page, and
   `SourceLinks.swift` opens it in Safari's own view over the app, only on a tap. A citation it does not know gets no link. An address
   goes in after it was opened once. Nothing about a client goes into an address, but a docket number does when the owner taps it.

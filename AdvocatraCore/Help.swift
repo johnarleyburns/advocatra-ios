@@ -116,7 +116,7 @@ public enum Help {
                 .init("How do I change the tax years?", "Tap Edit at the top."),
                 .init("Which forms do I need?", "Answer the questions under Forms. Each yes adds the form, with the reason."),
                 .init("How do I note a call to the IRS?", "Under Client binder, tap Log a Call, Email or Note. The activity report and the binder are made from these."),
-                .init("Can an assistant help?", "Tap Ask an Assistant. It needs your own key from Claude, OpenAI or OpenCode. You see exactly what is sent first."),
+                .init("Can an assistant help?", "Tap Ask an Assistant. It needs your own key from Claude, OpenAI or Gemini. You see exactly what is sent first."),
                 .init("How do I set a deadline?", "Add it under Deadlines and tasks, with the date from the letter. Advocatra does not work out dates."),
             ]
         case .roadmap:
