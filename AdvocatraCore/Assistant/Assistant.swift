@@ -53,7 +53,7 @@ public enum AssistantTrouble: Error, Equatable, Sendable {
 
 /// Services that people can use with a key of their own.
 public enum AssistantService: String, CaseIterable, Codable, Identifiable, Sendable {
-    case claude, openAI, openCode
+    case claude, openAI, gemini
 
     public var id: Self { self }
 
@@ -61,29 +61,43 @@ public enum AssistantService: String, CaseIterable, Codable, Identifiable, Senda
         switch self {
         case .claude: "Claude"
         case .openAI: "OpenAI"
-        case .openCode: "OpenCode"
+        case .gemini: "Gemini"
         }
     }
 
-    private static let hosts: Set<String> = ["api.anthropic.com", "api.openai.com", "opencode.ai"]
+    private static let hosts: Set<String> = ["api.anthropic.com", "api.openai.com", "generativelanguage.googleapis.com"]
 
     public static func reaches(_ url: URL) -> Bool { url.scheme == "https" && url.host.map(hosts.contains) == true }
 
     /// Whom the data goes to.
-    public var company: String { self == .claude ? "Anthropic" : name }
+    public var company: String {
+        switch self {
+        case .claude: "Anthropic"
+        case .openAI: "OpenAI"
+        case .gemini: "Google"
+        }
+    }
+
+    /// What to know before a key is used for clients. Read on 2026-12-30: ai.google.dev/gemini-api/terms.
+    public var warning: String? {
+        self == .gemini
+            ? "Use a key of a Google Cloud project with billing turned on. With a free key Google uses what you send for its products, and people there may "
+                + "read it. Advocatra cannot see which kind yours is. Google may also hold data for a short time in any country where it has facilities."
+            : nil
+    }
 
     public var keyPage: URL {
         switch self {
         case .claude: URL(string: "https://platform.claude.com/settings/keys")!
         case .openAI: URL(string: "https://platform.openai.com/api-keys")!
-        case .openCode: URL(string: "https://opencode.ai/docs/zen/")!
+        case .gemini: URL(string: "https://aistudio.google.com/api-keys")!
         }
     }
 }
 
 public struct AssistantVersion: Codable, Equatable, Hashable, Identifiable, Sendable {
     /// The way one asks.
-    enum Dialect: String, Codable, Sendable { case messages, responses, chat }
+    enum Dialect: String, Codable, Sendable { case messages, responses, generate }
 
     public let id: String
     public let name: String
@@ -111,10 +125,10 @@ public struct KeyedAssistant: Assistant {
 
     /// The usable ones, the best first guess on top.
     public func versions() async throws -> [AssistantVersion] {
+        if service == .gemini { return try await geminiVersions() }
         let address = switch service {
         case .claude: "https://api.anthropic.com/v1/models?limit=100"
-        case .openAI: "https://api.openai.com/v1/models"
-        case .openCode: "https://opencode.ai/inference/v1/models"
+        default: "https://api.openai.com/v1/models"
         }
         let body = try await send(HTTPRequest(get: URL(string: address)!, headers: headers))
         guard let list = try? JSONDecoder().decode(ModelList.self, from: body) else { throw AssistantTrouble.unreadable }
@@ -127,14 +141,11 @@ public struct KeyedAssistant: Assistant {
 
     private struct ModelList: Decodable {
         struct Model: Decodable {
-            struct Nothing: Decodable {}
-
             let id: String
             let display_name: String?
             let name: String?
             let created: Double?
             let created_at: String?
-            let api: [String: Nothing]?
         }
 
         let data: [Model]
@@ -154,14 +165,51 @@ public struct KeyedAssistant: Assistant {
                   !others.contains(where: model.id.contains), model.id.firstMatch(of: /-\d{4}(-\d\d-\d\d)?$/) == nil
             else { return nil }
             return (created, .init(id: model.id, name: name, dialect: .responses))
-        case .openCode:
-            // The free ones do not answer other apps, and some of them learn from what they get.
-            guard !model.id.contains("free"), let api = model.api else { return nil }
-            let dialect: AssistantVersion.Dialect? = api["messages"] != nil ? .messages
-                : api["responses"] != nil ? .responses : api["chat-completions"] != nil ? .chat : nil
-            return dialect.map { (created, .init(id: model.id, name: name, dialect: $0)) }
+        case .gemini:
+            return nil
         }
     }
+
+    private struct GeminiList: Decodable {
+        struct Model: Decodable {
+            let name: String
+            let displayName: String?
+            let supportedGenerationMethods: [String]?
+        }
+
+        let models: [Model]?
+        let nextPageToken: String?
+    }
+
+    /// ai.google.dev/api/models. The newest are on the last page.
+    private func geminiVersions() async throws -> [AssistantVersion] {
+        var found: [(number: Double, version: AssistantVersion)] = []
+        var page: String?
+        for _ in 0..<10 {
+            var address = Self.gemini + "?pageSize=1000"
+            if let page { address += "&pageToken=" + (page.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "") }
+            let body = try await send(HTTPRequest(get: URL(string: address)!, headers: headers))
+            guard let list = try? JSONDecoder().decode(GeminiList.self, from: body) else { throw AssistantTrouble.unreadable }
+            for model in list.models ?? [] {
+                let id = model.name.hasPrefix("models/") ? String(model.name.dropFirst("models/".count)) : model.name
+                let others = ["image", "audio", "tts", "live", "embedding", "transcribe", "translate", "robotics", "computer", "latest", "exp", "research"]
+                guard id.hasPrefix("gemini-"), model.supportedGenerationMethods?.contains("generateContent") == true,
+                      !others.contains(where: id.contains), id.firstMatch(of: /-\d{3}$/) == nil
+                else { continue }
+                let number = id.firstMatch(of: /^gemini-(\d+(?:\.\d+)?)/).flatMap { Double($0.1) } ?? 0
+                found.append((number, .init(id: id, name: model.displayName ?? id, dialect: .generate)))
+            }
+            page = list.nextPageToken
+            if page?.isEmpty != false { break }
+        }
+        guard !found.isEmpty else { throw AssistantTrouble.modelGone }
+        let sorted = found.sorted { ($0.number, $1.version.id) > ($1.number, $0.version.id) }.map(\.version)
+        // Neither the dearest nor the smallest.
+        let first = sorted.first { $0.id.hasSuffix("-neon") || $0.id.hasSuffix("-flash") } ?? sorted[0]
+        return [first] + sorted.filter { $0 != first }
+    }
+
+    private static let gemini = "https://generativelanguage.googleapis.com/v1beta/models"
 
     // MARK: Asking
 
@@ -172,33 +220,32 @@ public struct KeyedAssistant: Assistant {
         guard let version, let schema = try? JSONSerialization.jsonObject(with: Data(question.schema.utf8)) else {
             throw AssistantTrouble.modelGone
         }
-        // Not every model at OpenCode can be held to a form, so there it is asked for.
-        let isHeld = service != .openCode
-        let instructions = isHeld ? question.instructions : question.instructions
-            + "\n\nReturn only one JSON object, without any other text, that follows this JSON schema:\n" + question.schema
-        var body: [String: Any] = ["model": version.id]
+        var body: [String: Any] = [:]
         let path: String
         switch version.dialect {
         case .messages:
-            path = service == .openCode ? "https://opencode.ai/inference/anthropic/v1/messages" : "https://api.anthropic.com/v1/messages"
+            path = "https://api.anthropic.com/v1/messages"
+            body["model"] = version.id
             body["max_tokens"] = Self.most
-            body["system"] = instructions
+            body["system"] = question.instructions
             body["messages"] = [["role": "user", "content": question.material]]
-            if isHeld { body["output_config"] = ["format": ["type": "json_schema", "schema": schema] as [String: Any]] }
+            body["output_config"] = ["format": ["type": "json_schema", "schema": schema] as [String: Any]]
         case .responses:
-            path = service == .openCode ? "https://opencode.ai/inference/openai/v1/responses" : "https://api.openai.com/v1/responses"
+            path = "https://api.openai.com/v1/responses"
+            body["model"] = version.id
             body["max_output_tokens"] = Self.most
-            body["instructions"] = instructions
+            body["instructions"] = question.instructions
             body["input"] = question.material
             // It is not to be kept there for later.
             body["store"] = false
-            if isHeld {
-                body["text"] = ["format": ["type": "json_schema", "name": "answer", "strict": true, "schema": schema] as [String: Any]]
-            }
-        case .chat:
-            path = "https://opencode.ai/inference/openai/v1/chat/completions"
-            body["max_tokens"] = Self.most
-            body["messages"] = [["role": "system", "content": instructions], ["role": "user", "content": question.material]]
+            body["text"] = ["format": ["type": "json_schema", "name": "answer", "strict": true, "schema": schema] as [String: Any]]
+        case .generate:
+            // ai.google.dev/api/generate-content
+            path = "\(Self.gemini)/\(version.id):generateContent"
+            body["systemInstruction"] = ["parts": [["text": question.instructions]]]
+            body["contents"] = [["role": "user", "parts": [["text": question.material]]] as [String: Any]]
+            body["generationConfig"] =
+                ["maxOutputTokens": Self.most, "responseMimeType": "application/json", "responseJsonSchema": schema] as [String: Any]
         }
         var headers = headers
         headers["Content-Type"] = "application/json"
@@ -213,6 +260,7 @@ public struct KeyedAssistant: Assistant {
     }
 
     private var headers: [String: String] {
+        if service == .gemini { return ["x-goog-api-key": key, "Accept": "application/json"] }
         var headers = ["Authorization": "Bearer \(key)", "Accept": "application/json"]
         if service == .claude { headers["anthropic-version"] = "2026-10-21" }
         return headers
@@ -233,7 +281,8 @@ public struct KeyedAssistant: Assistant {
         throw switch response.status {
         case 402: AssistantTrouble.noCredit
         case 400 where words.contains("credit balance"), 429 where words.contains("insufficient_quota"): AssistantTrouble.noCredit
-        case 400 where words.contains("context") || words.contains("too long"), 413: AssistantTrouble.tooLong
+        case 400 where words.contains("api key not valid") || words.contains("api_key_invalid"): AssistantTrouble.wrongKey
+        case 400 where words.contains("token count") || words.contains("context") || words.contains("too long"), 413: AssistantTrouble.tooLong
         case 401: AssistantTrouble.wrongKey
         case 403, 404, 410: AssistantTrouble.modelGone
         case 408, 429, 500...: AssistantTrouble.busy
@@ -260,13 +309,18 @@ private extension AssistantVersion.Dialect {
         let incomplete_details: Reason?
     }
 
-    struct Chat: Decodable {
-        struct Choice: Decodable {
-            struct Message: Decodable { let content: String?; let refusal: String? }
-            let message: Message
-            let finish_reason: String?
+    struct Generated: Decodable {
+        struct Candidate: Decodable {
+            struct Content: Decodable {
+                struct Part: Decodable { let text: String?; let thought: Bool? }
+                let parts: [Part]?
+            }
+            let content: Content?
+            let finishReason: String?
         }
-        let choices: [Choice]
+        struct Feedback: Decodable { let blockReason: String? }
+        let candidates: [Candidate]?
+        let promptFeedback: Feedback?
     }
 
     /// An answer that was cut off is no answer.
@@ -292,13 +346,17 @@ private extension AssistantVersion.Dialect {
                 throw found.status == "incomplete" ? AssistantTrouble.tooLong : .unreadable
             }
             return parts.filter { $0.type == "output_text" }.compactMap(\.text).joined()
-        case .chat:
-            guard let choice = try? decoder.decode(Chat.self, from: reply).choices.first else { throw AssistantTrouble.unreadable }
-            if choice.message.refusal != nil || choice.finish_reason == "content_filter" { throw AssistantTrouble.refused }
-            guard choice.finish_reason == "stop" else {
-                throw choice.finish_reason == "length" ? AssistantTrouble.tooLong : .unreadable
+        case .generate:
+            guard let found = try? decoder.decode(Generated.self, from: reply) else { throw AssistantTrouble.unreadable }
+            if found.promptFeedback?.blockReason != nil { throw AssistantTrouble.refused }
+            guard let candidate = found.candidates?.first else { throw AssistantTrouble.unreadable }
+            switch candidate.finishReason {
+            case "STOP": break
+            case "MAX_TOKENS": throw AssistantTrouble.tooLong
+            case "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "LANGUAGE": throw AssistantTrouble.refused
+            default: throw AssistantTrouble.unreadable
             }
-            return choice.message.content ?? ""
+            return (candidate.content?.parts ?? []).filter { $0.thought != true }.compactMap(\.text).joined()
         }
     }
 }

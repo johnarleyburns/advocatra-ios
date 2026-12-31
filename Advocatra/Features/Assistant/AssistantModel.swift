@@ -21,7 +21,10 @@ final class AssistantModel {
     private let transport: any HTTPTransport = AssistantTransport()
 
     init() {
-        connection = DeviceSecret.assistant.load().flatMap { try? JSONDecoder().decode(Connection.self, from: $0) }
+        guard let saved = DeviceSecret.assistant.load() else { return }
+        connection = try? JSONDecoder().decode(Connection.self, from: saved)
+        // A key for OpenCode, which was taken out on 2026-12-30, has no use here any more.
+        if connection == nil { DeviceSecret.assistant.forget() }
     }
 
     var service: AssistantService? { connection?.service }
