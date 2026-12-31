@@ -400,9 +400,9 @@ public enum FormText {
     }
 
     /// A letter or consent of the firm. The IRS does not get it, so a signature with Markup will do.
-    public static func sign(paper: String, client: String, practitioner: String) -> String {
+    public static func sign(paper: String, client: String, practitioner: String, hasSigned: Bool) -> String {
         """
-        Hello \(client), please sign the \(paper.prefix(1).lowercased() + paper.dropFirst()) for me:
+        Hello \(client), please sign the \(paper.prefix(1).lowercased() + paper.dropFirst()) for me:\(hasSigned ? " I have already signed and dated my part." : "")
 
         \(numbered([
             "Open the PDF and read it. If something is wrong or not clear, tell me and do not sign.",

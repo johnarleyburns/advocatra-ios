@@ -153,6 +153,7 @@ final class AppModel {
         try store.setLastBackup(DemoPractice.today)
         var demo = try DemoPractice.records()
         if Demo.screen == .education || Demo.screen == .course { demo.education = DemoPractice.education }
+        if Demo.screen == .yourPractice { demo.practice.signature = DemoPractice.scribble([1, 0.4, 0.5, 0.4, 0.9]).forKeeping }
         if Demo.screen == .study { try DemoPractice.addStudyClient(to: &demo) }
         try store.save(demo)
         show(demo)

@@ -109,7 +109,7 @@ public enum Help {
                     "How do I file an email?",
                     "In Mail, tap Reply, then Print, then the share button, and choose Advocatra. Or tap Log a Call, Email or Note and "
                         + "paste its text."),
-                .init("How do I get their signature?", "Under Letters and forms. They sign on this device, or you tap Email to the Client to Sign. What you emailed waits under Documents: open it there to file the signed copy, or share the copy from your email app to Advocatra."),
+                .init("How do I get their signature?", "Under Letters and forms. They sign on this device, or you text or email it from the same page. You sign first: draw your signature once, or add it in Settings under Your Practice, and after that one tap signs and dates it. What you sent waits under Documents: open it there to file the signed copy, or share the copy to Advocatra."),
                 .init(
                     "Does the engagement letter fit my client's state?",
                     "Yes. The law of the state in your address governs it, and it names the tax agency of the client's state. If you wrote a "

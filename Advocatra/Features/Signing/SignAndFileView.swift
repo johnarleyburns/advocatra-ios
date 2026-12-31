@@ -31,6 +31,13 @@ struct SignAndFileView: View {
     @State private var emailing = false
     @State private var emailed = false
     @State private var problem: String?
+    /// Where it goes once he has signed.
+    @State private var route: Route?
+    @State private var isAsking = false
+    @State private var textsNow = false
+    @State private var keepsSignature = true
+
+    private enum Route { case text, email }
 
     private enum Signer: String, Identifiable {
         case client, practitioner
@@ -59,9 +66,10 @@ struct SignAndFileView: View {
                     if clientSigner != nil, clientMark == nil {
                         if let pdf, let clientSigner {
                             TextToClientButton(
-                                model: model, title: "Text to the Client to Sign", clientId: clientId, text: textToSign(clientSigner), paper: (title, pdf), sent: fileSent)
+                                model: model, title: before == .sign ? "Sign and Text to the Client" : "Text to the Client to Sign", clientId: clientId, text: textToSign(clientSigner), paper: (title, pdf),
+                                first: before == .send ? nil : { prepare(.text) }, goesNow: $textsNow, sent: fileSent)
                         }
-                        Button("Email to the Client to Sign", systemImage: "envelope") { emailing = true }.disabled(pdf == nil)
+                        Button(before == .sign ? "Sign and Email to the Client" : "Email to the Client to Sign", systemImage: "envelope") { prepare(.email) }.disabled(pdf == nil)
                     }
                 }
             }
@@ -75,7 +83,7 @@ struct SignAndFileView: View {
             if let pdf {
                 ToolbarItem(placement: .primaryAction) { SharePDFButton(pdf: pdf, name: title) }
             }
-            if isSigned, !filed {
+            if clientMark != nil || practitionerMark != nil, !filed, !emailed {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Start Over") {
                         clientMark = nil
@@ -85,8 +93,19 @@ struct SignAndFileView: View {
                 }
             }
         }
-        .sheet(item: $signer) { who in
-            SignaturePad(name: (who == .client ? clientSigner : practitioner) ?? "", statement: statement) { signature in
+        .confirmationDialog("You have not signed yet", isPresented: $isAsking, titleVisibility: .visible) {
+            Button("Sign Now, Then Send") { sign() }
+            Button("Send Without My Signature") { go() }
+            Button("Cancel", role: .cancel) { route = nil }
+        } message: {
+            Text("Signed on this screen, the IRS takes it only as an upload. To fax or mail it, send it without your signature and sign in ink later.")
+        }
+        // Closed without a signature, nothing goes out.
+        .sheet(item: $signer, onDismiss: { if practitionerMark != nil { go() } else { route = nil } }) { who in
+            SignaturePad(
+                name: (who == .client ? clientSigner : practitioner) ?? "", statement: statement, keeps: who == .practitioner ? $keepsSignature : nil
+            ) { signature in
+                if who == .practitioner, keepsSignature { model.save { $0.practice.signature = signature.forKeeping } }
                 let mark = SignedMark(signature: signature, day: model.today)
                 if who == .client { clientMark = mark } else { practitionerMark = mark }
                 refresh()
@@ -106,7 +125,7 @@ struct SignAndFileView: View {
 
     private func signButton(_ label: String, _ who: Signer, _ mark: SignedMark?) -> some View {
         Button {
-            signer = who
+            if who == .practitioner { sign() } else { signer = who }
         } label: {
             Label(label, systemImage: mark == nil ? "signature" : "checkmark").frame(maxWidth: .infinity)
         }
@@ -114,11 +133,42 @@ struct SignAndFileView: View {
         .disabled(mark != nil || pdf == nil)
     }
 
+    private var before: BeforeSending {
+        .next(practitionerSigns: practitioner != nil, hasSigned: practitionerMark != nil, goesToIRS: type == .authorization)
+    }
+
+    /// His signature and its date come first, because the client gets the paper as it is now.
+    private func prepare(_ route: Route) {
+        self.route = route
+        switch before {
+        case .send: go()
+        case .sign: sign()
+        case .ask: isAsking = true
+        }
+    }
+
+    /// With the signature he keeps, or on the pad if there is none yet.
+    private func sign() {
+        guard let signature = model.records.practice.signature else { return signer = .practitioner }
+        practitionerMark = SignedMark(signature: signature, day: model.today)
+        refresh()
+        go()
+    }
+
+    private func go() {
+        switch route {
+        case .text: textsNow = true
+        case .email: emailing = true
+        case nil: break
+        }
+        route = nil
+    }
+
     private func textToSign(_ signer: String) -> String {
         let name = model.records.practice.name
         let form = title.hasPrefix("Form 2848") ? "f2848" : title.hasPrefix("Form 8821") ? "f8821" : nil
         return form.flatMap { FormText.sign($0, client: signer, isJoint: false, practitioner: name) }
-            ?? FormText.sign(paper: title, client: signer, practitioner: name)
+            ?? FormText.sign(paper: title, client: signer, practitioner: name, hasSigned: practitionerMark != nil)
     }
 
     private func refresh() { pdf = make(clientMark, practitionerMark) }

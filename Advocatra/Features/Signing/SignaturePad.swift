@@ -3,11 +3,13 @@ import AdvocatraCore
 import AdvocatraViews
 import SwiftUI
 
-/// One person signs with a finger or a pencil. The ink goes into the PDF being
+/// One person signs with a finger or a pencil. A client's ink goes into the PDF being
 /// made and is not kept anywhere else.
 struct SignaturePad: View {
     let name: String
     let statement: String
+    /// Only for the practitioner's own: whether to keep it.
+    var keeps: Binding<Bool>?
     let done: (Signature) -> Void
     @State private var strokes: [[SignaturePoint]] = []
     @State private var drawing = false
@@ -62,6 +64,7 @@ struct SignaturePad: View {
                 .accessibilityHint("Draw with one finger. You can also print the paper and scan it once it is signed.")
                 .accessibilityAddTraits(.allowsDirectInteraction)
                 Text(name).font(.headline)
+                if let keeps { Toggle("Keep my signature, to sign with one tap", isOn: keeps) }
             }
             .padding()
             .navigationTitle("Sign")
@@ -81,5 +84,27 @@ struct SignaturePad: View {
                 }
             }
         }
+    }
+}
+
+/// A signature that is kept, as it will look on paper.
+struct SignaturePicture: View {
+    let signature: Signature
+
+    var body: some View {
+        Canvas { context, size in
+            var path = Path()
+            for stroke in signature.strokes(fitting: FormBox(x: 12, y: 8, width: size.width - 24, height: size.height - 16)) {
+                guard let first = stroke.first else { continue }
+                path.move(to: CGPoint(x: first.x, y: size.height - first.y))
+                for point in stroke.dropFirst() { path.addLine(to: CGPoint(x: point.x, y: size.height - point.y)) }
+            }
+            context.stroke(path, with: .color(.black), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+        }
+        .frame(height: 72)
+        .background(.white, in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement()
+        .accessibilityLabel("Your signature")
+        .accessibilityAddTraits(.isImage)
     }
 }

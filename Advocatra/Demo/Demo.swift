@@ -25,11 +25,12 @@ enum Demo {
         case signAndSend = "sign-and-send"
         case askByText = "ask-by-text"
         case binderPages = "binder-pages"
+        case yourPractice = "your-practice"
         case matterRoadmap = "matter-roadmap"
         case everyStop = "every-stop"
         case newMatter = "new-matter"
 
-        var isSheet: Bool { [.settings, .about, .tips, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern, .conflict, .recoveryCode, .emailToSign, .authorize, .caf, .identity, .signAndSend, .askByText].contains(self) }
+        var isSheet: Bool { [.settings, .about, .tips, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .course, .myInfo, .contact, .concern, .conflict, .recoveryCode, .emailToSign, .authorize, .caf, .identity, .signAndSend, .askByText, .yourPractice].contains(self) }
     }
 
     static let screen = UserDefaults.standard.string(forKey: "AdvocatraDemo").flatMap(Screen.init(rawValue:))
@@ -154,6 +155,7 @@ private struct DemoScreens: ViewModifier {
                     case .about: NavigationStack { Form { MakerSection() } }
                     case .tips: NavigationStack { TipJarView() }
                     case .authorize: AuthorizationGuide(model: model, clientId: DemoPractice.featuredClientId) { _ in }
+                    case .yourPractice: NavigationStack { PracticeForm(model: model) }
                     case .caf: NavigationStack { CAFNumberGuide(model: model) }
                     case .identity: IdentityCheckView(model: model, clientId: DemoPractice.featuredClientId)
                     case .signAndSend: SignAndSendView(model: model, clientId: DemoPractice.featuredClientId, matterId: "walter-exam", form: "f12203", pdf: Data())
@@ -260,7 +262,7 @@ private struct DemoDestination: View {
         case .guide: MatterView(model: model, matterId: "tomas-ia")
         case .filled: FormEditorView(model: model, draftId: Demo.formDraftId, shows: .page)
         case .home, .client, .matter, .settings, .about, .tips, .emailToSign, .authorize, .caf, .identity, .signAndSend, .askByText, .sources, .backup, .newMatter, .stops, .matterRoadmap, .everyStop, .study, .education, .course,
-            .myInfo, .contact, .concern, .conflict, .recoveryCode:
+            .myInfo, .contact, .concern, .conflict, .recoveryCode, .yourPractice:
             EmptyView()
         }
     }
