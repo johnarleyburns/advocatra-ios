@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
 import Testing
 @testable import AdvocatraCore
 
@@ -39,5 +40,16 @@ struct ReleaseAuditTests {
         records.save(try Taxpayer(id: "t", type: .individual, name: "Ada Example"))
         let text = FormText.documents(clientId: "t", in: records).lowercased()
         #expect(text.components(separatedBy: "conversation").count == 2)
+    }
+
+    /// Found by the rehearsal in the simulator: a set has another order each time the app starts, so the same records made another file.
+    @Test func theSafeguardsAreWrittenInOneOrder() throws {
+        let done = Set((0..<12).map { "Safeguard \($0)" })
+        let book = PolicyBook(answers: ["Who?": "Me"], done: done, texts: ["wisp": "Text"])
+        let data = try JSONEncoder().encode(book)
+        let written = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(written["done"] as? [String] == done.sorted())
+        #expect(Set(written.keys) == ["answers", "done", "texts", "adopted"])
+        #expect(try JSONDecoder().decode(PolicyBook.self, from: data) == book)
     }
 }

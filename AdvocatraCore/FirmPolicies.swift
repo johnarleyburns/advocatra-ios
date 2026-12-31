@@ -44,6 +44,15 @@ public struct PolicyBook: Codable, Sendable, Equatable {
         self.adopted = adopted
     }
 
+    /// As by itself, but the set in one order: the same records have to make the same file, or a backup is made for nothing.
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(answers, forKey: .answers)
+        try container.encode(done.sorted(), forKey: .done)
+        try container.encode(texts, forKey: .texts)
+        try container.encode(adopted, forKey: .adopted)
+    }
+
     private func versions(_ kind: PolicyKind) -> [FirmPolicy] {
         adopted.enumerated().filter { $0.element.kind == kind }
             .sorted { ($0.element.adoptedOn, $0.offset) > ($1.element.adoptedOn, $1.offset) }.map(\.element)

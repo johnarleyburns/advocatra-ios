@@ -90,7 +90,7 @@ enum Demo {
     }
 
     @MainActor static func addPolicies(to model: AppModel) {
-        guard screen == .policies || screen == .policy else { return }
+        guard screen == .policies || screen == .policy || Rehearsal.isOn else { return }
         model.save { $0.policies = DemoPractice.policies(for: $0.practice) }
         for kind in [PolicyKind.privacy, .conflicts] {
             if let pdf = PolicyPaper.pdf(kind, model: model) { _ = model.adopt(kind, pdf: pdf, title: kind.title, missing: []) }
@@ -102,7 +102,7 @@ enum Demo {
         _ = model.save(course, certificate: placeholder("a certificate of completion"))
     }
 
-    private static func placeholder(_ what: String) -> Data? {
+    static func placeholder(_ what: String) -> Data? {
         LetterRenderer.pdf(text: "Demo document. It stands for \(what).", signers: [])
     }
 

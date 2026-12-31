@@ -18,7 +18,7 @@ on:
         description: What to do
         type: choice
         default: screenshots
-        options: [screenshots, audit, inspect, text, details, apply, apply-screenshots]
+        options: [screenshots, audit, rehearsal, inspect, text, details, apply, apply-screenshots]
       modes:
         description: Which to capture, as a JSON list (screenshots only). Empty is all.
         required: false
@@ -98,9 +98,34 @@ jobs:
       - name: Audit every screen
         run: bash scripts/audit-accessibility.sh
 
+  rehearsal:
+    name: Back up, delete, restore, compare
+    if: inputs.action == 'rehearsal'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Rehearse with an invented practice
+        run: bash scripts/rehearse-backup.sh "$RUNNER_TEMP/rehearsal"
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rehearsal
+          path: ${{ runner.temp }}/rehearsal
+
   listing:
     name: App Store listing (${{ inputs.action }})
-    if: github.event_name == 'workflow_dispatch' && inputs.action != 'screenshots' && inputs.action != 'audit'
+    if: github.event_name == 'workflow_dispatch' && !contains(fromJSON('["screenshots", "audit", "rehearsal"]'), inputs.action)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: ios-release
