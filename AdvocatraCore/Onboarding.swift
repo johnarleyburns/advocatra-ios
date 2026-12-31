@@ -8,7 +8,7 @@ public enum Onboarding {
         case matter = "Open a matter"
         case letter = "Signed engagement letter"
         case authorization = "Client authorization for the IRS"
-        case identification = "Copy of their ID"
+        case identification = "Copy or check of their ID"
     }
 
     public struct Step: Sendable, Equatable, Identifiable {
@@ -31,7 +31,7 @@ public enum Onboarding {
         if matters.contains(where: { $0.category != .returnPreparation }) {
             steps.append(Step(kind: .authorization, isDone: records.authorization(of: clientId).isDone))
         }
-        steps.append(Step(kind: .identification, isDone: types.contains(.identification)))
+        steps.append(Step(kind: .identification, isDone: types.contains(.identification) || records.taxpayer(clientId)?.identityCheck != nil))
         return steps
     }
 }

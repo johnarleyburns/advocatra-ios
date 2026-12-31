@@ -133,6 +133,16 @@ struct BackupView: View {
                     Text("The backups you have stay where they are. Your recovery code still opens the locked ones.")
                 }
         }
+        if model.isFolderInICloud, !plan.isLocked {
+            Section {
+                Text(
+                    "Turn on Advanced Data Protection for your Apple Account. Without it Apple keeps a key to iCloud Drive. With it only your devices can open these "
+                        + "folders. Set up a recovery contact or key first: Apple cannot let you back in.")
+                SourceRow(source: LawSource(label: "Advanced Data Protection", title: "How to turn it on", url: "https://support.apple.com/en-us/108756"))
+            } header: {
+                Text("Only you")
+            }
+        }
         if model.isFolderInICloud, !model.needsCode { lock }
         if model.savedKey != nil { codeAgain }
     }

@@ -17,6 +17,7 @@ struct FormEditorView: View {
     @State private var search = ""
     @State private var result: FormFiller.Result?
     @State private var notice: String?
+    @State private var isHandling = false
     @State private var width: CGFloat = 0
     @FocusState private var focus: String?
     /// The client list was put away for this screen, and comes back after it.
@@ -103,10 +104,17 @@ struct FormEditorView: View {
             if let result, let info, showsPage {
                 ToolbarItem(placement: .primaryAction) { SharePDFButton(pdf: result.pdf, name: info.name) }
                 ToolbarItem(placement: .bottomBar) { Button("Save to Documents") { file(result.pdf, info) } }
+                ToolbarItem(placement: .bottomBar) { Button("Sign and Send") { isHandling = true } }
             }
         }
         .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
             Button("OK") {}
+        }
+        .sheet(isPresented: $isHandling) {
+            if let draft {
+                SignAndSendView(model: model, clientId: draft.taxpayerId, matterId: draft.matterId, form: draft.form, pdf: result?.pdf)
+                    .presentationSizing(.page)
+            }
         }
         .onAppear(perform: load)
         .onChange(of: shows) {
@@ -151,7 +159,7 @@ struct FormEditorView: View {
                     Label("Too long for its box: \(field.label)", systemImage: "exclamationmark.triangle")
                 }
             } footer: {
-                Text("Advocatra adds nothing up and sends nothing. Sign on paper unless the IRS accepts something else.")
+                Text("Advocatra adds nothing up and sends nothing. Tap Sign and Send on the form's page to see who signs, how, and where it goes.")
             }
             Section {
                 HStack {

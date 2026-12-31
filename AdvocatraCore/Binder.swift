@@ -219,6 +219,7 @@ public enum Binder {
         if options.audience == .ownFile {
             if let address = client.address, !address.isEmpty { rows.append(ActivityReport.plain("Address: \(address)")) }
             rows += client.phones.map { "Phone: \($0)" } + client.emails.map { "Email: \($0)" }
+            if let check = client.identityCheck { rows.append(ActivityReport.plain("Identity checked \(check.summary)")) }
             if let notes = client.notes, !notes.isEmpty { rows.append(ActivityReport.plain("Notes: \(notes)")) }
         }
         return rows.joined(separator: "\n")

@@ -8,6 +8,7 @@ struct AuthorizationGuide: View {
     let model: AppModel
     let clientId: String
     let onForm: (AuthorizationKind) -> Void
+    @State private var isChecking = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -23,6 +24,7 @@ struct AuthorizationGuide: View {
             .navigationTitle("Client Authorization")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+            .sheet(isPresented: $isChecking) { IdentityCheckView(model: model, clientId: clientId).presentationSizing(.page) }
         }
     }
 
@@ -78,6 +80,7 @@ struct AuthorizationGuide: View {
                     onForm(kind)
                 }
             }
+            Button("Check Their Identity", systemImage: "person.text.rectangle") { isChecking = true }
             SourceRow(source: TaxProAccount.upload)
         } header: {
             Text(TaxProAccount.canRequest(for: client.type) ? "Or with a signed form" : "With a signed form")

@@ -141,6 +141,8 @@ IRS source allows it, named in the code. The Internal Revenue Manual (10.10.1, A
 that may be signed electronically. Of ours it names 1127, 3911 and the 8879 series. For the rest, an IRS
 employee may accept a signature image in some direct dealings, but that is no general rule.
 
+Since 2026-12-30 `FormHandling` holds this for each form, from the November 23, 2026 edition, and Sign and Send shows it.
+
 The 8879 needs more care: e-signing it remotely has identity rules of its own. Here it is signed in person.
 
 ## 4. Left out, and why
