@@ -17,15 +17,16 @@ output="$(cd "$output" && pwd)"
 BUNDLE=guru.parso.advocatra
 derived="${RUNNER_TEMP:-/tmp}/advocatra-rehearsal"
 
-runtime="$(xcrun simctl list runtimes available -j | python3 -c '
+read -r type runtime <<<"$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
-found = [r for r in json.load(sys.stdin)["runtimes"] if r["identifier"].split(".")[-1].startswith("iOS-")]
-print(max(found, key=lambda r: [int(n) for n in r["version"].split(".")])["identifier"])')"
-type="$(xcrun simctl list runtimes available -j | RUNTIME="$runtime" python3 -c '
-import json, os, sys
-runtime = next(r for r in json.load(sys.stdin)["runtimes"] if r["identifier"] == os.environ["RUNTIME"])
-types = {t["name"]: t["identifier"] for t in runtime["supportedDeviceTypes"]}
-print(next(types[n] for n in ["iPhone 18 Pro", "iPhone 17 Pro", "iPhone 17"] if n in types))')"
+found = json.load(sys.stdin)["devices"]
+key = lambda r: [int(n) for n in r.split("iOS-")[-1].split("-") if n.isdigit()]
+for name in ["iPhone 18 Pro", "iPhone 17 Pro", "iPhone 17"]:
+    for runtime in sorted((r for r in found if "iOS-" in r), key=key, reverse=True):
+        for device in found[runtime]:
+            if device["name"] == name:
+                print(device["deviceTypeIdentifier"], runtime); raise SystemExit
+raise SystemExit("No iPhone simulator")')"
 echo "$runtime, $type"
 
 # Signed to run here, because the Keychain refuses an app that is not.
