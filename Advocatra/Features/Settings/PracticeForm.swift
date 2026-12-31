@@ -5,6 +5,7 @@ import SwiftUI
 struct PracticeForm: View {
     let model: AppModel
     @State private var practice: PracticeProfile
+    @State private var isDrawing = false
     @Environment(\.dismiss) private var dismiss
 
     init(model: AppModel) {
@@ -22,6 +23,17 @@ struct PracticeForm: View {
                 TextField("Fax", text: $practice.fax).keyboardType(.phonePad)
                 TextField("Email", text: $practice.email)
                     .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+            }
+            Section {
+                if let signature = practice.signature { SignaturePicture(signature: signature) }
+                Button(practice.signature == nil ? "Draw Your Signature" : "Draw It Again", systemImage: "signature") { isDrawing = true }
+                if practice.signature != nil { Button("Remove", role: .destructive) { practice.signature = nil } }
+            } header: {
+                Text("Your signature")
+            } footer: {
+                Text(
+                    "Signs a paper with one tap, with the day's date, and only when you tap to sign that paper. It is kept with your records and in your "
+                        + "backups. Clients' signatures are never kept.")
             }
             Section {
                 TextField("Zelle tag, email or phone", text: optional($practice.zelle))
@@ -55,6 +67,9 @@ struct PracticeForm: View {
                 Text("Without a CAF number the form says None, and the IRS then assigns one.")
             }
             .autocorrectionDisabled()
+        }
+        .sheet(isPresented: $isDrawing) {
+            SignaturePad(name: practice.name, statement: "Sign the way you sign on paper.") { practice.signature = $0.forKeeping }
         }
         .navigationTitle("Your Practice")
         .navigationBarTitleDisplayMode(.inline)

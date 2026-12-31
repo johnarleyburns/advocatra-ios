@@ -12,6 +12,9 @@ struct TextToClientButton: View {
     let clientId: String
     let text: String
     var paper: (name: String, pdf: Data)?
+    /// What has to be done before it goes. Whoever does it then sets `goesNow`.
+    var first: (() -> Void)?
+    var goesNow: Binding<Bool> = .constant(false)
     var sent: () -> Void = {}
     @State private var isAsking = false
     @State private var writing: Outgoing?
@@ -27,7 +30,12 @@ struct TextToClientButton: View {
 
     var body: some View {
         Button(title, systemImage: "message") {
-            if paper == nil { write() } else { isAsking = true }
+            if let first { first() } else { begin() }
+        }
+        .onChange(of: goesNow.wrappedValue) { _, now in
+            guard now else { return }
+            goesNow.wrappedValue = false
+            begin()
         }
         .confirmationDialog("Is your conversation with this client encrypted?", isPresented: $isAsking, titleVisibility: .visible) {
             Button("Yes, It Is Blue or Shows a Lock") { write() }
@@ -57,6 +65,8 @@ struct TextToClientButton: View {
             }
         }
     }
+
+    private func begin() { if paper == nil { write() } else { isAsking = true } }
 
     private func write() {
         guard let paper, !hasMessages else { return writing = Outgoing(file: nil) }

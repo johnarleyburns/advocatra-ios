@@ -18,7 +18,7 @@ on:
         description: What to do
         type: choice
         default: screenshots
-        options: [screenshots, audit, rehearsal, inspect, text, details, apply, apply-screenshots]
+        options: [screenshots, audit, rehearsal, flows, inspect, text, details, apply, apply-screenshots]
       modes:
         description: Which to capture, as a JSON list (screenshots only). Empty is all.
         required: false
@@ -123,9 +123,34 @@ jobs:
           name: rehearsal
           path: ${{ runner.temp }}/rehearsal
 
+  flows:
+    name: Tap through signing
+    if: inputs.action == 'flows'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Tap through
+        run: bash scripts/test-flows.sh "$RUNNER_TEMP/flows"
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flows
+          path: |
+            ${{ runner.temp }}/flows/pictures
+            ${{ runner.temp }}/flows/flows.log
+
   listing:
     name: App Store listing (${{ inputs.action }})
-    if: github.event_name == 'workflow_dispatch' && !contains(fromJSON('["screenshots", "audit", "rehearsal"]'), inputs.action)
+    if: github.event_name == 'workflow_dispatch' && !contains(fromJSON('["screenshots", "audit", "rehearsal", "flows"]'), inputs.action)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: ios-release

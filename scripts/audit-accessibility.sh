@@ -22,7 +22,7 @@ xcrun simctl ui "$udid" increase_contrast enabled
 log="${RUNNER_TEMP:-/tmp}/audit.log"
 status=0
 xcodebuild test -project Advocatra.xcodeproj -scheme AdvocatraAudit -destination "platform=iOS Simulator,id=$udid" \
-    -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > "$log" 2>&1 || status=$?
+    -only-testing:AdvocatraAudit/AccessibilityAudit -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > "$log" 2>&1 || status=$?
 grep -E "^AUDIT |^AUDIT-IGNORED|error:|Executed .* tests|\*\* TEST" "$log" | sort -u || true
-echo "Screens audited: $(grep -c '^AUDITED' "$log") of 78"
+echo "Screens audited: $(grep -c '^AUDITED' "$log") of 80"
 exit "$status"

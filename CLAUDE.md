@@ -57,6 +57,9 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
 - Official IRS PDFs are used unchanged, and only the entries are drawn on them.
 - Forms take entries only. The app never adds up or works out an amount (owner, 2026-12-26).
 
+- Signatures (owner, 2026-12-31): the practitioner's own is kept in `PracticeProfile.signature` and goes on a paper only when he taps to sign
+  that one. A client's is never kept. `BeforeSending` sees to it that a letter does not go to the client before he has signed.
+
 ## Stack
 
 - Swift 6 mode, complete strict concurrency, no warnings. Xcode 27, iOS 27.0 or later.

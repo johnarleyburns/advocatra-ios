@@ -26,8 +26,9 @@ public struct FormBox: Sendable, Equatable {
 }
 
 /// Ink, as lines. Both axes use the width of the pad as their unit, and y grows
-/// downward as on a screen. It exists only while a document is being made: the
-/// app keeps the signed PDF, never a signature that could be used again.
+/// downward as on a screen. A client's exists only while a document is being made: the
+/// app keeps the signed PDF, never a signature that could be used again. Only the
+/// practitioner's own is kept, in `PracticeProfile`, because he asked for it (2026-12-31).
 public struct Signature: Sendable, Equatable {
     public var strokes: [[SignaturePoint]]
 
@@ -61,5 +62,28 @@ public struct SignedMark: Sendable, Equatable {
     public init(signature: Signature, day: String) {
         self.signature = signature
         self.day = day
+    }
+}
+
+extension Signature: Codable {
+    /// Rounded to less than a hair, so that it takes little room in every backup.
+    public var forKeeping: Signature {
+        func round(_ value: Double) -> Double { (value * 10_000).rounded() / 10_000 }
+        return Signature(strokes: strokes.map { $0.map { SignaturePoint(x: round($0.x), y: round($0.y)) } })
+    }
+
+    /// Each line as x, y, x, y and so on.
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(strokes.map { $0.flatMap { [$0.x, $0.y] } })
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let lines = try container.decode([[Double]].self)
+        guard lines.allSatisfy({ $0.count.isMultiple(of: 2) }) else {
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "A point without its other half")
+        }
+        self.init(strokes: lines.map { line in stride(from: 0, to: line.count, by: 2).map { SignaturePoint(x: line[$0], y: line[$0 + 1]) } })
     }
 }
