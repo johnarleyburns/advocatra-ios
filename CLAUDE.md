@@ -25,6 +25,8 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
   calling card as an enrolled agent: its words keep to 31 CFR 10.30(a)(1).
 - Emails (owner, 2026-12-29): `EmailToSignView.swift` alone opens Mail, with a paper to sign. He reads the email and taps Send there. A form
   with a tax number goes only locked, and never comes back in a normal email. There is no server of ours, and there will be none (owner, 2026-12-30). A paper that waits for a signature does not count as signed.
+- Texts (owner, 2026-12-30): `TextToClient.swift` alone opens Messages. `FormHandling` says for every form who signs, how, and where it goes, from the blank
+  itself. A new form needs an entry there.
 - **US companies only** (owner, 2026-12-30): the app never offers, links to or connects with a service that would take client files to a company outside the
   United States. Proton Mail and OpenCode were removed for that reason. The assistants are Claude, OpenAI and Gemini.
 - Links (owner, 2026-12-28): what the app cites can be tapped. `LawSources` turns a citation into its official page, and

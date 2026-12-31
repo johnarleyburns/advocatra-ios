@@ -48,7 +48,7 @@ struct SignAndFileView: View {
                 if filed {
                     Label("Signed and filed", systemImage: "checkmark.circle.fill").foregroundStyle(Color.good)
                 } else if emailed {
-                    Label("Emailed. It waits under Documents for the signed copy.", systemImage: "hourglass").foregroundStyle(Color.attention)
+                    Label("Sent. It waits under Documents for the signed copy.", systemImage: "hourglass").foregroundStyle(Color.attention)
                 } else if isSigned {
                     Button("File with the Client", action: file).mainAction()
                 } else {
@@ -57,6 +57,10 @@ struct SignAndFileView: View {
                         if practitioner != nil { signButton("You sign", .practitioner, practitionerMark) }
                     }
                     if clientSigner != nil, clientMark == nil {
+                        if let pdf, let clientSigner {
+                            TextToClientButton(
+                                model: model, title: "Text to the Client to Sign", clientId: clientId, text: textToSign(clientSigner), paper: (title, pdf), sent: fileSent)
+                        }
                         Button("Email to the Client to Sign", systemImage: "envelope") { emailing = true }.disabled(pdf == nil)
                     }
                 }
@@ -108,6 +112,13 @@ struct SignAndFileView: View {
         }
         .buttonStyle(.bordered)
         .disabled(mark != nil || pdf == nil)
+    }
+
+    private func textToSign(_ signer: String) -> String {
+        let name = model.records.practice.name
+        let form = title.hasPrefix("Form 2848") ? "f2848" : title.hasPrefix("Form 8821") ? "f8821" : nil
+        return form.flatMap { FormText.sign($0, client: signer, isJoint: false, practitioner: name) }
+            ?? FormText.sign(paper: title, client: signer, practitioner: name)
     }
 
     private func refresh() { pdf = make(clientMark, practitionerMark) }

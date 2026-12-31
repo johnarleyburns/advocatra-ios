@@ -35,6 +35,9 @@ struct FormsSection: View {
     let matter: Matter
     @State private var choosing = false
     @State private var authorizing = false
+    @State private var handling: Handled?
+
+    private struct Handled: Identifiable { let id: String }
 
     var body: some View {
         let guide = model.records.formGuide(matterId: matter.id)
@@ -58,6 +61,9 @@ struct FormsSection: View {
             Text("Forms")
         }
         .sheet(isPresented: $choosing) { FormPicker(model: model, matter: matter).presentationSizing(.page) }
+        .sheet(item: $handling) {
+            SignAndSendView(model: model, clientId: matter.taxpayerId, matterId: matter.id, form: $0.id).presentationSizing(.page)
+        }
         .sheet(isPresented: $authorizing) {
             if let client = model.records.taxpayer(matter.taxpayerId) {
                 AuthorizationFormView(model: model, client: client, kind: .form2848)
@@ -123,6 +129,7 @@ struct FormsSection: View {
             if [.signed, .sent, .notNeeded].contains(need.state) {
                 Button("Not done yet") { model.save { $0.mark(need.id, .needed, matterId: matter.id) } }
             }
+            if FormHandling.of(need.id) != nil { Button("How to Sign and Send") { handling = Handled(id: need.id) } }
             if let source = URL(string: need.source) { Link("Read the Source", destination: source) }
         } label: {
             Text(need.state.title).font(.footnote.weight(.medium))

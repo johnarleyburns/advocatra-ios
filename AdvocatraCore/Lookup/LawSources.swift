@@ -23,6 +23,7 @@ public struct LawSource: Sendable, Equatable, Identifiable {
         let host = url.dropFirst("https://".count).prefix { $0 != "/" }
         return switch host {
         case "www.irs.gov": "irs.gov"
+        case "support.apple.com": "Apple Support"
         case "www.taxpayeradvocate.irs.gov": "Taxpayer Advocate Service"
         case "uscode.house.gov": "United States Code, House of Representatives"
         case "www.ecfr.gov": "eCFR, National Archives"

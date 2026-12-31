@@ -90,6 +90,13 @@ public enum Help {
                     "How may I talk with the IRS about them?",
                     "Tap Client authorization for the IRS. A person approves your request from Tax Pro Account in their own IRS account, so no paper "
                         + "is needed. A business, or a client without such an account, signs Form 2848. Write down here when it is done."),
+                .init(
+                    "How do they send me documents?",
+                    "Tap Ask for Documents by Text. Messages are encrypted when they are blue, or show a lock with an Android phone. Share what comes back from "
+                        + "Messages to Advocatra, then delete it there."),
+                .init(
+                    "How do I get a form signed, and where does it go?",
+                    "Fill in the form, open its page and tap Sign and Send. It says who signs this form, how the IRS wants the signature, and the address or fax number."),
                 .init("How do I note who sent them?", "Tap Edit and choose a source. Your list of sources is in Settings."),
                 .init(
                     "Something looks wrong. What do I do?",

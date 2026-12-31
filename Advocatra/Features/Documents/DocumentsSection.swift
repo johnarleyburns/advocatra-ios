@@ -9,6 +9,7 @@ struct DocumentsSection: View {
     let clientId: String
     let matterId: String?
     @State private var incoming: IncomingDocument?
+    @State private var asking = false
 
     var body: some View {
         Section("Documents") {
@@ -41,6 +42,8 @@ struct DocumentsSection: View {
                 DocumentForm(model: model, clientId: clientId, matterId: matterId, incoming: $0)
                     .presentationSizing(.page)
             }
+            Button("Ask for Documents by Text", systemImage: "message") { asking = true }
+                .sheet(isPresented: $asking) { AskByTextView(model: model, clientId: clientId).presentationSizing(.page) }
         }
     }
 

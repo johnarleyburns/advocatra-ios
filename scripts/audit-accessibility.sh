@@ -24,5 +24,5 @@ status=0
 xcodebuild test -project Advocatra.xcodeproj -scheme AdvocatraAudit -destination "platform=iOS Simulator,id=$udid" \
     -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > "$log" 2>&1 || status=$?
 grep -E "^AUDIT |^AUDIT-IGNORED|error:|Executed .* tests|\*\* TEST" "$log" | sort -u || true
-echo "Screens audited: $(grep -c '^AUDITED' "$log") of 72"
+echo "Screens audited: $(grep -c '^AUDITED' "$log") of 78"
 exit "$status"

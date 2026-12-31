@@ -14,6 +14,7 @@ struct ClientView: View {
     @State private var addingAgreement = false
     @State private var authorization: AuthorizationKind?
     @State private var authorizing = false
+    @State private var checkingIdentity = false
     /// Opened once the guide is gone: two sheets cannot change places at the same time.
     @State private var nextForm: AuthorizationKind?
     @Environment(\.dismiss) private var dismiss
@@ -56,6 +57,7 @@ struct ClientView: View {
                 AgreementForm(model: model, clientId: clientId, agreement: nil).presentationSizing(.page)
             }
             .sheet(isPresented: $writingLetter) { LetterForm(model: model, client: client).presentationSizing(.page) }
+            .sheet(isPresented: $checkingIdentity) { IdentityCheckView(model: model, clientId: clientId).presentationSizing(.page) }
             .sheet(isPresented: $authorizing) {
                 authorization = nextForm
                 nextForm = nil
@@ -99,7 +101,7 @@ struct ClientView: View {
                     let label = Label(step.kind.rawValue, systemImage: step.isDone ? "checkmark.circle.fill" : "circle")
                         .foregroundStyle(step.isDone ? Color.quiet : .primary)
                         .accessibilityValue(step.isDone ? "Done" : "To do")
-                    if step.isDone || step.kind == .identification {
+                    if step.isDone {
                         label
                     } else {
                         Button { begin(step.kind) } label: { label }
@@ -115,7 +117,7 @@ struct ClientView: View {
         case .matter: addingMatter = true
         case .letter: writingLetter = true
         case .authorization: authorizing = true
-        case .identification: break
+        case .identification: checkingIdentity = true
         }
     }
 

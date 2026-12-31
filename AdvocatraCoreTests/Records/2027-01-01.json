@@ -1,0 +1,1441 @@
+{
+ "activity": [
+  {
+   "actor": "practitioner",
+   "description": "Moved to Exam in an IRS office",
+   "id": "walter-exam-office",
+   "matterId": "walter-exam",
+   "timestamp": "2027-02-01T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Appointment set",
+   "id": "walter-exam-appointment",
+   "matterId": "walter-exam",
+   "timestamp": "2027-02-02T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Gathering records",
+   "id": "walter-exam-gathering",
+   "matterId": "walter-exam",
+   "timestamp": "2027-02-03T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Examiner reviews the records",
+   "id": "walter-exam-sent",
+   "matterId": "walter-exam",
+   "timestamp": "2027-02-04T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Preparing the return",
+   "id": "walter-1040-preparing",
+   "matterId": "walter-1040",
+   "timestamp": "2027-02-01T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Preparing the return",
+   "id": "priya-1040-preparing",
+   "matterId": "priya-1040",
+   "timestamp": "2027-02-01T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Client reviews the return",
+   "id": "priya-1040-review",
+   "matterId": "priya-1040",
+   "timestamp": "2027-02-02T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Preparing the return",
+   "id": "bakery-1120-preparing",
+   "matterId": "bakery-1120",
+   "timestamp": "2027-02-01T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Client reviews the return",
+   "id": "bakery-1120-review",
+   "matterId": "bakery-1120",
+   "timestamp": "2027-02-02T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Signature or e-file authorization",
+   "id": "bakery-1120-signature",
+   "matterId": "bakery-1120",
+   "timestamp": "2027-02-03T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Preparing the return",
+   "id": "rentals-1065-preparing",
+   "matterId": "rentals-1065",
+   "timestamp": "2027-02-01T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Preparing the return",
+   "id": "noah-1040-preparing",
+   "matterId": "noah-1040",
+   "timestamp": "2027-02-01T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Client reviews the return",
+   "id": "noah-1040-review",
+   "matterId": "noah-1040",
+   "timestamp": "2027-02-02T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Signature or e-file authorization",
+   "id": "noah-1040-signature",
+   "matterId": "noah-1040",
+   "timestamp": "2027-02-03T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Ready to file",
+   "id": "noah-1040-ready",
+   "matterId": "noah-1040",
+   "timestamp": "2027-02-04T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to E-filed, waiting for acceptance",
+   "id": "noah-1040-filed",
+   "matterId": "noah-1040",
+   "timestamp": "2027-02-05T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to IRS is processing",
+   "id": "noah-1040-processing",
+   "matterId": "noah-1040",
+   "timestamp": "2027-02-06T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Preparing the hearing request",
+   "id": "grace-cdp-request",
+   "matterId": "grace-cdp",
+   "timestamp": "2027-02-01T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Hearing requested",
+   "id": "grace-cdp-filed",
+   "matterId": "grace-cdp",
+   "timestamp": "2027-02-02T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Preparing for the hearing",
+   "id": "grace-cdp-preparing",
+   "matterId": "grace-cdp",
+   "timestamp": "2027-02-03T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Talking to the IRS about alternatives",
+   "id": "tomas-ia-calling",
+   "matterId": "tomas-ia",
+   "timestamp": "2027-02-01T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Choosing an alternative",
+   "id": "tomas-ia-proposal",
+   "matterId": "tomas-ia",
+   "timestamp": "2027-02-02T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Installment agreement requested",
+   "id": "tomas-ia-installment",
+   "matterId": "tomas-ia",
+   "timestamp": "2027-02-03T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Petition filed",
+   "id": "elena-court-filed",
+   "matterId": "elena-court",
+   "timestamp": "2027-02-01T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Answer received",
+   "id": "elena-court-answer",
+   "matterId": "elena-court",
+   "timestamp": "2027-02-02T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Settlement talks with Appeals or Counsel",
+   "id": "elena-court-appeals",
+   "matterId": "elena-court",
+   "timestamp": "2027-02-03T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Gathering facts from the client",
+   "id": "sam-penalty-facts",
+   "matterId": "sam-penalty",
+   "timestamp": "2027-02-01T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Drafting the request",
+   "id": "sam-penalty-drafting",
+   "matterId": "sam-penalty",
+   "timestamp": "2027-02-02T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Preparing the return",
+   "id": "ruth-1040-preparing",
+   "matterId": "ruth-1040",
+   "timestamp": "2027-02-01T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Client reviews the return",
+   "id": "ruth-1040-review",
+   "matterId": "ruth-1040",
+   "timestamp": "2027-02-02T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Signature or e-file authorization",
+   "id": "ruth-1040-signature",
+   "matterId": "ruth-1040",
+   "timestamp": "2027-02-03T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Ready to file",
+   "id": "ruth-1040-ready",
+   "matterId": "ruth-1040",
+   "timestamp": "2027-02-04T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to E-filed, waiting for acceptance",
+   "id": "ruth-1040-filed",
+   "matterId": "ruth-1040",
+   "timestamp": "2027-02-05T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to IRS is processing",
+   "id": "ruth-1040-processing",
+   "matterId": "ruth-1040",
+   "timestamp": "2027-02-06T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Return posted, tax assessed",
+   "id": "ruth-1040-posted",
+   "matterId": "ruth-1040",
+   "timestamp": "2027-02-07T15:00:00Z",
+   "type": "roadmap"
+  },
+  {
+   "actor": "practitioner",
+   "description": "Moved to Done",
+   "id": "ruth-1040-done",
+   "matterId": "ruth-1040",
+   "timestamp": "2027-02-08T15:00:00Z",
+   "type": "roadmap"
+  }
+ ],
+ "billing": {
+  "engagements": [
+   {
+    "acceptedAt": "2027-01-05",
+    "createdAt": "2027-01-05",
+    "description": "Office audit, 2023 and 2024",
+    "hourlyRateCentsPerHour": 27500,
+    "id": "walter-fee",
+    "matterId": "walter-exam",
+    "pricingType": "hourly",
+    "services": [
+     "IRS examination"
+    ],
+    "status": "active",
+    "taxYear": 2023,
+    "taxpayerId": "walter"
+   },
+   {
+    "committedAmountCents": 95000,
+    "createdAt": "2027-01-05",
+    "description": "2026 Form 1120-S",
+    "id": "bakery-fee",
+    "matterId": "bakery-1120",
+    "pricingType": "flat",
+    "services": [
+     "Form 1120-S or 1065"
+    ],
+    "status": "active",
+    "taxpayerId": "bakery"
+   },
+   {
+    "committedAmountCents": 25000,
+    "createdAt": "2027-01-05",
+    "description": "2026 Form 1040",
+    "id": "noah-fee",
+    "matterId": "noah-1040",
+    "pricingType": "flat",
+    "services": [
+     "Form 1040, simple return"
+    ],
+    "status": "active",
+    "taxpayerId": "noah"
+   },
+   {
+    "committedAmountCents": 85000,
+    "createdAt": "2027-01-05",
+    "description": "Installment agreement",
+    "id": "tomas-fee",
+    "matterId": "tomas-ia",
+    "pricingType": "flat",
+    "services": [
+     "Installment agreement"
+    ],
+    "status": "active",
+    "taxpayerId": "tomas"
+   },
+   {
+    "createdAt": "2027-01-05",
+    "description": "Deficiency case, 2022",
+    "hourlyRateCentsPerHour": 32500,
+    "id": "elena-fee",
+    "matterId": "elena-court",
+    "pricingType": "hourly",
+    "services": [
+     "Tax Court case"
+    ],
+    "status": "active",
+    "taxpayerId": "elena"
+   },
+   {
+    "createdAt": "2027-01-05",
+    "description": "Lien hearing",
+    "id": "grace-fee",
+    "matterId": "grace-cdp",
+    "pricingType": "pro-bono",
+    "services": [
+     "Collection hearing"
+    ],
+    "status": "active",
+    "taxpayerId": "grace"
+   }
+  ],
+  "feesLastPublished": "2027-01-02",
+  "invoices": [
+   {
+    "dueDate": "2027-03-14",
+    "engagementIds": [
+     "noah-fee"
+    ],
+    "id": "noah-invoice",
+    "invoiceNumber": 1001,
+    "issueDate": "2027-02-12",
+    "lineItems": [
+     {
+      "amountCents": 25000,
+      "description": "2026 Form 1040: Form 1040, simple return",
+      "engagementId": "noah-fee",
+      "quantity": 1,
+      "rateCents": 25000,
+      "sourceTimeEntryIds": []
+     }
+    ],
+    "status": "sent",
+    "taxpayerId": "noah"
+   },
+   {
+    "dueDate": "2027-03-17",
+    "engagementIds": [
+     "tomas-fee"
+    ],
+    "id": "tomas-invoice",
+    "invoiceNumber": 1002,
+    "issueDate": "2027-02-15",
+    "lineItems": [
+     {
+      "amountCents": 85000,
+      "description": "Installment agreement: Installment agreement",
+      "engagementId": "tomas-fee",
+      "quantity": 1,
+      "rateCents": 85000,
+      "sourceTimeEntryIds": []
+     }
+    ],
+    "status": "sent",
+    "taxpayerId": "tomas"
+   },
+   {
+    "dueDate": "2027-03-18",
+    "engagementIds": [
+     "walter-fee"
+    ],
+    "id": "walter-invoice",
+    "invoiceNumber": 1003,
+    "issueDate": "2027-02-16",
+    "lineItems": [
+     {
+      "amountCents": 41250,
+      "description": "01/12/2027  Reviewed the exam letter and planned the response",
+      "engagementId": "walter-fee",
+      "quantity": 1.5,
+      "rateCents": 27500,
+      "sourceTimeEntryIds": [
+       "walter-fee-2027-01-12"
+      ]
+     },
+     {
+      "amountCents": 61875,
+      "description": "01/20/2027  Went through 2023 bank statements and receipts",
+      "engagementId": "walter-fee",
+      "quantity": 2.25,
+      "rateCents": 27500,
+      "sourceTimeEntryIds": [
+       "walter-fee-2027-01-20"
+      ]
+     },
+     {
+      "amountCents": 27500,
+      "description": "02/03/2027  Called the examiner and agreed on the scope",
+      "engagementId": "walter-fee",
+      "quantity": 1,
+      "rateCents": 27500,
+      "sourceTimeEntryIds": [
+       "walter-fee-2027-02-03"
+      ]
+     }
+    ],
+    "status": "sent",
+    "taxpayerId": "walter"
+   },
+   {
+    "dueDate": "2027-03-31",
+    "engagementIds": [
+     "elena-fee"
+    ],
+    "id": "elena-invoice",
+    "invoiceNumber": 1004,
+    "issueDate": "2027-03-01",
+    "lineItems": [
+     {
+      "amountCents": 97500,
+      "description": "02/25/2027  Prepared for the settlement conference",
+      "engagementId": "elena-fee",
+      "quantity": 3,
+      "rateCents": 32500,
+      "sourceTimeEntryIds": [
+       "elena-fee-2027-02-25"
+      ]
+     }
+    ],
+    "status": "sent",
+    "taxpayerId": "elena"
+   }
+  ],
+  "payments": [
+   {
+    "amountCents": 25000,
+    "date": "2027-02-14",
+    "id": "p1",
+    "invoiceId": "noah-invoice",
+    "method": "zelle",
+    "reference": "Zelle 1"
+   },
+   {
+    "amountCents": 40000,
+    "date": "2027-02-20",
+    "id": "p2",
+    "invoiceId": "tomas-invoice",
+    "method": "cash"
+   },
+   {
+    "amountCents": 65000,
+    "date": "2027-02-22",
+    "id": "p3",
+    "invoiceId": "walter-invoice",
+    "method": "zelle"
+   }
+  ],
+  "retainers": [
+   {
+    "currentBalanceCents": 40000,
+    "deposits": [
+     {
+      "amountCents": 50000,
+      "date": "2027-01-05",
+      "paymentId": "p1"
+     }
+    ],
+    "draws": [
+     {
+      "amountCents": 10000,
+      "date": "2027-02-01",
+      "description": "January",
+      "invoiceId": "i1"
+     }
+    ],
+    "engagementId": "walter-fee",
+    "id": "r1",
+    "initialAmountCents": 50000,
+    "replenishmentThresholdCents": 10000,
+    "taxpayerId": "walter"
+   }
+  ],
+  "services": [
+   {
+    "amountCents": 25000,
+    "id": "s1",
+    "name": "Form 1040, simple return",
+    "pricing": "flat"
+   },
+   {
+    "amountCents": 47500,
+    "id": "s2",
+    "name": "Form 1040 with Schedule C",
+    "pricing": "flat"
+   },
+   {
+    "amountCents": 95000,
+    "id": "s3",
+    "name": "Form 1120-S or 1065",
+    "pricing": "flat"
+   },
+   {
+    "amountCents": 60000,
+    "id": "s4",
+    "name": "Penalty relief request",
+    "pricing": "flat"
+   },
+   {
+    "amountCents": 85000,
+    "id": "s5",
+    "name": "Installment agreement",
+    "pricing": "flat"
+   },
+   {
+    "amountCents": 27500,
+    "id": "s6",
+    "name": "IRS examination",
+    "pricing": "hourly"
+   },
+   {
+    "amountCents": 32500,
+    "id": "s7",
+    "name": "Tax Court case",
+    "pricing": "hourly"
+   }
+  ],
+  "timeEntries": [
+   {
+    "billable": true,
+    "date": "2027-01-12",
+    "description": "Reviewed the exam letter and planned the response",
+    "durationHours": 1.5,
+    "engagementId": "walter-fee",
+    "id": "walter-fee-2027-01-12",
+    "invoiceId": "walter-invoice",
+    "rateAtEntryCentsPerHour": 27500
+   },
+   {
+    "billable": true,
+    "date": "2027-01-20",
+    "description": "Went through 2023 bank statements and receipts",
+    "durationHours": 2.25,
+    "engagementId": "walter-fee",
+    "id": "walter-fee-2027-01-20",
+    "invoiceId": "walter-invoice",
+    "rateAtEntryCentsPerHour": 27500
+   },
+   {
+    "billable": true,
+    "date": "2027-02-03",
+    "description": "Called the examiner and agreed on the scope",
+    "durationHours": 1,
+    "engagementId": "walter-fee",
+    "id": "walter-fee-2027-02-03",
+    "invoiceId": "walter-invoice",
+    "rateAtEntryCentsPerHour": 27500
+   },
+   {
+    "billable": true,
+    "date": "2027-02-25",
+    "description": "Prepared for the settlement conference",
+    "durationHours": 3,
+    "engagementId": "elena-fee",
+    "id": "elena-fee-2027-02-25",
+    "invoiceId": "elena-invoice",
+    "rateAtEntryCentsPerHour": 32500
+   },
+   {
+    "billable": true,
+    "date": "2027-02-24",
+    "description": "Prepared the 2024 mileage log and receipts",
+    "durationHours": 1.75,
+    "engagementId": "walter-fee",
+    "id": "walter-fee-2027-02-24",
+    "rateAtEntryCentsPerHour": 27500
+   },
+   {
+    "billable": true,
+    "date": "2027-03-04",
+    "description": "Sent the records and confirmed receipt",
+    "durationHours": 0.5,
+    "engagementId": "walter-fee",
+    "id": "walter-fee-2027-03-04",
+    "rateAtEntryCentsPerHour": 27500
+   },
+   {
+    "billable": true,
+    "date": "2027-02-18",
+    "description": "Met with Grace and gathered hardship records",
+    "durationHours": 2,
+    "engagementId": "grace-fee",
+    "id": "grace-fee-2027-02-18",
+    "rateAtEntryCentsPerHour": 0
+   },
+   {
+    "billable": true,
+    "date": "2027-03-02",
+    "description": "Drafted the hearing statement",
+    "durationHours": 1.5,
+    "engagementId": "grace-fee",
+    "id": "grace-fee-2027-03-02",
+    "rateAtEntryCentsPerHour": 0
+   }
+  ]
+ },
+ "concerns": [
+  {
+   "documentIds": [
+    "doc1"
+   ],
+   "id": "concern1",
+   "isPrivate": true,
+   "kind": "question",
+   "matterId": "walter-exam",
+   "outcome": "The log was corrected.",
+   "questions": [
+    {
+     "answer": "A notebook, filled in every week.",
+     "question": "Is there a mileage log, and was it kept at the time?"
+    },
+    {
+     "answer": "",
+     "question": "How many miles were for work, and how many in all?"
+    }
+   ],
+   "raisedOn": "2027-02-21",
+   "settledOn": "2027-03-01",
+   "steps": {
+    "asked": "2027-02-22"
+   },
+   "taxpayerId": "walter",
+   "text": "The log shows 14,000 miles for work in 2023. The repair bills point to about 11,000 in all.",
+   "topic": "car"
+  }
+ ],
+ "correspondence": [
+  {
+   "changedAt": "2027-01-13T15:00:00Z",
+   "date": "2027-01-12",
+   "direction": "outbound",
+   "id": "log1",
+   "matterId": "walter-exam",
+   "method": "inPerson",
+   "party": "Walter Hensley",
+   "questions": [
+    {
+     "answer": "Yes, a paper notebook for both years.",
+     "question": "Did you keep a mileage log in 2023 and 2024?"
+    },
+    {
+     "answer": "On weekends, about a quarter of the miles.",
+     "question": "Was the car used for anything but work?"
+    }
+   ],
+   "recordedAt": "2027-01-12T23:00:00Z",
+   "relatedDocumentIds": [
+    "doc1"
+   ],
+   "role": "client",
+   "summary": "Went through the exam letter and what the examiner asks for.",
+   "taxpayerId": "walter",
+   "time": "10:00"
+  },
+  {
+   "date": "2027-02-03",
+   "direction": "outbound",
+   "id": "log2",
+   "matterId": "walter-exam",
+   "method": "phone",
+   "party": "Examiner, ID 0000000",
+   "recordedAt": "2027-02-03T23:00:00Z",
+   "relatedDocumentIds": [],
+   "role": "irs",
+   "summary": "Agreed that the office audit covers car expenses only. The appointment was moved by two weeks.",
+   "taxpayerId": "walter",
+   "time": "14:20"
+  },
+  {
+   "date": "2027-02-20",
+   "direction": "inbound",
+   "id": "log3",
+   "matterId": "walter-exam",
+   "method": "email",
+   "party": "Walter Hensley",
+   "recordedAt": "2027-02-20T23:00:00Z",
+   "relatedDocumentIds": [],
+   "role": "client",
+   "summary": "Sends the bank statements for 2023. The ones for 2024 follow next week.",
+   "taxpayerId": "walter",
+   "time": "08:45"
+  },
+  {
+   "date": "2027-02-21",
+   "direction": "outbound",
+   "id": "log4",
+   "isPrivate": true,
+   "matterId": "walter-exam",
+   "method": "note",
+   "recordedAt": "2027-02-21T23:00:00Z",
+   "relatedDocumentIds": [],
+   "summary": "How to present the weekend miles.",
+   "taxpayerId": "walter",
+   "time": "09:10"
+  }
+ ],
+ "documents": [
+  {
+   "awaitingSignatureSince": "2027-01-05",
+   "description": "Exam letter",
+   "fileRef": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "id": "doc1",
+   "isPrivate": true,
+   "matterId": "walter-exam",
+   "taxYear": 2023,
+   "taxpayerId": "walter",
+   "type": "notice",
+   "uploadedAt": "2027-01-05T15:00:00Z"
+  }
+ ],
+ "duties": [
+  {
+   "day": "2027-01-05",
+   "duty": "no-conflict",
+   "id": "demo-duty-1",
+   "taxpayerId": "maria"
+  },
+  {
+   "day": "2027-01-05",
+   "duty": "no-conflict",
+   "id": "demo-duty-2",
+   "taxpayerId": "priya"
+  },
+  {
+   "day": "2027-01-05",
+   "duty": "no-conflict",
+   "id": "demo-duty-4",
+   "taxpayerId": "rentals"
+  },
+  {
+   "day": "2027-01-05",
+   "duty": "no-conflict",
+   "id": "demo-duty-5",
+   "taxpayerId": "grace"
+  },
+  {
+   "day": "2027-01-05",
+   "duty": "no-conflict",
+   "id": "demo-duty-7",
+   "taxpayerId": "elena"
+  },
+  {
+   "day": "2027-01-05",
+   "duty": "no-conflict",
+   "id": "demo-duty-8",
+   "taxpayerId": "sam"
+  },
+  {
+   "day": "2027-01-05",
+   "duty": "no-conflict",
+   "id": "demo-duty-10",
+   "taxpayerId": "ruth"
+  },
+  {
+   "day": "2027-01-02",
+   "duty": "yearly-check",
+   "id": "demo-yearly"
+  },
+  {
+   "day": "2027-02-20",
+   "duty": "penalties",
+   "id": "pen",
+   "matterId": "walter-1040",
+   "taxpayerId": "walter"
+  }
+ ],
+ "education": {
+  "courses": [
+   {
+    "certificate": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "day": "2025-06-12",
+    "hours": 16,
+    "id": "ce0",
+    "programNumber": "ABCDE-T-00001-26-S",
+    "provider": "Example CE Provider",
+    "subject": "tax-law",
+    "title": "Representation Before Collection"
+   },
+   {
+    "day": "2025-09-04",
+    "hours": 2,
+    "id": "ce1",
+    "provider": "Example CE Provider",
+    "subject": "ethics",
+    "title": "Circular 230 in Practice"
+   },
+   {
+    "day": "2026-05-20",
+    "hours": 12,
+    "id": "ce2",
+    "provider": "Example CE Provider",
+    "subject": "tax-law",
+    "title": "Partnership Basis"
+   },
+   {
+    "day": "2026-10-02",
+    "hours": 2,
+    "id": "ce3",
+    "provider": "Example CE Provider",
+    "subject": "ethics",
+    "title": "Conflicts of Interest"
+   },
+   {
+    "day": "2027-01-14",
+    "hours": 4,
+    "id": "ce4",
+    "provider": "Example CE Provider",
+    "subject": "update",
+    "title": "2027 Tax Law Update"
+   }
+  ],
+  "enrolledOn": "2025-03-17",
+  "group": "0-3",
+  "ptinYears": [
+   2026,
+   2027
+  ],
+  "renewalsFiled": [
+   2024
+  ]
+ },
+ "forms": [
+  {
+   "changedAt": "2027-02-02T15:00:00Z",
+   "form": "f8867",
+   "id": "f1",
+   "matterId": "walter-exam",
+   "revision": "11-2025",
+   "taxpayerId": "walter",
+   "values": {
+    "name": "Walter Example"
+   }
+  }
+ ],
+ "matters": [
+  {
+   "assignedPractitioner": "Jordan Ellis",
+   "category": "examination",
+   "formAnswers": {
+    "f2848": true,
+    "f8857": false
+   },
+   "formStates": {
+    "f2848": "signed"
+   },
+   "id": "walter-exam",
+   "isJoint": true,
+   "matterType": "Office audit",
+   "notes": "See Welch v. Helvering.",
+   "openedDate": "2027-01-05",
+   "roadmapPassed": [
+    "letter",
+    "office",
+    "appointment",
+    "gathering"
+   ],
+   "roadmapStop": "sent",
+   "status": "open",
+   "taxYears": [
+    2023,
+    2024
+   ],
+   "taxpayerId": "walter"
+  },
+  {
+   "category": "return-preparation",
+   "id": "walter-1040",
+   "matterType": "Form 1040",
+   "openedDate": "2027-02-01",
+   "roadmapPassed": [
+    "documents"
+   ],
+   "roadmapStop": "preparing",
+   "status": "open",
+   "taxYears": [
+    2026
+   ],
+   "taxpayerId": "walter"
+  },
+  {
+   "category": "return-preparation",
+   "id": "maria-1040",
+   "matterType": "Form 1040",
+   "openedDate": "2027-02-10",
+   "status": "open",
+   "taxYears": [
+    2026
+   ],
+   "taxpayerId": "maria"
+  },
+  {
+   "category": "return-preparation",
+   "id": "priya-1040",
+   "matterType": "Form 1040 with Schedule C",
+   "openedDate": "2027-02-03",
+   "roadmapPassed": [
+    "documents",
+    "preparing"
+   ],
+   "roadmapStop": "review",
+   "status": "open",
+   "taxYears": [
+    2026
+   ],
+   "taxpayerId": "priya"
+  },
+  {
+   "category": "return-preparation",
+   "id": "bakery-1120",
+   "matterType": "Form 1120-S",
+   "openedDate": "2027-01-20",
+   "roadmapPassed": [
+    "documents",
+    "preparing",
+    "review"
+   ],
+   "roadmapStop": "signature",
+   "status": "open",
+   "taxYears": [
+    2026
+   ],
+   "taxpayerId": "bakery"
+  },
+  {
+   "category": "return-preparation",
+   "id": "rentals-1065",
+   "matterType": "Form 1065",
+   "openedDate": "2027-01-25",
+   "roadmapPassed": [
+    "documents"
+   ],
+   "roadmapStop": "preparing",
+   "status": "open",
+   "taxYears": [
+    2026
+   ],
+   "taxpayerId": "rentals"
+  },
+  {
+   "category": "return-preparation",
+   "id": "noah-1040",
+   "matterType": "Form 1040",
+   "openedDate": "2027-02-02",
+   "roadmapPassed": [
+    "documents",
+    "preparing",
+    "review",
+    "signature",
+    "ready",
+    "filed"
+   ],
+   "roadmapStop": "processing",
+   "status": "open",
+   "taxYears": [
+    2026
+   ],
+   "taxpayerId": "noah"
+  },
+  {
+   "category": "cdp",
+   "id": "grace-cdp",
+   "matterType": "Lien hearing",
+   "openedDate": "2026-11-16",
+   "roadmapPassed": [
+    "notice",
+    "request",
+    "filed"
+   ],
+   "roadmapStop": "preparing",
+   "status": "open",
+   "taxYears": [
+    2021,
+    2022
+   ],
+   "taxpayerId": "grace"
+  },
+  {
+   "category": "collection",
+   "id": "tomas-ia",
+   "matterType": "Installment agreement",
+   "openedDate": "2026-12-07",
+   "roadmapPassed": [
+    "notice",
+    "calling",
+    "proposal"
+   ],
+   "roadmapStop": "installment",
+   "status": "open",
+   "taxYears": [
+    2020,
+    2021,
+    2022
+   ],
+   "taxpayerId": "tomas"
+  },
+  {
+   "category": "tax-court",
+   "id": "elena-court",
+   "matterType": "Deficiency case",
+   "openedDate": "2026-09-14",
+   "roadmapPassed": [
+    "petition",
+    "filed",
+    "answer"
+   ],
+   "roadmapStop": "appeals",
+   "status": "open",
+   "taxCourtDetails": {
+    "answerDate": "2026-11-01",
+    "appealInfo": "None",
+    "assignedIrsCounsel": "A. Counsel",
+    "court": "United States Tax Court",
+    "decision": "None yet",
+    "discoveryStatus": "Informal",
+    "docketNumber": "0000-26",
+    "motions": [
+     "Continuance"
+    ],
+    "noticeOfDeficiencyDate": "2026-06-01",
+    "petitionDate": "2026-08-01",
+    "petitionDeadline": "2026-08-30",
+    "settlementStatus": "Talks",
+    "trialSession": "Dallas"
+   },
+   "taxYears": [
+    2022
+   ],
+   "taxpayerId": "elena"
+  },
+  {
+   "category": "penalties",
+   "id": "sam-penalty",
+   "matterType": "Late filing penalty",
+   "openedDate": "2027-01-18",
+   "roadmapPassed": [
+    "notice",
+    "facts"
+   ],
+   "roadmapStop": "drafting",
+   "status": "open",
+   "taxYears": [
+    2024
+   ],
+   "taxpayerId": "sam"
+  },
+  {
+   "category": "return-preparation",
+   "closedDate": "2027-02-01",
+   "id": "ruth-1040",
+   "matterType": "Form 1040",
+   "openedDate": "2026-10-05",
+   "roadmapPassed": [
+    "documents",
+    "preparing",
+    "review",
+    "signature",
+    "ready",
+    "filed",
+    "processing",
+    "posted"
+   ],
+   "roadmapStop": "done",
+   "status": "closed",
+   "taxYears": [
+    2025
+   ],
+   "taxpayerId": "ruth"
+  },
+  {
+   "category": "collection",
+   "id": "study-lien",
+   "matterType": "Lien exercise",
+   "openedDate": "2027-03-01",
+   "status": "open",
+   "taxYears": [
+    2022,
+    2023
+   ],
+   "taxpayerId": "study"
+  }
+ ],
+ "policies": {
+  "adopted": [
+   {
+    "adoptedOn": "2027-01-02",
+    "fileRef": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "id": "pol1",
+    "kind": "wisp",
+    "missing": [
+     "Paper is locked away when nobody is there."
+    ],
+    "reviewedOn": "2027-02-02",
+    "title": "Written Information Security Plan"
+   }
+  ],
+  "answers": {
+   "Do you keep information on fewer than 5,000 people?": "The firm keeps information on fewer than 5,000 people.",
+   "How long do you keep a client's file after the work has ended?": "7 years",
+   "Which devices hold client information, such as phones, computers and drives?": "One iPhone and one iPad, both encrypted and locked with a passcode and Face ID.",
+   "Which kinds of companies receive client information, in words for clients?": "tax software and secure email",
+   "Which state law on data breaches applies, and whom and by when must you tell?": "Texas Business and Commerce Code 521.053: the people affected without unreasonable delay and within 60 days after finding that a breach occurred, and the Texas Attorney General within 30 days, on the form on its website, if 250 or more Texans are affected.",
+   "Who may see client information?": "Only Jordan Ellis. The firm has no employees or contractors with access."
+  },
+  "done": [
+   "Files are deleted from the app, from computers, from the cloud and, when their time is over, with the backups that hold them.",
+   "Passwords are long, different for every account, and kept in a password manager.",
+   "Paper is shredded, or destroyed by a company that confirms it in writing.",
+   "Devices and drives are erased before they leave the firm.",
+   "Computers run current protection against harmful software.",
+   "System and app updates are installed promptly.",
+   "Every device that holds client information is encrypted and locks by itself.",
+   "Every account that holds client information asks for a second factor when signing in."
+  ],
+  "texts": {
+   "conflicts": "{{firm}} My own words."
+  }
+ },
+ "practice": {
+  "address": "100 Example Street, Suite 4\nAustin, TX 78701",
+  "appLockOff": false,
+  "cafNumber": "0000-00000R",
+  "designation": "a",
+  "dismissedReminders": [
+   "caf-number"
+  ],
+  "email": "jordan@example.com",
+  "fax": "512-555-0143",
+  "firmName": "Demo Tax Practice",
+  "jurisdiction": "TX",
+  "letterTemplate": "{{firm}} My own letter.",
+  "licenseNumber": "00000000",
+  "name": "Jordan Ellis",
+  "paymentNote": "Cash and checks payable to Demo Tax Practice are welcome too.",
+  "phone": "512-555-0142",
+  "ptin": "P00000000",
+  "remindersOn": true,
+  "zelle": "pay@example.com"
+ },
+ "sources": [
+  {
+   "id": "s1",
+   "name": "Tax clinic"
+  }
+ ],
+ "tasks": [
+  {
+   "assignedTo": "Jordan Ellis",
+   "concernId": "concern1",
+   "dueDate": "2027-03-10",
+   "id": "k0",
+   "matterId": "walter-exam",
+   "reminderDate": "2027-03-01",
+   "status": "open",
+   "title": "Call the examiner about the mileage log"
+  },
+  {
+   "dueDate": "2027-03-15",
+   "id": "k1",
+   "matterId": "bakery-1120",
+   "status": "open",
+   "title": "Get the signature, then file Form 1120-S"
+  },
+  {
+   "dueDate": "2027-03-15",
+   "id": "k2",
+   "matterId": "rentals-1065",
+   "status": "open",
+   "title": "Finish Form 1065"
+  },
+  {
+   "dueDate": "2027-03-18",
+   "id": "k3",
+   "matterId": "grace-cdp",
+   "status": "open",
+   "title": "Send the hearing exhibits"
+  },
+  {
+   "dueDate": "2027-03-24",
+   "id": "k4",
+   "matterId": "sam-penalty",
+   "status": "open",
+   "title": "Mail the penalty relief request"
+  },
+  {
+   "dueDate": "2027-04-02",
+   "id": "k5",
+   "matterId": "walter-exam",
+   "status": "open",
+   "title": "Reply to the document request"
+  },
+  {
+   "dueDate": "2027-04-12",
+   "id": "k6",
+   "matterId": "elena-court",
+   "status": "open",
+   "title": "Exchange settlement figures"
+  },
+  {
+   "id": "k7",
+   "matterId": "maria-1040",
+   "status": "open",
+   "title": "Ask for the missing 1099"
+  }
+ ],
+ "taxpayers": [
+  {
+   "address": "110 Sample Avenue\nAustin, TX 78701",
+   "birthDate": "1970-01-02",
+   "emails": [
+    "walter@example.com"
+   ],
+   "employerIdNumber": "000000001",
+   "id": "walter",
+   "name": "Walter Hensley",
+   "notes": "Prefers calls in the morning.",
+   "phones": [
+    "512-555-0110"
+   ],
+   "identityCheck": {
+    "compared": "video-call",
+    "day": "2027-01-05",
+    "hasRecordedDetails": true,
+    "photoId": "Texas driver's license",
+    "secondPaper": "IRS notice"
+   },
+   "representationAuthorization": {
+    "form": "2848",
+    "onFile": true,
+    "requestedDate": "2027-01-04",
+    "signedDate": "2027-01-05"
+   },
+   "sourceId": "s1",
+   "spouse": {
+    "birthDate": "1971-03-04",
+    "name": "Wilma Example",
+    "phone": "512-555-0111",
+    "taxpayerIdNumber": "000000002"
+   },
+   "taxpayerIdNumber": "000124417",
+   "type": "individual"
+  },
+  {
+   "address": "111 Sample Avenue\nAustin, TX 78701",
+   "emails": [
+    "maria@example.com"
+   ],
+   "id": "maria",
+   "name": "Maria Castellan",
+   "phones": [
+    "512-555-0111"
+   ],
+   "taxpayerIdNumber": "000235528",
+   "type": "individual"
+  },
+  {
+   "address": "112 Sample Avenue\nAustin, TX 78701",
+   "emails": [
+    "priya@example.com"
+   ],
+   "id": "priya",
+   "name": "Priya Ramanath",
+   "phones": [
+    "512-555-0112"
+   ],
+   "taxpayerIdNumber": "000346639",
+   "type": "individual"
+  },
+  {
+   "address": "113 Sample Avenue\nAustin, TX 78701",
+   "emails": [
+    "bakery@example.com"
+   ],
+   "id": "bakery",
+   "name": "Sample Street Bakery LLC",
+   "phones": [
+    "512-555-0113"
+   ],
+   "taxpayerIdNumber": "001457740",
+   "type": "business"
+  },
+  {
+   "address": "114 Sample Avenue\nAustin, TX 78701",
+   "emails": [
+    "rentals@example.com"
+   ],
+   "id": "rentals",
+   "name": "Example Lane Rentals LLC",
+   "phones": [
+    "512-555-0114"
+   ],
+   "taxpayerIdNumber": "001568851",
+   "type": "business"
+  },
+  {
+   "address": "115 Sample Avenue\nAustin, TX 78701",
+   "emails": [
+    "grace@example.com"
+   ],
+   "id": "grace",
+   "name": "Grace Okonedo",
+   "phones": [
+    "512-555-0115"
+   ],
+   "taxpayerIdNumber": "000679962",
+   "type": "individual"
+  },
+  {
+   "address": "116 Sample Avenue\nAustin, TX 78701",
+   "emails": [
+    "tomas@example.com"
+   ],
+   "id": "tomas",
+   "name": "Tomas Lindgren",
+   "phones": [
+    "512-555-0116"
+   ],
+   "taxpayerIdNumber": "000781073",
+   "type": "individual"
+  },
+  {
+   "address": "117 Sample Avenue\nAustin, TX 78701",
+   "emails": [
+    "elena@example.com"
+   ],
+   "id": "elena",
+   "name": "Elena Vasquero",
+   "phones": [
+    "512-555-0117"
+   ],
+   "taxpayerIdNumber": "000892184",
+   "type": "individual"
+  },
+  {
+   "address": "118 Sample Avenue\nAustin, TX 78701",
+   "emails": [
+    "sam@example.com"
+   ],
+   "id": "sam",
+   "name": "Sam Whitlock",
+   "phones": [
+    "512-555-0118"
+   ],
+   "taxpayerIdNumber": "000903295",
+   "type": "individual"
+  },
+  {
+   "address": "119 Sample Avenue\nAustin, TX 78701",
+   "emails": [
+    "noah@example.com"
+   ],
+   "id": "noah",
+   "name": "Noah Kimball",
+   "phones": [
+    "512-555-0119"
+   ],
+   "taxpayerIdNumber": "000114306",
+   "type": "individual"
+  },
+  {
+   "address": "120 Sample Avenue\nAustin, TX 78701",
+   "emails": [
+    "ruth@example.com"
+   ],
+   "id": "ruth",
+   "name": "Ruth Abernall",
+   "phones": [
+    "512-555-0120"
+   ],
+   "taxpayerIdNumber": "000225417",
+   "type": "individual"
+  },
+  {
+   "emails": [],
+   "id": "study",
+   "name": "Casey Invented",
+   "phones": [],
+   "study": true,
+   "type": "individual"
+  }
+ ]
+}

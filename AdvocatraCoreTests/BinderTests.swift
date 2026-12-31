@@ -194,7 +194,7 @@ import Testing
         records.save(
             try Matter(id: "o", taxpayerId: "t", category: .examination, matterType: "Audit o", status: .open, openedDate: "2027-01-05"))
         let gaps = Binder.gaps(clientId: "t", in: records)
-        #expect(gaps.contains("Signed engagement letter") && gaps.contains("Copy of their ID"))
+        #expect(gaps.contains("Signed engagement letter") && gaps.contains("Copy or check of their ID"))
         #expect(gaps.contains("Who you talked to at the IRS on 02/02/2027"))
         #expect(gaps.contains("Any call, email or note about Audit o"))
         #expect(!gaps.contains { $0.contains("Audit m") })

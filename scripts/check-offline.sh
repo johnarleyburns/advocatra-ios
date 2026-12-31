@@ -31,11 +31,11 @@ if [ -n "$shops" ]; then
     printf '%s\n' "$shops" >&2
     exit 1
 fi
-# The Mail app sends an email that the person reads first (owner, 2026-12-29). One file opens it.
+# Mail and Messages send what the person reads first (owner, 2026-12-29 and 2026-12-30). One file each opens them.
 mail="$(grep -RlE 'import MessageUI' Advocatra AdvocatraCore AdvocatraForms AdvocatraStorage AdvocatraViews \
-    --include='*.swift' | grep -v '^Advocatra/Features/Signing/EmailToSignView.swift$' || true)"
+    --include='*.swift' | grep -vE '^Advocatra/Features/Signing/(EmailToSignView|TextToClient).swift$' || true)"
 if [ -n "$mail" ]; then
-    echo "Offline guard: only EmailToSignView.swift may open Mail" >&2
+    echo "Offline guard: only EmailToSignView.swift may open Mail, and TextToClient.swift Messages" >&2
     printf '%s\n' "$mail" >&2
     exit 1
 fi
