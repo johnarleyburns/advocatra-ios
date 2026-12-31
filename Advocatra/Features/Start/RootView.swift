@@ -3,7 +3,7 @@ import SwiftUI
 
 struct RootView: View {
     #if DEBUG
-    @State private var model = AppModel(store: Demo.isOn ? Demo.store : .default)
+    @State private var model = Rehearsal.isOn ? Rehearsal.model() : AppModel(store: Demo.isOn ? Demo.store : .default)
     #else
     @State private var model = AppModel()
     #endif
@@ -32,6 +32,7 @@ struct RootView: View {
         }
         .task {
             #if DEBUG
+            if Rehearsal.isOn { return await Rehearsal.run(model) }
             if Demo.isOn {
                 do { try model.openDemo() } catch { fatalError("Demo: \(error)") }
                 return

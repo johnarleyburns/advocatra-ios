@@ -44,8 +44,11 @@ final class AppModel {
     private let store: PracticeStore
     private var leftAt: Date?
 
-    init(store: PracticeStore = .default) {
+    private let isInICloud: @Sendable (Data) -> Bool?
+
+    init(store: PracticeStore = .default, isInICloud: @escaping @Sendable (Data) -> Bool? = { BackupFolder.isInICloud($0) }) {
         self.store = store
+        self.isInICloud = isInICloud
         _ = Self.cleanedUp
     }
 
@@ -317,7 +320,7 @@ final class AppModel {
 
     /// Nil while backups are only made by hand.
     private(set) var backupPlan: BackupPlan? {
-        didSet { isFolderInICloud = backupPlan.map { BackupFolder.isInICloud($0.mark) ?? true } ?? false }
+        didSet { isFolderInICloud = backupPlan.map { isInICloud($0.mark) ?? true } ?? false }
     }
     /// Where it is not, every backup is locked. A folder that cannot be reached now is asked again when a backup is made.
     private(set) var isFolderInICloud = false
@@ -393,7 +396,7 @@ final class AppModel {
         backupProblem = nil
         do {
             let (mark, name) = try BackupFolder.remember(folder)
-            let plan = BackupPlan(mark: mark, folder: name, key: BackupFolder.isInICloud(mark) == true ? nil : savedKey)
+            let plan = BackupPlan(mark: mark, folder: name, key: isInICloud(mark) == true ? nil : savedKey)
             try store.saveBackupPlan(plan)
             backupPlan = plan
         } catch {
@@ -434,10 +437,10 @@ final class AppModel {
         guard !plan.isLocked || password != nil else { return }
         isBackingUp = true
         defer { isBackingUp = false }
-        let (store, day) = (store, today)
+        let (store, day, isInICloud) = (store, today, isInICloud)
         do {
             let done = try await Task.detached(priority: .utility) {
-                try Backup.run(plan, from: store, password: password, today: day)
+                try Backup.run(plan, from: store, password: password, today: day, isInICloud: isInICloud)
             }.value
             // Turned off, or moved to another folder, in the meantime.
             guard backupPlan?.mark == plan.mark, backupPlan?.key == plan.key else { return }
