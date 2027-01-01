@@ -90,15 +90,19 @@ struct TimeForm: View {
 struct MatterTimeSection: View {
     let model: AppModel
     let matter: Matter
-    @State private var adding = false
-    /// As it was when he tapped Stop, so that the form does not count on.
-    @State private var stopped: Stopped?
-    @State private var agreeing = false
+    /// Opened by the page. A sheet of this section did not open, because its rows change when a timer starts.
+    @Binding var sheet: Sheet?
     @State private var discarding = false
 
-    private struct Stopped: Identifiable {
-        let timer: WorkTimer
-        var id: Int { timer.startedAt }
+    enum Sheet: Identifiable {
+        case add, stop(WorkTimer), agreement
+        var id: String {
+            switch self {
+            case .add: "add"
+            case .stop: "stop"
+            case .agreement: "agreement"
+            }
+        }
     }
 
     var body: some View {
@@ -109,12 +113,17 @@ struct MatterTimeSection: View {
             if let running, isMine {
                 LabeledContent("Timer") { Text(running.start, style: .timer).monospacedDigit() }
                 if !agreements.isEmpty {
-                    Button("Stop and Add the Time", systemImage: "stop.circle") { stopped = Stopped(timer: running) }
+                    Button("Stop and Add the Time", systemImage: "stop.circle") { sheet = .stop(running) }
                 }
                 Button("Discard the Timer", systemImage: "trash", role: .destructive) { discarding = true }
+                    .confirmationDialog("Discard the timer?", isPresented: $discarding, titleVisibility: .visible) {
+                        Button("Discard the Timer", role: .destructive) { model.save { $0.stopTimer() } }
+                    } message: {
+                        Text("Its time is not added anywhere.")
+                    }
             }
             if agreements.isEmpty {
-                Button("New Fee Agreement", systemImage: "plus") { agreeing = true }
+                Button("New Fee Agreement", systemImage: "plus") { sheet = .agreement }
             } else {
                 if !isMine {
                     Button("Start Timer", systemImage: "timer") {
@@ -122,7 +131,7 @@ struct MatterTimeSection: View {
                     }
                     .disabled(running != nil)
                 }
-                Button("Add Time", systemImage: "clock") { adding = true }
+                Button("Add Time", systemImage: "clock") { sheet = .add }
                 let hours = model.records.hours(matterId: matter.id)
                 if hours > 0 { LabeledContent("So far", value: "\(hours.formatted()) h") }
             }
@@ -134,16 +143,6 @@ struct MatterTimeSection: View {
             } else if let running, !isMine, let other = model.records.matter(running.matterId) {
                 Text("A timer is running for \(model.records.taxpayer(other.taxpayerId)?.name ?? ""), \(other.heading). Stop that one first.")
             }
-        }
-        .sheet(isPresented: $adding) { TimeForm(model: model, agreements: agreements) }
-        .sheet(item: $stopped) { TimeForm(model: model, agreements: agreements, timer: $0.timer) }
-        .sheet(isPresented: $agreeing) {
-            AgreementForm(model: model, clientId: matter.taxpayerId, agreement: nil, matterId: matter.id).presentationSizing(.page)
-        }
-        .confirmationDialog("Discard the timer?", isPresented: $discarding, titleVisibility: .visible) {
-            Button("Discard the Timer", role: .destructive) { model.save { $0.stopTimer() } }
-        } message: {
-            Text("Its time is not added anywhere.")
         }
     }
 }
