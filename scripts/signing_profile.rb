@@ -28,10 +28,13 @@ def bundle(api)
   found || abort("No identifier #{BUNDLE_ID}")
 end
 
+# This one takes no limit.
+def capabilities(api, id) = api.get("/bundleIds/#{id}/bundleIdCapabilities").fetch("data", [])
+
 def profiles(api, id) = list(api, "/bundleIds/#{id}/profiles")
 
 def show(api, id)
-  puts "capabilities: #{list(api, "/bundleIds/#{id}/bundleIdCapabilities").map { |item| item.dig('attributes', 'capabilityType') }.join(', ')}"
+  puts "capabilities: #{capabilities(api, id).map { |item| item.dig('attributes', 'capabilityType') }.join(', ')}"
   profiles(api, id).each do |profile|
     puts "profile #{profile['attributes'].slice('name', 'profileType', 'profileState', 'expirationDate')}, protects: #{protects?(profile)}"
   end
@@ -43,7 +46,7 @@ def protect(api, id)
   certificates = list(api, "/profiles/#{old['id']}/certificates").map { |item| { type: "certificates", id: item["id"] } }
   abort "#{OLD_PROFILE} has no certificate" if certificates.empty?
 
-  on = list(api, "/bundleIds/#{id}/bundleIdCapabilities").find { |item| item.dig("attributes", "capabilityType") == CAPABILITY }
+  on = capabilities(api, id).find { |item| item.dig("attributes", "capabilityType") == CAPABILITY }
   settings = { capabilityType: CAPABILITY, settings: [LEVEL] }
   if on
     api.patch("/bundleIdCapabilities/#{on['id']}", "bundleIdCapabilities", on["id"], settings)
