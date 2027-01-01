@@ -135,6 +135,8 @@ public enum PolicyKind: String, Codable, Sendable, CaseIterable {
             + Tax documents are sent only through a protected portal or in an encrypted file, never in plain email.
             + Unexpected requests for client data, money or changed bank details are checked by a call to a known number.
             + Paper is locked away when nobody is there.
+            + Who opened or changed client files is checked from time to time, such as the signed-in devices of each account.
+            + Before a new device, app or service is used for client information, its security is looked at first.
             + Backups are encrypted, kept apart from the device, and a restore has been tried.
             + The IRS account is checked for returns filed with the firm's PTIN and EFIN that the firm did not prepare.
             + Access ends the same day when somebody leaves, and old devices are erased before they are given away.

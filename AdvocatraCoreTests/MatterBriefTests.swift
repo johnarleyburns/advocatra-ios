@@ -37,7 +37,8 @@ import Testing
     @Test func itSaysWhereTheMatterStands() throws {
         let brief = try brief(notes: false)
         #expect(brief.contains("Tax years: 2019-2022") && brief.contains("Stands at: Notice of federal tax lien"))
-        #expect(brief.contains("Form 9465") && brief.contains("- Call [spouse], due in 10 days"))
+        #expect(brief.contains("Form 9465") && !brief.contains("Call [spouse]"))
+        #expect(try self.brief(notes: true).contains("- Call [spouse], due in 10 days"))
         #expect(brief.hasPrefix("Question: What next for [client]?"))
     }
 

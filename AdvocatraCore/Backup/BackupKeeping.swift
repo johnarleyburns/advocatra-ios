@@ -39,6 +39,10 @@ public struct BackupPlan: Codable, Sendable, Equatable {
     public private(set) var contents: String?
     /// Nil when each day has a file with everything: in a locked plan, and in one from before 2026-12-30.
     public var folders: ClientFolders?
+    /// Readable client folders beside a locked backup, in a folder that the people of the firm share (owner, 2027-01-01).
+    public var sharesWithFirm: Bool?
+    /// What is in them.
+    public var firm: ClientFolders?
 
     public init(mark: Data, folder: String, key: String?) {
         self.mark = mark
@@ -51,6 +55,7 @@ public struct BackupPlan: Codable, Sendable, Equatable {
     public func locked(with key: String?) -> BackupPlan {
         var plan = BackupPlan(mark: mark, folder: folder, key: key)
         if isLocked == plan.isLocked { plan.days = days }
+        (plan.sharesWithFirm, plan.firm) = (sharesWithFirm, firm)
         return plan
     }
 

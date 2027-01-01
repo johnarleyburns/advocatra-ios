@@ -52,7 +52,7 @@ public struct FormHandling: Sendable, Equatable {
         return switch signers {
         case .client: "The client signs." + spouse
         case .clientOrYou:
-            "You can sign this one yourself as the representative, with a signed Form 2848 on file or attached. Or the client signs." + spouse
+            "You can sign this one yourself as the representative. Attach a copy of the signed Form 2848 that covers this tax and these years. Or the client signs." + spouse
         case .you: "Only you sign or fill it in, as the preparer."
         case let .others(text): text
         case .nobody: "It has no signature line."
@@ -154,7 +154,7 @@ public struct FormHandling: Sendable, Equatable {
         "f1127": .init(
             .client, both: true, ink: .any,
             ["Send it to the Internal Revenue Service, Attn: Advisory Group Manager, for the area where the client lives.", advisory],
-            note: "For gift tax there is a different address on page 3 of the form.", links: [about("1127")]),
+            note: "The IRS has to have it on or before the day the tax is due. For gift tax there is a different address on page 3 of the form.", links: [about("1127")]),
         "f12277": .init(
             .clientOrYou, ["Mail it to the IRS office that has the account.", "If you do not know which one has it, mail it to IRS, ATTN: Advisory Group Manager. " + advisory]),
         "f14134": .init(.client, ["Send it to the IRS advisory office for the area. Publication 784 says how to apply. " + advisory], note: "Attach every paper that the form asks for."),
@@ -178,7 +178,7 @@ public struct FormHandling: Sendable, Equatable {
             note: "Send no fee and no payment. Attach Form 2848 or 8821 and the explanation of why the tax is wrong."),
 
         // Appeals
-        "f13711": .init(.clientOrYou, both: true, ["Send it to the address in the letter that rejected the offer."], note: "If you sign, attach a copy of Form 2848."),
+        "f13711": .init(.clientOrYou, both: true, ["Send it to the address in the letter that rejected the offer."], note: "The last day to appeal is in that letter: enter it as a deadline."),
         "f12153": .init(
             .clientOrYou, both: true,
             [
@@ -206,7 +206,7 @@ public struct FormHandling: Sendable, Equatable {
         "f843": .init(
             .client, both: true,
             ["If it answers a notice, mail it to the address in the notice.", "Otherwise the address depends on the kind of tax. It is in its instructions."],
-            note: "For a corporation an officer signs, with the title. You sign as the paid preparer.", links: [about("843")]),
+            note: "For a corporation an officer signs, with the title. You sign as the paid preparer. You can also file it as the representative, with Form 2848 attached.", links: [about("843")]),
         "f8857": .init(
             .others("Only the spouse who asks for relief signs."),
             ["Send it alone, not with a tax return.", "The address and fax number are under Where To File in its instructions."],
@@ -245,7 +245,7 @@ public struct FormHandling: Sendable, Equatable {
         // Records, refunds and identity
         "f4506t": .init(
             .client, ["Mail or fax it. The address and fax number for the client's state are on page 2."],
-            note: "The box above the signature has to be ticked. For a joint return one spouse is enough. The IRS has to get it within 120 days of the signature.",
+            note: "The box above the signature has to be ticked. For a joint return one spouse is enough. The IRS has to get it within 120 days of the signature. You can sign only if line 5 of Form 2848 allows it, with Form 2848 attached.",
             links: [about("4506-t")]),
         "f14039": .init(
             .clientOrYou,
@@ -255,7 +255,7 @@ public struct FormHandling: Sendable, Equatable {
                 "Otherwise fax it to 855-807-5720, with a cover sheet marked Confidential.",
                 "Or mail it to Department of the Treasury, Internal Revenue Service, Fresno, CA 93725.",
             ],
-            note: "Choose one way only. If a return could not be e-filed because of the theft, attach this form to the back of the paper return instead."),
+            note: "You can sign only if the client cannot: tick box 4 in Section F. Choose one way only. If a return could not be e-filed because of the theft, attach this form to the back of the paper return instead."),
         "f14039b": .init(
             .others("The person named in Section C signs, who acts for the business."),
             ["If it answers a letter, use the fax number or address in that letter.", "Otherwise fax it to 855-807-5720.", "Or mail it to Internal Revenue Service, Ogden, UT 84201."],

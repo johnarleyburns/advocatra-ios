@@ -74,7 +74,7 @@ public struct EngagementLetter: Sendable, Equatable {
 
     private var credential: String {
         switch practice.designation {
-        case .enrolledAgent: "I am an enrolled agent, admitted to represent taxpayers before the IRS. I am not an attorney, and this is not legal service."
+        case .enrolledAgent: "I am an enrolled agent, enrolled to practice before the Internal Revenue Service. I am not an attorney, and this is not legal service."
         case .certifiedPublicAccountant: "I am a certified public accountant. I am not an attorney, and this is not legal service."
         case .attorney: "I am an attorney."
         }
@@ -84,8 +84,9 @@ public struct EngagementLetter: Sendable, Equatable {
     private var privilege: String {
         practice.designation == .attorney
             ? "What you tell me to get legal advice is privileged, with the exceptions that the law makes."
-            : "What you tell me to get tax advice is protected in noncriminal tax matters before the IRS and in federal court "
-                + "(26 U.S.C. 7525). It is not protected in a criminal case. If you worry about one, speak with an attorney before you tell me."
+            : "Tax advice may be protected from disclosure in noncriminal tax matters before the IRS and in noncriminal tax cases in federal court "
+                + "with the United States (26 U.S.C. 7525). This protection is narrow. Do not count on it for what you give me to prepare a return, for "
+                + "state taxes, or in any criminal matter. If you worry about a criminal case, speak with an attorney before you tell me more."
     }
 
     /// Residents of a territory: IRS Publication 570.

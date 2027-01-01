@@ -411,6 +411,12 @@ public enum LawSources {
         CP62|i:cp62-notice
         CP71C|i:cp71c-notice
         CP75|i:cp75-notice
+        CP77|i:cp77-notice
+        CP90|i:cp90-notice
+        CP92|i:cp92-notice
+        CP242|i:cp242-notice
+        CP297|i:cp297-notice
+        CP297A|i:cp297a-notice
         LT11|i:lt11-notice-or-letter-1058
         LT16|i:lt16-notice
         1058|t:letter-1058
