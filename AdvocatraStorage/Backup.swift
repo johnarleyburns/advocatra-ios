@@ -12,6 +12,8 @@ public enum Backup {
         /// It has to be locked, and there is nothing to lock it with. It is never written open instead.
         case needsCode
         case incomplete
+        /// Client folders for the firm belong into iCloud Drive, which encrypts them.
+        case firmPlace
     }
 
     /// Everything on disk in one file, opened again and checked before it is
@@ -115,10 +117,12 @@ public enum Backup {
     /// (owner, 2026-12-29), and that is looked up each time, because a folder can be moved.
     public static func run(
         _ plan: BackupPlan, from store: PracticeStore, password: String?, today: String, calendar: Calendar = .current, work: Int = 16,
-        isInICloud: (Data) -> Bool? = BackupFolder.isInICloud
+        isInICloud: (Data) -> Bool? = BackupFolder.isInICloud, isInDrive: (Data) -> Bool? = BackupFolder.isInDrive
     ) throws -> BackupPlan {
         guard plan.isLocked ? password != nil : isInICloud(plan.mark) == true else { throw Problem.needsCode }
         guard plan.isLocked else { return try runFolders(plan, from: store, today: today, calendar: calendar) }
+        let sharesWithFirm = plan.sharesWithFirm == true
+        guard !sharesWithFirm || isInDrive(plan.mark) == true else { throw Problem.firmPlace }
         var plan = plan
         // Read first: a change made meanwhile is then backed up the next time.
         let contents = store.digest()
@@ -132,7 +136,31 @@ public enum Backup {
             try? BackupFolder.remove(name(day), in: plan.mark)
             plan.removed(day)
         }
+        return sharesWithFirm ? try updateFirm(plan, from: store, calendar: calendar) : plan
+    }
+
+    /// Readable client folders beside the locked file, for the people of the firm who share the folder (owner, 2027-01-01).
+    private static func updateFirm(_ plan: BackupPlan, from store: PracticeStore, calendar: Calendar) throws -> BackupPlan {
+        guard let records = try store.load() else { throw Problem.incomplete }
+        var plan = plan
+        (plan.firm, plan.mark) = try BackupFolder.visit(plan.mark) { chosen in
+            let folder = BackupFolder.Visit(root: chosen.root.appendingPathComponent(ClientFolders.firmFolder, isDirectory: true))
+            var state = plan.firm ?? ClientFolders()
+            try update(
+                &state, in: folder, papers: ClientFolders.firmPapers(in: records), texts: ClientFolders.firmTexts(in: records, calendar: calendar),
+                keptDays: [], from: store)
+            state.tidyUp()
+            return state
+        }
         return plan
+    }
+
+    /// Whether a folder has open backups with everything in them, from a time when it was not shared.
+    public static func hasOpenRecords(in mark: Data) -> Bool {
+        let found = try? BackupFolder.visit(mark) { chosen in
+            chosen.exists("\(ClientFolders.folder)/\(ClientFolders.recordsFolder)") || chosen.names(in: "").contains { $0.hasPrefix("Advocatra ") && $0.hasSuffix(".zip") }
+        }.value
+        return found ?? false
     }
 
     // MARK: Folders that can be read without Advocatra
@@ -149,54 +177,10 @@ public enum Backup {
         let (folders, mark) = try BackupFolder.visit(plan.mark) { chosen in
             let folder = BackupFolder.Visit(root: chosen.root.appendingPathComponent(ClientFolders.folder, isDirectory: true))
             var state = before
-            // What somebody has removed or changed is not ours any more.
-            for (path, paper) in state.papers where folder.size(paper.at) != paper.size { state.removed(path) }
-            let known = state.papers
-
             let wanted = ClientFolders.papers(in: records)
-            for change in state.changes(to: wanted, keptDays: days.filter { !expired.contains($0) }) {
-                try pooled {
-                    switch change {
-                    case let .write(path, ref):
-                        let pdf: Data
-                        do {
-                            pdf = try store.loadDocument(ref)
-                        } catch {
-                            // A deleted paper is only in the folder.
-                            let copies = (Array(known.values) + Array(state.papers.values)).filter { $0.ref == ref }
-                            guard let copy = copies.lazy.compactMap({ try? folder.read($0.at) }).first(where: { PracticeStore.reference(of: $0) == ref })
-                            else {
-                                // One that only an older backup needs does not stop today's.
-                                if wanted[path] == nil { return }
-                                throw error
-                            }
-                            pdf = copy
-                        }
-                        let stem = path.hasSuffix(".pdf") ? String(path.dropLast(4)) : path
-                        // From an earlier try, or from another device before a restore.
-                        let place = ClientFolders.free(stem, ".pdf") { !folder.exists($0) || (folder.size($0) == pdf.count && (try? folder.read($0)) == pdf) }
-                        if !folder.exists(place) { try folder.write(pdf, to: place) }
-                        state.wrote(path, at: place, ref: ref, size: pdf.count)
-                    case let .remove(path):
-                        if let paper = state.papers[path] { try? folder.remove(paper.at) }
-                        state.removed(path)
-                    }
-                }
-            }
-
-            let texts = ClientFolders.texts(in: records, calendar: calendar)
-            for (path, text) in texts {
-                // The mark in front tells every program that it is UTF-8.
-                let bytes = Data("\u{FEFF}\(text)".utf8)
-                let digest = PracticeStore.reference(of: bytes)
-                guard state.texts[path] != digest || !folder.exists(path) else { continue }
-                try folder.write(bytes, to: path)
-                state.texts[path] = digest
-            }
-            for path in state.texts.keys where texts[path] == nil {
-                try? folder.remove(path)
-                state.texts[path] = nil
-            }
+            try update(
+                &state, in: folder, papers: wanted, texts: ClientFolders.texts(in: records, calendar: calendar),
+                keptDays: days.filter { !expired.contains($0) }, from: store)
 
             let places = Dictionary(grouping: state.papers.values, by: \.ref).mapValues { $0.map(\.at).sorted() }
             let encoder = JSONEncoder()
@@ -220,6 +204,59 @@ public enum Backup {
         plan.made(on: today, contents: PracticeStore.reference(of: data))
         for day in expired { plan.removed(day) }
         return plan
+    }
+
+    /// Brings the PDFs and texts of a folder up to date, and leaves everything alone that Advocatra did not write.
+    private static func update(
+        _ state: inout ClientFolders, in folder: BackupFolder.Visit, papers wanted: [String: String], texts: [String: String], keptDays: [String],
+        from store: PracticeStore
+    ) throws {
+        // What somebody has removed or changed is not ours any more.
+        for (path, paper) in state.papers where folder.size(paper.at) != paper.size { state.removed(path) }
+        let known = state.papers
+
+        for change in state.changes(to: wanted, keptDays: keptDays) {
+            try pooled {
+                switch change {
+                case let .write(path, ref):
+                    let pdf: Data
+                    do {
+                        pdf = try store.loadDocument(ref)
+                    } catch {
+                        // A deleted paper is only in the folder.
+                        let copies = (Array(known.values) + Array(state.papers.values)).filter { $0.ref == ref }
+                        guard let copy = copies.lazy.compactMap({ try? folder.read($0.at) }).first(where: { PracticeStore.reference(of: $0) == ref })
+                        else {
+                            // One that only an older backup needs does not stop today's.
+                            if wanted[path] == nil { return }
+                            throw error
+                        }
+                        pdf = copy
+                    }
+                    let stem = path.hasSuffix(".pdf") ? String(path.dropLast(4)) : path
+                    // From an earlier try, or from another device before a restore.
+                    let place = ClientFolders.free(stem, ".pdf") { !folder.exists($0) || (folder.size($0) == pdf.count && (try? folder.read($0)) == pdf) }
+                    if !folder.exists(place) { try folder.write(pdf, to: place) }
+                    state.wrote(path, at: place, ref: ref, size: pdf.count)
+                case let .remove(path):
+                    if let paper = state.papers[path] { try? folder.remove(paper.at) }
+                    state.removed(path)
+                }
+            }
+        }
+
+        for (path, text) in texts {
+            // The mark in front tells every program that it is UTF-8.
+            let bytes = Data("\u{FEFF}\(text)".utf8)
+            let digest = PracticeStore.reference(of: bytes)
+            guard state.texts[path] != digest || !folder.exists(path) else { continue }
+            try folder.write(bytes, to: path)
+            state.texts[path] = digest
+        }
+        for path in state.texts.keys where texts[path] == nil {
+            try? folder.remove(path)
+            state.texts[path] = nil
+        }
     }
 
     private static let indexFile = "\(ClientFolders.recordsFolder)/Index.json"

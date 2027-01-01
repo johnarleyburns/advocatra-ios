@@ -28,7 +28,8 @@ struct BinderView: View {
     }
 
     var body: some View {
-        let documents = Array(model.records.documents(taxpayerId: clientId).reversed())
+        // A private paper cannot be chosen for a binder that goes to others.
+        let documents = model.records.documents(taxpayerId: clientId).reversed().filter { options.audience == .ownFile || !$0.isKeptPrivate }
         let gaps = Binder.gaps(clientId: clientId, in: model.records)
         ListColumns {
             Section {

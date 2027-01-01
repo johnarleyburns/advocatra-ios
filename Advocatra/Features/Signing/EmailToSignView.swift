@@ -113,7 +113,13 @@ struct EmailToSignView: View {
     }
 
     private func copyPassword() {
-        UIPasteboard.general.setItems([[UIPasteboard.typeAutomatic: password]], options: [.expirationDate: Date().addingTimeInterval(120)])
+        copy(password, for: 120)
+    }
+
+    /// For a while, and only on this device: not on the clipboard of a Mac nearby.
+    private func copy(_ text: String, for seconds: TimeInterval) {
+        UIPasteboard.general.setItems(
+            [[UIPasteboard.typeAutomatic: text]], options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(seconds)])
     }
 
     private func write(inMail: Bool) {
@@ -123,7 +129,7 @@ struct EmailToSignView: View {
         if inMail {
             writing = Outgoing(data: data, file: nil)
         } else if let file = SharedPDF(data, name: paper) {
-            UIPasteboard.general.string = "\(address.trimmed)\n\n\(text)"
+            copy("\(address.trimmed)\n\n\(text)", for: 600)
             writing = Outgoing(data: data, file: file)
         } else {
             problem = "The PDF could not be prepared. Is this device full?"

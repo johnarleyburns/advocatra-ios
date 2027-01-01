@@ -214,7 +214,11 @@ public enum Help {
                 .init(
                     "Can I read my files without Advocatra?",
                     "Yes. In iCloud Drive a backup is a folder for each client, and in it one for each matter, with ordinary PDFs and a text file with the record. Open "
-                        + "it in the Files app or on a computer. Do not share the folder called Private."),
+                        + "it in the Files app or on a computer. Do not share that folder: it holds everything, also what is private."),
+                .init(
+                    "How do I share files with my firm?",
+                    "Choose a folder in iCloud Drive that you share with them, under Backup. Advocatra asks whether it is for your firm. They get readable "
+                        + "client folders without what is private, and your full backup beside them is locked. For anybody outside your firm, make a binder."),
                 .init(
                     "What is the recovery code for?",
                     "It locks backups that are not in iCloud Drive, so that nobody else can read one. In iCloud Drive, which is encrypted, it is a choice. iCloud Keychain keeps it for you. The printed code is for the day when "

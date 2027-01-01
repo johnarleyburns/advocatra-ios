@@ -230,6 +230,47 @@ private func filled(_ store: PracticeStore) throws -> PracticeRecords {
         return files.filter { $0.hasSuffix(".pdf") }.sorted()
     }
 
+    /// A shared folder: the backup is locked, and the firm reads the client folders (owner, 2027-01-01).
+    @Test func theFirmReadsClientFoldersBesideALockedBackup() throws {
+        let store = PracticeStore(directory: directory())
+        var records = try filled(store)
+        let code = BackupKeys.make()
+        let folder = directory()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let place = try BackupFolder.remember(folder)
+        var plan = BackupPlan(mark: place.mark, folder: place.name, key: BackupKeys.name(of: code))
+        plan.sharesWithFirm = true
+        func run(_ day: String, isInDrive: Bool = true) throws {
+            plan = try Backup.run(plan, from: store, password: code.text, today: day, work: 2, isInICloud: { _ in false }, isInDrive: { _ in isInDrive })
+        }
+        #expect(throws: Backup.Problem.firmPlace) { try run(day, isInDrive: false) }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
+
+        try run(day)
+        func files() -> [String] {
+            (FileManager.default.enumerator(atPath: folder.path)?.allObjects as? [String] ?? []).filter { $0.contains(".") }.sorted()
+        }
+        let paper = "Advocatra for My Firm/Clients/Ada Example/2027-01-01 Letter.pdf"
+        #expect(files().contains(paper) && files().contains { $0.hasSuffix(".age") })
+        #expect(!files().contains { $0.contains("Private") || $0.hasSuffix(".json") || $0.contains("Practice") })
+        #expect(!Backup.hasOpenRecords(in: plan.mark))
+
+        // What a colleague adds stays. What becomes private goes.
+        let note = folder.appendingPathComponent("Advocatra for My Firm/Clients/Ada Example/From a colleague.txt")
+        try Data("x".utf8).write(to: note)
+        records.documents[0].isPrivate = true
+        try store.save(records)
+        try run("2027-02-01")
+        #expect(!files().contains(paper))
+        #expect(FileManager.default.fileExists(atPath: note.path))
+
+        // The locked backup is whole.
+        let locked = try #require(files().last { $0.hasSuffix(".age") })
+        let new = PracticeStore(directory: directory())
+        try Backup.restore(folder.appendingPathComponent(locked), passwords: [code.text], into: new)
+        #expect(try new.load() == records)
+    }
+
     @Test func aFolderHoldsEveryPaperOnceHoweverManyDays() throws {
         let store = PracticeStore(directory: directory())
         var records = try filled(store)

@@ -46,8 +46,9 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:
+                let wasAway = model.lockIfLongAway()
                 shield.hide()
-                Task { await model.cameBack() }
+                if wasAway { Task { await model.open() } }
             case .background:
                 shield.show()
                 model.leftTheScreen()
