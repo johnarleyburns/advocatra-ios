@@ -69,6 +69,11 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+    # Every file that the code writes names its protection. This is for one that forgets it (owner, 2027-01-01).
+    entitlements:
+      path: Advocatra/Resources/Advocatra.entitlements
+      properties:
+        com.apple.developer.default-data-protection: NSFileProtectionComplete
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: guru.parso.advocatra
