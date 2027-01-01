@@ -9,7 +9,7 @@ import Testing
 
 @Suite struct LastingFormatTests {
     private static let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Records")
-    static let days = ["2026-12-28", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"]
+    static let days = ["2026-12-28", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"]
 
     private func file(_ day: String) throws -> Data { try Data(contentsOf: Self.folder.appendingPathComponent("\(day).json")) }
 

@@ -113,6 +113,7 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
 - The file is a CSV with `Date, Description, Amount, Category, Reference`. Saldima's importer reads it
   today (tested against its code on 2026-12-25). `Reference` is a lasting id for each payment.
 - It names the client and the invoice number, never the work.
+- Time is added from the matter itself, by hand or with a timer (owner, 2026-12-31). One timer at a time; it is not rounded.
 
 Standards looked at, and why not now: GnuCash's own invoice CSV (22 columns) needs customers and accounts
 to exist already and is an accrual import. LEDES 1998B is what corporate clients ask law firms for. UBL,

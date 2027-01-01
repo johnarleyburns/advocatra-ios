@@ -8,6 +8,7 @@ struct MatterView: View {
     let matterId: String
     @State private var editing = false
     @State private var taskSheet: TaskSheet?
+    @State private var timeSheet: MatterTimeSection.Sheet?
     @State private var confirmingDelete = false
     @State private var asking = false
     /// The matter that goes on from this one.
@@ -30,6 +31,7 @@ struct MatterView: View {
             ListColumns {
                 summary(matter)
                 tasks
+                if model.records.taxpayer(matter.taxpayerId)?.isStudy == false { MatterTimeSection(model: model, matter: matter, sheet: $timeSheet) }
                 FormsSection(model: model, matter: matter)
             } trailing: {
                 RoadmapSection(model: model, matter: matter) { next = $0 }
@@ -71,6 +73,14 @@ struct MatterView: View {
                 switch sheet {
                 case .new: TaskForm(model: model, matterId: matterId, task: nil)
                 case let .edit(task): TaskForm(model: model, matterId: matterId, task: task)
+                }
+            }
+            .sheet(item: $timeSheet) { sheet in
+                switch sheet {
+                case .add: TimeForm(model: model, agreements: model.records.agreements(matterId: matterId))
+                case let .stop(timer): TimeForm(model: model, agreements: model.records.agreements(matterId: matterId), timer: timer)
+                case .agreement:
+                    AgreementForm(model: model, clientId: matter.taxpayerId, agreement: nil, matterId: matterId).presentationSizing(.page)
                 }
             }
             .confirmationDialog("Delete this matter?", isPresented: $confirmingDelete, titleVisibility: .visible) {

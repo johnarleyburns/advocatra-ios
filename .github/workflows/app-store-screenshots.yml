@@ -124,7 +124,7 @@ jobs:
           path: ${{ runner.temp }}/rehearsal
 
   flows:
-    name: Tap through signing
+    name: Tap through signing and the timer
     if: inputs.action == 'flows'
     runs-on: xcode-27
     timeout-minutes: 45
