@@ -172,6 +172,7 @@ extension PracticeRecords {
         let owner = matter(id)?.taxpayerId
         matters.removeAll { $0.id == id }
         tasks.removeAll { $0.matterId == id }
+        if billing.timer?.matterId == id { billing.timer = nil }
         for index in correspondence.indices where correspondence[index].matterId == id {
             correspondence[index].matterId = nil
             correspondence[index].taxpayerId = owner

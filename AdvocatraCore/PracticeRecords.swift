@@ -12,6 +12,8 @@ public struct PracticeBilling: Codable, Sendable, Equatable {
     public var retainers: [Retainer]
     public var invoices: [Invoice]
     public var payments: [Payment]
+    /// The one that is running.
+    public var timer: WorkTimer?
 
     public static let empty = PracticeBilling()
 
@@ -22,7 +24,8 @@ public struct PracticeBilling: Codable, Sendable, Equatable {
         timeEntries: [TimeEntry] = [],
         retainers: [Retainer] = [],
         invoices: [Invoice] = [],
-        payments: [Payment] = []
+        payments: [Payment] = [],
+        timer: WorkTimer? = nil
     ) {
         self.services = services
         self.feesLastPublished = feesLastPublished
@@ -31,10 +34,11 @@ public struct PracticeBilling: Codable, Sendable, Equatable {
         self.retainers = retainers
         self.invoices = invoices
         self.payments = payments
+        self.timer = timer
     }
 
     private enum CodingKeys: String, CodingKey {
-        case services, feesLastPublished, engagements, timeEntries, retainers, invoices, payments
+        case services, feesLastPublished, engagements, timeEntries, retainers, invoices, payments, timer
     }
 
     public init(from decoder: Decoder) throws {
@@ -46,6 +50,7 @@ public struct PracticeBilling: Codable, Sendable, Equatable {
         retainers = try container.decodeIfPresent([Retainer].self, forKey: .retainers) ?? []
         invoices = try container.decodeIfPresent([Invoice].self, forKey: .invoices) ?? []
         payments = try container.decodeIfPresent([Payment].self, forKey: .payments) ?? []
+        timer = try container.decodeIfPresent(WorkTimer.self, forKey: .timer)
     }
 }
 

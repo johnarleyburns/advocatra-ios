@@ -122,6 +122,19 @@ struct HomeView: View {
                         Text(reminder.about)
                     }
                 }
+                // Only while one runs, so that it is not forgotten.
+                if let timer = model.records.billing.timer, let matter = model.records.matter(timer.matterId) {
+                    Section("Timer") {
+                        link(MatterRoute(id: matter.id)) {
+                            LabeledContent {
+                                Text(timer.start, style: .timer).monospacedDigit()
+                            } label: {
+                                Text(model.records.taxpayer(matter.taxpayerId)?.name ?? "")
+                                Text(matter.heading)
+                            }
+                        }
+                    }
+                }
                 roadmap
                 deadlines
                 duties

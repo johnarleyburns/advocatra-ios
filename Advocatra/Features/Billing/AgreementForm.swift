@@ -15,11 +15,11 @@ struct AgreementForm: View {
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
-    init(model: AppModel, clientId: String, agreement: Engagement?) {
+    init(model: AppModel, clientId: String, agreement: Engagement?, matterId: String? = nil) {
         self.model = model
         self.clientId = clientId
         self.agreement = agreement
-        let matter = model.records.matters(taxpayerId: clientId).first { $0.status != .closed }
+        let matter = matterId.flatMap(model.records.matter) ?? model.records.matters(taxpayerId: clientId).first { $0.status != .closed }
         _pricing = State(initialValue: agreement?.pricingType ?? .flat)
         _title = State(initialValue: agreement?.description ?? matter?.heading ?? "")
         _matterId = State(initialValue: agreement == nil ? matter?.id : agreement?.matterId)

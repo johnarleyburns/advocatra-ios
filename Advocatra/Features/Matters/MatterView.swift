@@ -30,6 +30,7 @@ struct MatterView: View {
             ListColumns {
                 summary(matter)
                 tasks
+                if model.records.taxpayer(matter.taxpayerId)?.isStudy == false { MatterTimeSection(model: model, matter: matter) }
                 FormsSection(model: model, matter: matter)
             } trailing: {
                 RoadmapSection(model: model, matter: matter) { next = $0 }

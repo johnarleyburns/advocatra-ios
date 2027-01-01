@@ -85,8 +85,8 @@ struct AgreementView: View {
             .sheet(isPresented: $editing) {
                 AgreementForm(model: model, clientId: agreement.taxpayerId, agreement: agreement).presentationSizing(.page)
             }
-            .sheet(isPresented: $addingTime) { TimeForm(model: model, agreement: agreement, entry: nil) }
-            .sheet(item: $editingTime) { TimeForm(model: model, agreement: agreement, entry: $0) }
+            .sheet(isPresented: $addingTime) { TimeForm(model: model, agreements: [agreement]) }
+            .sheet(item: $editingTime) { TimeForm(model: model, agreements: [agreement], entry: $0) }
             .sheet(isPresented: $invoicing) {
                 NavigationStack {
                     Form {
@@ -116,65 +116,5 @@ struct AgreementView: View {
         invoicing = false
         problem = saved ? nil : "The invoice was not made."
         model.saveError = nil
-    }
-}
-
-private struct TimeForm: View {
-    let model: AppModel
-    let agreement: Engagement
-    let entry: TimeEntry?
-    @State private var text: String
-    @State private var hours: String
-    @State private var date: Date
-    @State private var billable: Bool
-    @State private var problem: String?
-    @Environment(\.dismiss) private var dismiss
-
-    init(model: AppModel, agreement: Engagement, entry: TimeEntry?) {
-        self.model = model
-        self.agreement = agreement
-        self.entry = entry
-        _text = State(initialValue: entry?.description ?? "")
-        _hours = State(initialValue: entry?.durationHours.formatted(.number.grouping(.never)) ?? "")
-        _date = State(initialValue: entry.flatMap { CaseDay.date(from: $0.date, calendar: .current) } ?? Date())
-        _billable = State(initialValue: entry?.billable ?? true)
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                TextField("What you did", text: $text, axis: .vertical)
-                TextField("Hours, such as 0.25", text: $hours).keyboardType(.decimalPad)
-                DatePicker("Day", selection: $date, in: ...Date(), displayedComponents: .date)
-                if agreement.pricingType == .hourly { Toggle("Billable", isOn: $billable) }
-                if let problem { ProblemText(problem) }
-            }
-            .myInfo(model)
-            .navigationTitle(entry == nil ? "Add Time" : "Edit Time")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save).disabled(text.trimmed.isEmpty)
-                }
-            }
-        }
-    }
-
-    private func save() {
-        guard let amount = Double(hours.trimmed.replacingOccurrences(of: ",", with: ".")), amount > 0, amount <= 24
-        else {
-            problem = "Write the hours like 1.5, up to 24."
-            return
-        }
-        let saved = model.save {
-            $0.save(
-                try TimeEntry(
-                    id: entry?.id ?? model.newId(), engagementId: agreement.id,
-                    date: CaseDay.string(from: date, calendar: .current), durationHours: amount,
-                    description: text.trimmed, billable: billable,
-                    rateAtEntryCentsPerHour: entry?.rateAtEntryCentsPerHour ?? agreement.hourlyRateCentsPerHour ?? 0))
-        }
-        if saved { dismiss() }
     }
 }
