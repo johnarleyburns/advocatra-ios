@@ -18,7 +18,7 @@ on:
         description: What to do
         type: choice
         default: screenshots
-        options: [screenshots, audit, rehearsal, flows, inspect, text, details, apply, apply-screenshots]
+        options: [screenshots, audit, rehearsal, flows, inspect, text, details, apply, apply-screenshots, signing, protect]
       modes:
         description: Which to capture, as a JSON list (screenshots only). Empty is all.
         required: false
@@ -29,7 +29,7 @@ on:
         description: Phone number for App Review (details, the first time). It is not written into the log.
         required: false
       confirm:
-        description: Type UPDATE to change the listing (text, apply and apply-screenshots)
+        description: Type UPDATE to change the listing (text, details, apply, apply-screenshots and protect)
         required: false
 
 permissions:
@@ -176,6 +176,14 @@ jobs:
         env:
           CONFIRM: ${{ inputs.confirm }}
         run: ruby scripts/app_store_listing.rb details --confirm "$CONFIRM"
+      - name: Signing profile, only looking
+        if: inputs.action == 'signing'
+        run: ruby scripts/signing_profile.rb inspect
+      - name: Turn on Data Protection and make a profile that has it
+        if: inputs.action == 'protect'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: ruby scripts/signing_profile.rb protect --confirm "$CONFIRM"
       - name: Get the screenshots
         if: startsWith(inputs.action, 'apply')
         env:
