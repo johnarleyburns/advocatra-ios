@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Try signing by text</title>
+<meta property="og:title" content="Try signing by text">
+<meta property="og:description" content="A test with an invented client.">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="stylesheet" href="../../sign/sign.css">
+<script type="module" src="try.js"></script>
+</head>
+<body>
+<p class="test">Test with an invented client. Nothing here is a real agreement.</p>
+<main>
+<header><h1>Try signing by text</h1><p>Text an invented letter to a phone, and see what a client would see.</p></header>
+<label for="number">Your mobile number, where the signed answer goes</label>
+<input id="number" type="tel" autocomplete="tel" inputmode="tel">
+<p class="quiet">It is only put into the link. This website does not get it.</p>
+<p id="problem" role="alert"></p>
+<button type="button" id="text" class="main">Open Messages with the Letter</button>
+<div class="row"><a id="see">See it here first</a><button type="button" id="copy" class="plain">Copy the link</button></div>
+<p class="quiet" id="length" role="status"></p>
+</main>
+</body>
+</html>
