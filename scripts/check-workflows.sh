@@ -17,3 +17,15 @@ if [ ! -x "$WORKDIR/actionlint" ]; then
 fi
 
 "$WORKDIR/actionlint" -color
+
+# A version label can be moved to other code. A commit cannot.
+if grep -nE '^ *(- )?uses:' .github/workflows/*.yml | grep -vE '@[0-9a-f]{40}( |$)'; then
+  echo "Pin these actions to a commit." >&2
+  exit 1
+fi
+# Keys for a whole job are also there for what it downloads, such as Homebrew.
+if grep -nE '^ {0,6}[A-Z0-9_]+: .*secrets\.' .github/workflows/testflight.yml; then
+  echo "Give these secrets only to the step that needs them." >&2
+  exit 1
+fi
+echo "Workflow guard: OK"
