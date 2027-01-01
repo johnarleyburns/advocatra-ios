@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Signed engagement letter</title>
+<meta property="og:title" content="Signed engagement letter">
+<meta property="og:description" content="Tap to add the signature to the file.">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../sign/sign.css">
+<script type="module" src="signed.js"></script>
+</head>
+<body>
+<p class="test">Test with an invented client. Nothing here is a real agreement.</p>
+<main id="main" hidden>
+<header><h1 id="title"></h1><p id="when"></p></header>
+<div class="result" id="mark"></div>
+<p id="match" class="quiet"></p>
+<p>This is the end of the test. In Advocatra, a tap here would put the signature and the date on the letter and file it with the client.</p>
+</main>
+<main id="bad" hidden><h1>This link is not complete</h1><p>Ask the client to send it again.</p></main>
+</body>
+</html>

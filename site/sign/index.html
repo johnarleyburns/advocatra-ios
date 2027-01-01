@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Engagement letter: read and sign</title>
+<meta property="og:title" content="Engagement letter: read and sign">
+<meta property="og:description" content="Read it, sign with your finger, and send it back.">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../sign/sign.css">
+<script type="module" src="sign.js"></script>
+</head>
+<body>
+<p class="test">Test with an invented client. Nothing here is a real agreement.</p>
+<main id="main" hidden>
+<header><h1>Read and sign your engagement letter</h1><p id="from"></p></header>
+<article id="letter" aria-label="The letter"></article>
+<section id="signing" aria-labelledby="sign-title">
+<h2 id="sign-title">Sign here</h2>
+<p id="who"></p>
+<div id="draw">
+<svg id="pad" viewBox="0 0 255 90" role="img" aria-label="Field for your signature. To type your name instead, use the button below."><line x1="14" y1="68" x2="241" y2="68"/><path id="ink"/></svg>
+<div class="row"><button type="button" id="clear" class="plain">Clear</button><button type="button" id="type" class="plain">Type my name instead</button></div>
+</div>
+<div id="typing" hidden>
+<label for="name">Your full name</label><input id="name" autocomplete="name" autocapitalize="words" maxlength="80">
+<div class="row"><button type="button" id="back" class="plain">Sign with a finger instead</button></div>
+</div>
+<p class="agree">By tapping the button, I agree to this letter and sign it on this screen.</p>
+<p id="problem" role="alert"></p>
+<button type="button" id="send" class="main">Sign and Send Back</button>
+<p class="quiet">Messages opens with your answer in it. Tap Send there. This website does not get or keep your letter.</p>
+</section>
+<section id="done" hidden aria-labelledby="done-title">
+<h2 id="done-title" tabindex="-1">One more tap: Send</h2>
+<p>Your signed letter is in Messages. It goes out when you tap Send there.</p>
+<a id="again" class="main">Open Messages Again</a>
+<div class="row"><button type="button" id="save" class="plain">Save or print my copy</button><button type="button" id="copy" class="plain">Copy my answer</button></div>
+<p class="quiet" id="copied" role="status"></p>
+</section>
+</main>
+<main id="bad" hidden><h1>This link is not complete</h1><p>Please ask for a new one.</p></main>
+<noscript><p class="note">This page needs JavaScript. You can ask for the letter as a PDF instead.</p></noscript>
+</body>
+</html>
