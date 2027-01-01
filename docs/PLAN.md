@@ -93,7 +93,7 @@ Feature stop on January 2. January 3 and 4 are for the rehearsal and fixes only.
   whole copy, up to about 100 of them.
 - [x] 2.9g Texting: ask for documents, send a form or letter to sign, and for each form who signs, how, and where it goes. A record of an identity check.
   Advanced Data Protection for the folders in iCloud (owner, 2026-12-30, after advice from Fable).
-- [x] 2.9k Independent audit of security and tax texts. Sharing client folders with the firm through a shared iCloud folder (owner, 2027-01-01).
+- [x] 2.9h Independent audit of security and tax texts. Sharing client folders with the firm through a shared iCloud folder (owner, 2027-01-01).
 - [ ] 2.10 App Store release: publish the listing and submit, with the tip attached to the version.
 
 ## Owner's items
