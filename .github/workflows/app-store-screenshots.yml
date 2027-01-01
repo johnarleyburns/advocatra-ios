@@ -68,7 +68,7 @@ jobs:
         run: bash scripts/generate-app-store-screenshots.sh --mode "$MODE" --output "$RUNNER_TEMP/screenshots"
       - name: Upload
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: screenshots-${{ matrix.mode }}
           path: ${{ runner.temp }}/screenshots
@@ -89,7 +89,7 @@ jobs:
       - name: The icon as iOS draws it
         run: bash scripts/render-icon.sh "$RUNNER_TEMP/icon"
       - name: Upload the icon
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: icon
           path: ${{ runner.temp }}/icon
@@ -118,7 +118,7 @@ jobs:
         run: bash scripts/rehearse-backup.sh "$RUNNER_TEMP/rehearsal"
       - name: Upload
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: rehearsal
           path: ${{ runner.temp }}/rehearsal
@@ -141,7 +141,7 @@ jobs:
         run: bash scripts/test-flows.sh "$RUNNER_TEMP/flows"
       - name: Upload
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: flows
           path: |
