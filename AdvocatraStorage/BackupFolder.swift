@@ -14,14 +14,40 @@ public enum BackupFolder {
 
     /// iCloud Drive encrypts what it holds, on the way and on Apple's servers: support.apple.com/102651. iOS does not say which other service
     /// a folder belongs to, or what that one does, so only this one counts.
-    public static func isInICloud(_ folder: URL) -> Bool {
+    ///
+    /// Only for a folder of his own: in one that is shared, other people would read everything.
+    public static func isInICloud(_ folder: URL) -> Bool { isInDrive(folder) && !isShared(folder) }
+
+    private static func isInDrive(_ folder: URL) -> Bool {
         folder.standardizedFileURL.path.contains("/Library/Mobile Documents/") && FileManager.default.isUbiquitousItem(at: folder)
+    }
+
+    /// Shared with other people, itself or with a folder that it is in.
+    public static func isShared(_ folder: URL) -> Bool {
+        var place = folder.standardizedFileURL
+        place.removeAllCachedResourceValues()
+        while place.path.contains("/Library/Mobile Documents/") {
+            if (try? place.resourceValues(forKeys: [.ubiquitousItemIsSharedKey]))?.ubiquitousItemIsShared == true { return true }
+            place.deleteLastPathComponent()
+        }
+        return false
     }
 
     /// Nil when the folder cannot be reached now.
     public static func isInICloud(_ mark: Data) -> Bool? {
         guard let url = try? folder(mark).url else { return nil }
         return try? inside(url) { isInICloud(url) }
+    }
+
+    /// In iCloud Drive, shared or not. Nil when the folder cannot be reached now.
+    public static func isInDrive(_ mark: Data) -> Bool? {
+        guard let url = try? folder(mark).url else { return nil }
+        return try? inside(url) { isInDrive(url) }
+    }
+
+    public static func isShared(_ mark: Data) -> Bool? {
+        guard let url = try? folder(mark).url else { return nil }
+        return try? inside(url) { isShared(url) }
     }
 
     /// Replaces a file of that name in one step. Returns the mark to use from now on, because marks can get old.

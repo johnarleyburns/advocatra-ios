@@ -280,7 +280,9 @@ extension Roadmap {
         .init(
             "claimdenied", "Refund claim denied", .me, .exam, .notice, letters: ["Letter 105C", "Letter 106C"],
             page: "letter-105-c",
-            "The letter is the legal notice that the refund is denied, in full or in part.",
+            "The letter is the legal notice that the refund is denied, in full or in part. "
+                + "A suit has to be filed within 2 years of the day the notice of disallowance was mailed, and going to Appeals does not extend that "
+                + "(26 U.S.C. 6532(a)). Enter it as a deadline. Only a signed Form 907 extends it.",
             ways: [
                 "The client appeals": "appeals/refund", "The client goes to court": "tax-court/complaint",
                 "The client accepts it": "done",
@@ -382,9 +384,9 @@ extension Roadmap {
                 "No hearing": "actions",
             ]),
         .init(
-            "levy", "Notice of intent to levy", .me, .collection, .notice, letters: ["Letter 1058", "LT11", "Letter 11"],
+            "levy", "Notice of intent to levy", .me, .collection, .notice, letters: ["Letter 1058", "LT11", "Letter 11", "CP90", "CP297", "CP297A", "CP77", "CP92", "CP242"],
             map: ["Notice of Intent to Levy and Right to CDP Hearing"], page: "notice-of-intent-to-levy",
-            "The IRS is about to take income or property. The map gives 30 days for a due process hearing and 1 year for an "
+            "The IRS is about to take income or property, or has just taken it. The map gives 30 days for a due process hearing and 1 year for an "
                 + "equivalent hearing.",
             ways: [
                 "Ask for a due process hearing": "cdp/request", "Ask for an equivalent hearing": "cdp/equivalent",
@@ -602,7 +604,9 @@ extension Roadmap {
             ways: ["The client petitions the Tax Court": "tax-court/petition", "No petition, the tax is assessed": "settled"]),
         .init(
             "refund", "Appealing a denied refund claim", .me, .appeals, map: ["Taxpayer Appeals Refund Claim Denial"],
-            "You ask Appeals to look at the claim again.",
+            "You ask Appeals to look at the claim again. "
+                + "A suit has to be filed within 2 years of the day the notice of disallowance was mailed, and going to Appeals does not extend that "
+                + "(26 U.S.C. 6532(a)). Enter it as a deadline. Only a signed Form 907 extends it.",
             ways: ["Sent": "refundreview"]),
         .init(
             "refundreview", "Appeals considers the refund claim", .irs, .appeals, .decision,
@@ -612,7 +616,9 @@ extension Roadmap {
         .init(
             "refunddenied", "Appeals denies the refund claim", .me, .appeals, .notice, letters: ["Letter 1277"],
             map: ["Notice of Partial or Full Claim Disallowance", "Taxpayer Files Complaint in Court"], page: "letter-1277",
-            "The client can go to federal court. The time for that is in the letter that denied the claim.",
+            "The client can go to federal court. "
+                + "A suit has to be filed within 2 years of the day the notice of disallowance was mailed, and going to Appeals does not extend that "
+                + "(26 U.S.C. 6532(a)). Enter it as a deadline. Only a signed Form 907 extends it.",
             ways: ["The client goes to court": "tax-court/complaint", "The client accepts it": "done"]),
         .init(
             "cap", "Collection appeal (CAP) requested", .irs, .appeals,
@@ -639,7 +645,7 @@ extension Roadmap {
     static let cdp: [RoadmapStop] = [
         .init(
             "notice", "Notice of hearing rights received", .me, .collection, .notice,
-            letters: ["Letter 3172", "Letter 1058", "LT11", "Letter 11"], page: "collection-due-process-cdp",
+            letters: ["Letter 3172", "Letter 1058", "LT11", "Letter 11", "CP90", "CP297", "CP297A", "CP77", "CP92", "CP242"], page: "collection-due-process-cdp",
             "A lien notice or a notice of intent to levy. The last day to ask for a hearing is in it.",
             ways: ["Ask for a hearing": "request", "The 30 days are over": "equivalent"]),
         .init(
@@ -656,7 +662,7 @@ extension Roadmap {
         .init(
             "equivalent", "Equivalent hearing requested", .irs, .appeals,
             map: ["Taxpayer Files Equivalent Hearing Request Within 1 Year"], page: "equivalent-hearing-within-1-year",
-            "Within 1 year of the notice. The client cannot take the decision to the Tax Court.",
+            "Within 1 year of a levy notice, or 1 year and 5 business days after a lien was filed: see Form 12153. The client cannot take the decision to the Tax Court.",
             ways: ["The hearing is held": "equivalentheld"]),
         .init(
             "preparing", "Preparing for the hearing", .me, .appeals, letters: ["Letter 4388"],
@@ -755,7 +761,9 @@ extension Roadmap {
             "complaint", "Preparing a refund suit", .me, .litigation, letters: ["Letter 105C", "Letter 106C"],
             map: ["Refund Claim Disallowed or 6 Months Since Filed", "Taxpayer Files Complaint in Court"],
             page: "notice-of-claim-disallowance",
-            "In federal court, after the claim is denied or 6 months have passed. Bring in a lawyer admitted there.",
+            "In federal court, after the claim is denied or 6 months have passed. Bring in a lawyer admitted there. "
+                + "A suit has to be filed within 2 years of the day the notice of disallowance was mailed, and going to Appeals does not extend that "
+                + "(26 U.S.C. 6532(a)). Enter it as a deadline. Only a signed Form 907 extends it.",
             ways: ["Filed": "federal"]),
         .init(
             "federal", "In federal court", .court, .litigation,

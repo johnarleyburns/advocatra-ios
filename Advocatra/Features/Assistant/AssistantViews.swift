@@ -114,7 +114,7 @@ struct AskAssistantView: View {
             Menu("Suggestions") {
                 ForEach(MatterBrief.suggestions, id: \.self) { text in Button(text) { question = text } }
             }
-            Toggle("Include notes, calls and letters", isOn: $includesNotes)
+            Toggle("Include tasks, notes, calls and letters", isOn: $includesNotes)
         }
         if let answer {
             Section {
@@ -157,11 +157,13 @@ struct AskAssistantView: View {
                 }
                 .disabled(question.trimmed.isEmpty || assistant.isWorking)
             } footer: {
-                // 26 CFR 301.7216-3(a)(1), with the exceptions in 301.7216-2.
+                // 26 CFR 301.7216-1(b)(3)(i), 301.7216-2 and 301.7216-3(a); Rev. Proc. 2013-14 for clients with a Form 1040. Read on 2027-01-01.
                 SourceText(
                     "Names, numbers and addresses that Advocatra knows are taken out. Read the text below: details can still "
-                        + "show whose case it is. With some exceptions, a return preparer needs the client's written consent "
-                        + "before giving tax return information to someone else (26 CFR 301.7216-3).")
+                        + "show whose case it is. Taking out names does not change what it is. What you learned to prepare a return is tax return "
+                        + "information (26 CFR 301.7216-1), and a preparer needs the client's signed consent before giving it to another company, unless "
+                        + "an exception in 26 CFR 301.7216-2 applies. For a Form 1040, the consent has to be worded as in Rev. Proc. 2013-14. Advocatra "
+                        + "cannot decide this for you.")
             }
             Section("Exactly what is sent") {
                 Text(brief).font(.footnote.monospaced()).textSelection(.enabled)

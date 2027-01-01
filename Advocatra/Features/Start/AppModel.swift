@@ -40,9 +40,19 @@ final class AppModel {
     private(set) var records: PracticeRecords = .empty
 
     /// Once, however often SwiftUI makes a model.
-    private static let cleanedUp: Void = { Backup.cleanUp(); SharedPDF.cleanUp() }()
+    private static let cleanedUp: Void = { Backup.cleanUp(); SharedPDF.cleanUp(); cleanInbox() }()
     private let store: PracticeStore
     private var leftAt: Date?
+
+    /// What iOS put there for us and a crash left behind. Something from today can be on its way to `receive`.
+    private static func cleanInbox() {
+        let inbox = URL.documentsDirectory.appendingPathComponent("Inbox", isDirectory: true)
+        let files = (try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: [.addedToDirectoryDateKey])) ?? []
+        for file in files {
+            let added = (try? file.resourceValues(forKeys: [.addedToDirectoryDateKey]))?.addedToDirectoryDate ?? .distantPast
+            if Date().timeIntervalSince(added) > 86_400 { try? FileManager.default.removeItem(at: file) }
+        }
+    }
 
     private let isInICloud: @Sendable (Data) -> Bool?
 
@@ -140,11 +150,12 @@ final class AppModel {
         Reminders.schedule(records, lastBackup: lastBackup, isBackedUp: isBackedUp, today: today)
     }
 
-    func cameBack() async {
-        guard let leftAt else { return }
+    /// At once, before the shield goes, so that what was open does not flash up. False if the app was not really away.
+    func lockIfLongAway() -> Bool {
+        guard let leftAt else { return false }
         self.leftAt = nil
         if Date().timeIntervalSince(leftAt) > Self.lockAfterSeconds { lock() }
-        await open()
+        return true
     }
 
     #if DEBUG
@@ -321,8 +332,13 @@ final class AppModel {
 
     /// Nil while backups are only made by hand.
     private(set) var backupPlan: BackupPlan? {
-        didSet { isFolderInICloud = backupPlan.map { isInICloud($0.mark) ?? true } ?? false }
+        didSet {
+            isFolderInICloud = backupPlan.map { isInICloud($0.mark) ?? true } ?? false
+            isFolderShared = backupPlan.map { BackupFolder.isShared($0.mark) ?? ($0.sharesWithFirm == true) } ?? false
+        }
     }
+    /// Other people can open it, so the backup is locked. His firm can have readable client folders beside it.
+    private(set) var isFolderShared = false
     /// Where it is not, every backup is locked. A folder that cannot be reached now is asked again when a backup is made.
     private(set) var isFolderInICloud = false
     private(set) var backupProblem: String?
@@ -393,17 +409,31 @@ final class AppModel {
 
     /// Begins with the first backup, so that a folder that does not work is noticed now. In iCloud Drive no code is needed. Anywhere else
     /// nothing is written before there is one.
-    func backUpByItself(in folder: URL) async {
+    func backUpByItself(in folder: URL, forFirm: Bool = false) async {
         backupProblem = nil
         do {
             let (mark, name) = try BackupFolder.remember(folder)
-            let plan = BackupPlan(mark: mark, folder: name, key: isInICloud(mark) == true ? nil : savedKey)
+            var plan = BackupPlan(mark: mark, folder: name, key: isInICloud(mark) == true ? nil : savedKey)
+            if forFirm { plan.sharesWithFirm = true }
             try store.saveBackupPlan(plan)
             backupPlan = plan
         } catch {
             return backupProblem = "That folder cannot be used. Please choose another one."
         }
         await backUp(evenIfUnchanged: true)
+    }
+
+    /// Turned off, the client folders stay as they are and get no news.
+    func shareWithFirm(_ on: Bool) async {
+        guard var plan = backupPlan else { return }
+        plan.sharesWithFirm = on ? true : nil
+        do {
+            try store.saveBackupPlan(plan)
+            backupPlan = plan
+        } catch {
+            return backupProblem = "That could not be saved on this device."
+        }
+        if on { await backUp(evenIfUnchanged: true) }
     }
 
     /// The files stay where they are, and so does the code that opens them.
@@ -444,7 +474,7 @@ final class AppModel {
                 try Backup.run(plan, from: store, password: password, today: day, isInICloud: isInICloud)
             }.value
             // Turned off, or moved to another folder, in the meantime.
-            guard backupPlan?.mark == plan.mark, backupPlan?.key == plan.key else { return }
+            guard backupPlan?.mark == plan.mark, backupPlan?.key == plan.key, backupPlan?.sharesWithFirm == plan.sharesWithFirm else { return }
             try store.saveBackupPlan(done)
             backupPlan = done
             backupProblem = nil
@@ -454,7 +484,11 @@ final class AppModel {
         } catch Backup.Problem.needsCode {
             // It can have been moved since it was chosen.
             isFolderInICloud = false
-            backupProblem = "\(plan.folder) is not in iCloud Drive, so its backups have to be locked. Open Settings, then Backup, and get your recovery code."
+            isFolderShared = BackupFolder.isShared(plan.mark) ?? false
+            backupProblem = "\(plan.folder) is \(isFolderShared ? "shared with other people" : "not in iCloud Drive"), so its backups have to be locked. "
+                + "Open Settings, then Backup, and get your recovery code."
+        } catch Backup.Problem.firmPlace {
+            backupProblem = "\(plan.folder) is not in iCloud Drive any more, so nothing was written there. Open Settings, then Backup."
         } catch BackupArchive.Problem.tooLarge {
             backupProblem = "No backup was made: there are more than 4 GB of documents, which is more than one backup can hold."
         } catch is DocumentProblem {

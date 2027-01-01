@@ -12,6 +12,10 @@ struct BackupView: View {
     @State private var isExporting = false
     @State private var isCopying = false
     @State private var isStopping = false
+    /// Chosen, and shared with other people.
+    @State private var sharedFolder: URL?
+    @State private var isAskingAboutFirm = false
+    @State private var hasOpenRecords = false
     @State private var shown: ShownCode?
 
     private struct ShownCode: Identifiable {
@@ -31,13 +35,68 @@ struct BackupView: View {
         .sheet(item: $shown) { RecoveryCodeView(model: model, code: $0.code, isConfirming: $0.isConfirming) }
         .fileImporter(isPresented: $isChoosing, allowedContentTypes: [.folder]) { result in
             guard case let .success(folder) = result else { return }
+            guard !isShared(folder) else { return sharedFolder = folder }
             Task { await model.backUpByItself(in: folder) }
+        }
+        .confirmationDialog(
+            "This folder is shared", isPresented: Binding(get: { sharedFolder != nil }, set: { if !$0 { sharedFolder = nil } }), titleVisibility: .visible,
+            presenting: sharedFolder
+        ) { folder in
+            Button("It Is for My Firm") { Task { await model.backUpByItself(in: folder, forFirm: true) } }
+            Button("Only a Locked Backup") { Task { await model.backUpByItself(in: folder) } }
+        } message: { _ in
+            Text(Self.aboutFirm)
+        }
+        .confirmationDialog("Client folders for your firm?", isPresented: $isAskingAboutFirm, titleVisibility: .visible) {
+            Button("Share Them with My Firm") { Task { await model.shareWithFirm(true) } }
+        } message: {
+            Text(Self.aboutFirm)
+        }
+        .task(id: model.backupPlan?.mark) {
+            guard let mark = model.backupPlan?.mark, model.isFolderShared else { return hasOpenRecords = false }
+            hasOpenRecords = await Task.detached { Backup.hasOpenRecords(in: mark) }.value
         }
         .fileMover(isPresented: $isExporting, file: copy) { result in
             if case .success = result { model.backupWasSaved() }
             discardCopy()
         } onCancellation: {
             discardCopy()
+        }
+    }
+
+    private static let aboutFirm =
+        "For your firm, Advocatra puts a readable folder for every client there. Everyone who can open the folder can read them, and the papers can have "
+        + "tax numbers on them. Your full backup goes beside them, locked, and only your recovery code opens it."
+
+    private func isShared(_ folder: URL) -> Bool {
+        let isScoped = folder.startAccessingSecurityScopedResource()
+        defer { if isScoped { folder.stopAccessingSecurityScopedResource() } }
+        return BackupFolder.isShared(folder)
+    }
+
+    private var firm: some View {
+        Section {
+            Toggle(
+                "Client Folders for My Firm",
+                isOn: Binding(
+                    get: { model.backupPlan?.sharesWithFirm == true },
+                    set: { on in if on { isAskingAboutFirm = true } else { Task { await model.shareWithFirm(false) } } })
+            )
+            .disabled(model.isBackingUp || model.needsCode)
+            if hasOpenRecords {
+                ProblemText(
+                    "There are open backups in this folder from before. They hold everything: full tax numbers, private notes and your signature. Once a "
+                        + "locked backup is made, delete \(ClientFolders.folder) and files ending in .zip there, or move them to a folder of your own.")
+            }
+        } header: {
+            Text("Shared folder")
+        } footer: {
+            // 26 CFR 301.7216-2(c)(2).
+            SourceText(
+                "They are in \(ClientFolders.firmFolder), without private papers, private notes, fees, tasks and study clients. What you mark as private later is taken out "
+                    + "with the next backup. Changes that others make do not come back into Advocatra, so share the folder as View Only. It is only for people "
+                    + "of your own firm in the United States who work for these clients (26 CFR 301.7216-2). For anyone else, such as an attorney outside your "
+                    + "firm, make a binder. If you turn this off, or somebody leaves, stop sharing in the Files app.")
         }
     }
 
@@ -78,7 +137,7 @@ struct BackupView: View {
         } header: {
             Text("First")
         } footer: {
-            Text("This folder is not in iCloud Drive, so its backups are locked. You print or save the code once, and need no password.")
+            Text("This folder is \(model.isFolderShared ? "shared" : "not in iCloud Drive"), so its backups are locked. You print or save the code once, and need no password.")
         }
     }
 
@@ -90,7 +149,7 @@ struct BackupView: View {
             Text(
                 "Choose one that is not only on this device, such as one in iCloud Drive. Advocatra saves a backup of everything "
                     + "there when you open or leave the app and something has changed. In iCloud Drive you need no password. Anywhere else a recovery "
-                    + "code locks the backups.")
+                    + "code locks the backups. A folder that you share with your firm works too: they get readable client folders, and the backup is locked.")
         }
         Section {
             copyButton("Save One Copy Now").disabled(isCopying)
@@ -133,10 +192,12 @@ struct BackupView: View {
                     Text("The backups you have stay where they are. Your recovery code still opens the locked ones.")
                 }
         }
+        if model.isFolderShared || plan.sharesWithFirm == true { firm }
         if model.isFolderInICloud, !plan.isLocked {
             Section {
                 Text(
-                    "Turn on Advanced Data Protection for your Apple Account. Without it Apple keeps a key to iCloud Drive. With it only your devices can open these "
+                    "Do not share this folder: \(ClientFolders.recordsFolder) in it holds everything, also what is private. These files are also on every Mac and PC where you use "
+                        + "iCloud Drive. Turn on Advanced Data Protection for your Apple Account. Without it Apple keeps a key to iCloud Drive. With it only your devices can open these "
                         + "folders. Set up a recovery contact or key first: Apple cannot let you back in.")
                 SourceRow(source: LawSource(label: "Advanced Data Protection", title: "How to turn it on", url: "https://support.apple.com/en-us/108756"))
             } header: {

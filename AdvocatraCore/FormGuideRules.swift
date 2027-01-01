@@ -5,6 +5,11 @@
 // out an amount or a date.
 
 extension FormGuide {
+    /// Tax Court Rule 200: whoever is not an attorney is admitted only after the court's own examination.
+    private static let petition =
+        "The petition and the two papers that go with it. The last day is in the notice. Unless you are admitted to practice before the Tax Court, "
+        + "the client signs and files it, or a member of its bar does."
+
     public static let rules: [FormRule] = [
         FormRule(
             "any-authorization", nil, [], only: nil,
@@ -142,7 +147,7 @@ extension FormGuide {
             "prep-hardship", .returnPreparation, ["ready", "balance"], only: nil,
             "Would paying on time be an undue hardship?",
             yes: [.form("f1127")],
-            why: "Asks for more time to pay.",
+            why: "Asks for more time to pay. The IRS has to have it on or before the day the tax is due.",
             source: "https://www.irs.gov/pub/irs-pdf/f1127.pdf"),
         FormRule(
             "prep-refund", .returnPreparation, ["processing", "refund"], only: nil,
@@ -178,7 +183,7 @@ extension FormGuide {
             "exam-petition", .examination, ["deficiency"], only: nil,
             "Will the client petition the Tax Court?",
             yes: [.taxCourt("2", "Petition"), .taxCourt("4", "Statement of Taxpayer Identification Number"), .taxCourt("5", "Request for Place of Trial")],
-            why: "The petition and the two papers that go with it. The last day is in the notice.",
+            why: petition,
             source: "https://ustaxcourt.gov/case_related_forms.html"),
         FormRule(
             "exam-spouse", .examination, ["assessed"], only: .individual,
@@ -286,7 +291,7 @@ extension FormGuide {
             "collection-rejected", .collection, ["submitted", "offercollect", "offerliability", "offereta"], only: nil,
             "Was an offer rejected?",
             yes: [.form("f13711")],
-            why: "Appeals the rejection.",
+            why: "Appeals the rejection. The last day is in the rejection letter: enter it as a deadline.",
             source: "https://www.irs.gov/pub/irs-pdf/f13711.pdf"),
         FormRule(
             "collection-plan-rejected", .collection, ["submitted", "installment", "partial", "agreement"], only: nil,
@@ -322,7 +327,7 @@ extension FormGuide {
             "prep-credits-petition", .returnPreparation, ["creditsnotice"], only: nil,
             "Will the client petition the Tax Court?",
             yes: [.taxCourt("2", "Petition"), .taxCourt("4", "Statement of Taxpayer Identification Number"), .taxCourt("5", "Request for Place of Trial")],
-            why: "The petition and the two papers that go with it. The last day is in the notice.",
+            why: petition,
             source: "https://ustaxcourt.gov/case_related_forms.html"),
         FormRule(
             "appeals-cap", .appeals, ["cap"], only: nil,
@@ -334,7 +339,7 @@ extension FormGuide {
             "cdp-equivalent", .cdp, ["equivalent"], only: nil,
             nil,
             yes: [.form("f12153")],
-            why: "The same form asks for an equivalent hearing.",
+            why: "The same form asks for an equivalent hearing. Tick the box for one.",
             source: "https://www.irs.gov/pub/irs-pdf/f12153.pdf"),
         FormRule(
             "cdp-request", .cdp, ["request"], only: nil,
@@ -358,7 +363,7 @@ extension FormGuide {
             "cdp-petition", .cdp, ["determination"], only: nil,
             "Will the client petition the Tax Court?",
             yes: [.taxCourt("2", "Petition"), .taxCourt("4", "Statement of Taxpayer Identification Number"), .taxCourt("5", "Request for Place of Trial")],
-            why: "The petition and the two papers that go with it. The last day is in the notice.",
+            why: petition,
             source: "https://ustaxcourt.gov/case_related_forms.html"),
         FormRule(
             "appeals-small", .appeals, ["protest"], only: nil,
@@ -370,7 +375,7 @@ extension FormGuide {
             "appeals-petition", .appeals, ["decision", "deficiency"], only: nil,
             "Is there a notice that allows a petition, and will the client file one?",
             yes: [.taxCourt("2", "Petition"), .taxCourt("4", "Statement of Taxpayer Identification Number"), .taxCourt("5", "Request for Place of Trial")],
-            why: "The petition and the two papers that go with it. The last day is in the notice.",
+            why: petition,
             source: "https://ustaxcourt.gov/case_related_forms.html"),
         FormRule(
             "penalty-request", .penalties, ["drafting"], only: nil,
@@ -394,7 +399,7 @@ extension FormGuide {
             "spouse-petition", .innocentSpouse, ["final"], only: .individual,
             "Will the client petition the Tax Court?",
             yes: [.taxCourt("2", "Petition"), .taxCourt("4", "Statement of Taxpayer Identification Number"), .taxCourt("5", "Request for Place of Trial")],
-            why: "The petition and the two papers that go with it. The last day is in the notice.",
+            why: petition,
             source: "https://ustaxcourt.gov/case_related_forms.html"),
         FormRule(
             "employment-trust", .employmentTax, ["proposed"], only: nil,
@@ -406,7 +411,7 @@ extension FormGuide {
             "court-petition", .taxCourt, ["petition"], only: nil,
             nil,
             yes: [.taxCourt("2", "Petition"), .taxCourt("4", "Statement of Taxpayer Identification Number"), .taxCourt("5", "Request for Place of Trial")],
-            why: "The petition and the two papers that go with it. The last day is in the notice.",
+            why: petition,
             source: "https://ustaxcourt.gov/case_related_forms.html"),
     ]
 }

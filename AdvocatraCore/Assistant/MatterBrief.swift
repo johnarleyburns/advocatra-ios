@@ -8,16 +8,17 @@ public enum MatterBrief {
         "What should I do next?", "What should I ask the client for?", "What could go wrong here?",
     ]
 
-    /// Without the notes and the log unless asked for, because those are free text.
+    /// Without the tasks, the notes and the log unless asked for, because those are free text.
     public static func text(
         matterId: String, question: String, includesNotes: Bool, in records: PracticeRecords, today: String
     ) -> String? {
         guard let matter = records.matter(matterId), let client = records.taxpayer(matter.taxpayerId) else { return nil }
         let here = Roadmap.current(of: matter)
         let guide = records.formGuide(matterId: matterId)
+        let redaction = Redaction(records: records, matter: matter)
         var lines = [
-            "Question: \(question.tidied)", "",
-            "Matter: \(matter.matterType) (\(matter.category.title))",
+            "Question: \(redaction.cleanWords(question.tidied))", "",
+            "Matter: \(redaction.cleanWords(matter.matterType)) (\(matter.category.title))",
             "Taxpayer: \(client.type == .individual ? "individual" : "business")\(matter.isJoint == true ? ", joint return" : "")",
             "Tax years: \(matter.taxYears.isEmpty ? "not entered" : TaxYears.text(matter.taxYears))",
             "Stands at: \(here.title)" + (here.waitingOn == .nobody ? "" : ", waiting on \(waiting(here.waitingOn))"),
@@ -35,21 +36,21 @@ public enum MatterBrief {
             matter.formAnswers?[rule.id].flatMap { answer in rule.question.map { "\($0) \(answer ? "Yes" : "No")" } }
         }
         list("Known", asked)
-        list(
-            "Open deadlines and tasks",
-            records.openTasks(matterId: matterId).map { task in
-                task.title + (task.dueDate.flatMap { CaseDay.days(from: today, to: $0) }.map { ", due in \($0) days" } ?? "")
-            })
         if includesNotes {
-            list("Notes", [matter.notes, client.notes].compactMap { $0 }.map(\.tidied).filter { !$0.isEmpty })
+            list(
+                "Open deadlines and tasks",
+                records.openTasks(matterId: matterId).map { task in
+                    redaction.cleanWords(task.title) + (task.dueDate.flatMap { CaseDay.days(from: today, to: $0) }.map { ", due in \($0) days" } ?? "")
+                })
+            list("Notes", [matter.notes, client.notes].compactMap { $0 }.map(\.tidied).filter { !$0.isEmpty }.map(redaction.cleanWords))
             list(
                 "Calls and letters, newest first",
                 records.correspondence(matterId: matterId).filter { !$0.isKeptPrivate }.prefix(20).map {
-                    "\(CaseDay.american($0.date)), \($0.title.lowercased()): \($0.summary)"
-                        + $0.asked.map { " Asked: \($0.question) Answered: \($0.answer)" }.joined()
+                    "\(CaseDay.american($0.date)), \($0.title.lowercased()): "
+                        + redaction.cleanWords($0.summary + $0.asked.map { " Asked: \($0.question) Answered: \($0.answer)" }.joined())
                 })
         }
-        return Redaction(records: records, matter: matter).clean(lines.joined(separator: "\n"))
+        return redaction.clean(lines.joined(separator: "\n"))
     }
 
     private static func waiting(_ who: WaitingOn) -> String { who == .me ? "the practitioner" : who.rawValue }
@@ -98,21 +99,45 @@ public struct MatterAnswer: Decodable, Sendable, Equatable {
 /// Takes out what says whose case it is, as far as the records know it.
 struct Redaction {
     private var words: [(pattern: String, stand: String)] = []
+    /// Single names of other clients. They can be common words, so they go only out of what somebody wrote, and only as they are spelled.
+    private var others: [(pattern: String, stand: String)] = []
 
     init(records: PracticeRecords, matter: Matter) {
         for client in records.taxpayers {
             let isTheirs = client.id == matter.taxpayerId
             name(client.name, isTheirs ? "[client]" : "[name]", isPerson: client.type == .individual && isTheirs)
+            if client.type == .business { add(Self.withoutForm(client.name), isTheirs ? "[client]" : "[name]") }
+            if !isTheirs {
+                for person in [client.type == .individual ? client.name : nil, client.spouse?.name].compactMap(\.self) {
+                    for part in person.split(whereSeparator: { $0.isWhitespace || $0 == "," }) where part.count > 2 {
+                        let pattern = NSRegularExpression.escapedPattern(for: String(part))
+                        others.append((#"(?-i)(?<![\p{L}\p{N}])"# + pattern + #"(?![\p{L}\p{N}])"#, "[name]"))
+                    }
+                }
+            }
             if let spouse = client.spouse { name(spouse.name, isTheirs ? "[spouse]" : "[name]", isPerson: isTheirs) }
         }
         if let client = records.taxpayer(matter.taxpayerId) {
-            for line in (client.address ?? "").split(whereSeparator: \.isNewline) { add(String(line), "[address]") }
+            for line in (client.address ?? "").split(whereSeparator: \.isNewline) {
+                add(String(line), "[address]")
+                // "12 Sample St" for "12 Sample Street".
+                let parts = line.split(whereSeparator: \.isWhitespace)
+                if parts.count > 2, parts[0].contains(where: \.isNumber) { add(parts.prefix(2).joined(separator: " "), "[address]") }
+            }
         }
         if let docket = matter.taxCourtDetails?.docketNumber { add(docket, "[docket]") }
         add(records.practice.name, "[practitioner]")
         add(records.practice.firmName, "[firm]")
         // The longest first, or a first name would break up the full one.
         words.sort { $0.pattern.count > $1.pattern.count }
+    }
+
+    /// "Sample Bakery" for "Sample Bakery, LLC".
+    private static func withoutForm(_ name: String) -> String {
+        let forms: Set<String> = ["llc", "inc", "corp", "corporation", "incorporated", "company", "co", "lp", "llp", "pllc", "pc", "ltd"]
+        var parts = name.split(whereSeparator: \.isWhitespace).map(String.init)
+        while parts.count > 1, let last = parts.last, forms.contains(last.lowercased().filter(\.isLetter)) { parts.removeLast() }
+        return parts.joined(separator: " ").trimmingCharacters(in: [",", " "])
     }
 
     private mutating func name(_ name: String, _ stand: String, isPerson: Bool) {
@@ -132,13 +157,22 @@ struct Redaction {
     private static let shapes = [
         (#"\S+@\S+\.\S+"#, "[email]"),
         // SSN and EIN, then phone numbers, then anything else as long as an account number.
-        (#"(?<!\d)\d{3}[- .]\d{2}[- .]\d{4}(?!\d)"#, "[number]"), (#"(?<!\d)\d{2}-\d{7}(?!\d)"#, "[number]"),
+        (#"(?<!\d)\d{3}[ \t]*[-–—./ ][ \t]*\d{2}[ \t]*[-–—./ ][ \t]*\d{4}(?!\d)"#, "[number]"),
+        (#"(?<!\d)\d{2}[ \t]*[-–—][ \t]*\d{7}(?!\d)"#, "[number]"), (#"(?<!\d)\d{4}[ \t]\d{5}(?!\d)"#, "[number]"),
+        // Dates of birth. A case is about the last few years, so what is from before 2010 is taken for one.
+        (#"(?<!\d)\d{1,2}[-/.]\d{1,2}[-/.](?:19\d{2}|200\d)(?!\d)"#, "[date]"),
+        (#"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[ \t]+\d{1,2},?[ \t]+(?:19\d{2}|200\d)(?!\d)"#, "[date]"),
         (#"(?:\+?1[- .])?\(?(?<!\d)\d{3}\)?[- .]\d{3}[- .]\d{4}(?!\d)"#, "[number]"),
         (#"(?<!\d)(?:\d{4}[- ]){3}\d{4}(?!\d)"#, "[number]"), (#"\d{7,}"#, "[number]"),
     ]
 
-    func clean(_ text: String) -> String {
-        (words.map { ($0.pattern, $0.stand) } + Self.shapes).reduce(text) { text, rule in
+    func clean(_ text: String) -> String { replace(words.map { ($0.pattern, $0.stand) } + Self.shapes, in: text) }
+
+    /// What somebody wrote, as opposed to the app's own words.
+    func cleanWords(_ text: String) -> String { replace(others.map { ($0.pattern, $0.stand) }, in: clean(text)) }
+
+    private func replace(_ rules: [(String, String)], in text: String) -> String {
+        rules.reduce(text) { text, rule in
             guard let pattern = try? NSRegularExpression(pattern: rule.0, options: .caseInsensitive) else { return text }
             return pattern.stringByReplacingMatches(
                 in: text, range: NSRange(text.startIndex..., in: text),

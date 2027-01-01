@@ -66,7 +66,7 @@ public struct Age: Sendable {
     public func unlock(_ locked: any ByteSource, password: String, write: (Data) throws -> Void) throws {
         let top = try locked.bytes(0..<min(4096 + 64, locked.count))
         guard Self.isLocked(top),
-              let mark = top.range(of: Data("\n--- ".utf8), in: 0..<min(4096, top.count)),
+              let mark = top.range(of: Data("\n--- ".utf8), in: 0..<min(4096, top.count)), mark.lowerBound >= Self.version.count,
               let line = top.range(of: Data("\n".utf8), in: mark.upperBound..<min(mark.upperBound + 64, top.count)),
               let proof = Self.data(String(decoding: top[mark.upperBound..<line.lowerBound], as: UTF8.self))
         else { throw Failure.damaged }

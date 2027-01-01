@@ -12,6 +12,8 @@ struct TextToClientButton: View {
     let clientId: String
     let text: String
     var paper: (name: String, pdf: Data)?
+    /// A form with a tax number does not go unlocked through another app.
+    var hasTaxNumber = false
     /// What has to be done before it goes. Whoever does it then sets `goesNow`.
     var first: (() -> Void)?
     var goesNow: Binding<Bool> = .constant(false)
@@ -19,6 +21,7 @@ struct TextToClientButton: View {
     @State private var isAsking = false
     @State private var writing: Outgoing?
     @State private var failed = false
+    @State private var needsPhone = false
 
     private struct Outgoing: Identifiable {
         let id = UUID()
@@ -44,6 +47,10 @@ struct TextToClientButton: View {
                 "Look at the conversation in Messages first. Green without a lock can be read on its way, and this paper may have a tax number on it. "
                     + "Then use a locked PDF by email instead.")
         }
+        .alert("Messages is not on this device", isPresented: $needsPhone) {
+        } message: {
+            Text("This form has a tax number on it, and another app could send it without protection. Send it from your iPhone.")
+        }
         .alert("The PDF could not be prepared", isPresented: $failed) {
         } message: {
             Text("Is this device full?")
@@ -66,7 +73,10 @@ struct TextToClientButton: View {
         }
     }
 
-    private func begin() { if paper == nil { write() } else { isAsking = true } }
+    private func begin() {
+        if paper == nil { return write() }
+        if hasTaxNumber, !hasMessages { needsPhone = true } else { isAsking = true }
+    }
 
     private func write() {
         guard let paper, !hasMessages else { return writing = Outgoing(file: nil) }
@@ -201,7 +211,7 @@ struct SignAndSendView: View {
                 Label("Sent. It waits under Documents for the signed copy.", systemImage: "hourglass").foregroundStyle(Color.attention)
             } else if let text = FormText.sign(form, client: client.name, isJoint: client.spouse != nil, practitioner: model.records.practice.name) {
                 if let pdf {
-                    TextToClientButton(model: model, title: "Text It to the Client", clientId: clientId, text: text, paper: (name, pdf)) {
+                    TextToClientButton(model: model, title: "Text It to the Client", clientId: clientId, text: text, paper: (name, pdf), hasTaxNumber: true) {
                         isWaiting = model.addDocument(
                             pdf: pdf, title: SigningEmail.title(name, day: model.today), type: .form, clientId: clientId, matterId: matterId, taxYear: nil,
                             awaitingSignature: true)

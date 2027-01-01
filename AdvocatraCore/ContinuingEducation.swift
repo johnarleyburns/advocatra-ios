@@ -227,6 +227,8 @@ public struct ContinuingEducation: Codable, Sendable, Equatable {
         // The cycle that ended on December 31 matters until its renewal is filed.
         if now.renewalYear == year + 3, enrolledYear < year {
             let last = cycle(containing: year - 1, today: today)
+            // Whoever enrolled too late to renew owes the hours all the same: IRS, FAQs on continuing education for enrolled agents, read 2027-01-01.
+            if !renews(in: year) { needs += last.years.compactMap(short) }
             if renews(in: year), !renewalsFiled.contains(year) {
                 needs += last.years.compactMap(short)
                 if last.hoursMissing > last.years.reduce(0, { $0 + $1.hoursMissing }) {

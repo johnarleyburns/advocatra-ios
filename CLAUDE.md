@@ -39,6 +39,8 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
   (`BackupKeys`) and a printed copy keep it. Never delete or replace a stored code.
 - **No lock-in** (owner, 2026-12-30): in iCloud Drive a backup is `ClientFolders`, a folder for each client with ordinary PDFs under their titles, each stored once.
   Names and titles are on disk only there. It never touches a file that it did not write. What is private goes only into the folder Private.
+- **Sharing with the firm** (owner, 2027-01-01): he shares an iCloud folder with the tax professionals of his firm. There the backup is locked, and if he says that the folder
+  is for his firm, `Advocatra for My Firm` holds readable client folders: nothing private, no study clients, no fees, no records file, no signature. People outside get a binder.
 - Whatever goes in can come out: a feature that keeps a new kind of file adds it to the backup in the
   same PR, with a round-trip test.
 - Never state a legal deadline or IRS rule in the app without a source in the code beside it. The owner

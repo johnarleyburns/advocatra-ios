@@ -155,6 +155,45 @@ public struct ClientFolders: Codable, Sendable, Equatable {
         }.joined(separator: "\n") + "\n"
     }
 
+    // MARK: For the firm
+
+    /// In a folder that people share, beside the locked backup (owner, 2027-01-01).
+    public static let firmFolder = "Advocatra for My Firm"
+
+    /// No study clients and nothing private.
+    private static func forTheFirm(_ records: PracticeRecords) -> PracticeRecords {
+        var open = records
+        open.taxpayers.removeAll(where: \.isStudy)
+        let clients = Set(open.taxpayers.map(\.id))
+        open.documents.removeAll { $0.isKeptPrivate || !clients.contains($0.taxpayerId) }
+        return open
+    }
+
+    public static func firmPapers(in records: PracticeRecords) -> [String: String] {
+        papers(in: forTheFirm(records)).filter { $0.key.hasPrefix("Clients/") }
+    }
+
+    public static func firmTexts(in records: PracticeRecords, calendar: Calendar) -> [String: String] {
+        let open = forTheFirm(records)
+        var texts = [readMe: aboutFirm]
+        for (id, folder) in clientFolders(in: open) {
+            texts["\(folder)/Record.txt"] = Binder.record(
+                clientId: id, options: BinderOptions(audience: .outside, matterId: nil), in: open, calendar: calendar).map(readable)
+        }
+        return texts
+    }
+
+    private static let aboutFirm = """
+        These are client files of one firm, from Advocatra. They are confidential, and only for people of the firm who work for these clients.
+
+        Clients: a folder for each client, and in it one for each matter. The papers are ordinary PDF files, and can have tax numbers on them.
+        Record.txt: what was recorded about the client, without private entries and with short tax numbers.
+
+        Advocatra writes these files again when something changes, and takes away what was deleted or marked as private. Nothing that is changed
+        or added here goes back into the app. Files that you add stay as they are.
+
+        """
+
     private static let about = """
         This is a backup of Advocatra. You can read all of it without Advocatra.
 
@@ -163,7 +202,9 @@ public struct ClientFolders: Codable, Sendable, Equatable {
         Private: what you marked as private, and the whole record with full tax numbers. Do not share that folder.
         Practice: your certificates and policies.
         Removed: papers you deleted, for as long as an older backup needs them. The longest is 7 years.
-        Advocatra Records: everything else, such as deadlines and billing, once for each day with changes.
+        Advocatra Records: everything for each day with changes, also what is private, full tax numbers and the practitioner's signature.
+
+        Do not share Advocatra Records, or a folder that it is in.
 
         To restore: install Advocatra, tap Restore from a Backup, then Choose the Backup Folder, and choose this folder.
 

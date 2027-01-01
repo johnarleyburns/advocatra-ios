@@ -66,7 +66,7 @@ public enum FormCatalog {
             "f433b", "433-B", "Collection Information Statement for Businesses", .collection,
             "Full financial statement of a business, for a revenue officer"),
         .init(
-            "f9465", "9465", "Long-Term Payment Plan Request", .collection,
+            "f9465", "9465", "Payment Plan Request", .collection,
             "Asks to pay a balance over time (installment agreement)"),
         .init(
             "f433d", "433-D", "Installment Agreement", .collection,

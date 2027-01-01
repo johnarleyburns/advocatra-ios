@@ -66,7 +66,7 @@ struct SignAndFileView: View {
                     if clientSigner != nil, clientMark == nil {
                         if let pdf, let clientSigner {
                             TextToClientButton(
-                                model: model, title: before == .sign ? "Sign and Text to the Client" : "Text to the Client to Sign", clientId: clientId, text: textToSign(clientSigner), paper: (title, pdf),
+                                model: model, title: before == .sign ? "Sign and Text to the Client" : "Text to the Client to Sign", clientId: clientId, text: textToSign(clientSigner), paper: (title, pdf), hasTaxNumber: type == .authorization,
                                 first: before == .send ? nil : { prepare(.text) }, goesNow: $textsNow, sent: fileSent)
                         }
                         Button(before == .sign ? "Sign and Email to the Client" : "Email to the Client to Sign", systemImage: "envelope") { prepare(.email) }.disabled(pdf == nil)

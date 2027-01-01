@@ -53,7 +53,10 @@ public enum Binder {
         guard let chosen = options.documentIds else {
             return suggested(clientId: clientId, matterId: options.matterId, audience: options.audience, in: records)
         }
-        return records.documents(taxpayerId: clientId).reversed().filter { chosen.contains($0.id) }
+        return records.documents(taxpayerId: clientId).reversed().filter {
+            // Also when it was chosen for a binder of his own before.
+            chosen.contains($0.id) && (options.audience == .ownFile || !$0.isKeptPrivate)
+        }
     }
 
     private static func contacts(clientId: String, options: BinderOptions, in records: PracticeRecords) -> [Correspondence] {
