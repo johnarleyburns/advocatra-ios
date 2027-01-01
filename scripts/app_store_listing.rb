@@ -467,6 +467,9 @@ def apply_screenshots(api, text, folder)
   end
 end
 
+# signing_profile.rb uses the code above.
+return unless $PROGRAM_NAME == __FILE__
+
 options = {}
 command = ARGV.shift
 OptionParser.new do |parser|

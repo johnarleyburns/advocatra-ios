@@ -32,7 +32,7 @@ are not followed any more (owner, 2026-12-25). Do not change them from here.
 - Links (owner, 2026-12-28): what the app cites can be tapped. `LawSources` turns a citation into its official page, and
   `SourceLinks.swift` opens it in Safari's own view over the app, only on a tap. A citation it does not know gets no link. An address
   goes in after it was opened once. Nothing about a client goes into an address, but a docket number does when the owner taps it.
-- **iOS encrypts the files, not us** (owner, 2026-12-27). Every file is written with complete protection and there is
+- **iOS encrypts the files, not us** (owner, 2026-12-27). Every file is written with complete protection, which is also the default in the entitlements (owner, 2027-01-01), and there is
   no encryption layer of our own. A backup is locked in the public `age`
   format with a recovery code that the app makes. It is required everywhere but in iCloud Drive, which encrypts what it
   holds (owner, 2026-12-29). `Backup.run` looks that up each time, and writes nothing if a needed code is missing. The WISP relies on it. Nobody has to remember it: iCloud Keychain
